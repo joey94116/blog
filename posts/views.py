@@ -18,6 +18,10 @@ def _get_visible_post(request, slug: str) -> Post:
         raise Http404
 
 
+def home(request):
+    return render(request, "posts/home.html")
+
+
 def post_list(request):
     page_obj = Paginator(Post.objects.published(), PAGE_SIZE).get_page(request.GET.get("page"))
     return render(request, "posts/post_list.html", {"page_obj": page_obj})

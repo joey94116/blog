@@ -542,3 +542,19 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ---------- ホーム ---------- */
+
+.home {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 176px);
+}
+
+.home-title {
+  margin: 0;
+  font-size: clamp(64px, 12vw, 160px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}

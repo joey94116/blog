@@ -7,7 +7,8 @@ app_name = "posts"
 # <str:slug> rather than <slug:slug>: the slug converter is ASCII-only,
 # but Post.slug allows Japanese.
 urlpatterns = [
-    path("", views.post_list, name="list"),
+    path("", views.home, name="home"),
+    path("blog/", views.post_list, name="list"),
     path("p/<str:slug>/", views.post_detail, name="detail"),
     path("p/<str:slug>/qr.png", views.post_qr, name="qr"),
 ]

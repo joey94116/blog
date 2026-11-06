@@ -24,10 +24,13 @@
   <div class="layout">
     <aside class="sidebar">
       <div class="sidebar-inner">
-        <a class="site-name" href="{% url 'posts:list' %}">{{ SITE_NAME }}</a>
+        <a class="site-name" href="{% url 'posts:home' %}">{{ SITE_NAME }}</a>
         <nav class="sidebar-nav" aria-label="メインメニュー">
           <ul>
-            <li><a href="{% url 'posts:list' %}"{% if request.resolver_match.url_name == "list" %} aria-current="page"{% endif %}>ホーム</a></li>
+            {% with current=request.resolver_match.url_name %}
+            <li><a href="{% url 'posts:home' %}"{% if current == "home" %} aria-current="page"{% endif %}>ホーム</a></li>
+            <li><a href="{% url 'posts:list' %}"{% if current == "list" or current == "detail" %} aria-current="page"{% endif %}>ブログ</a></li>
+            {% endwith %}
           </ul>
         </nav>
         {% if INSTAGRAM_URL or X_URL %}

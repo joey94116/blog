@@ -30,7 +30,7 @@ class ListViewTests(TestCase):
     def test_list_shows_only_published(self):
         published("pub", title="公開記事")
         make_post(slug="drf", title="下書き記事", status="draft")
-        html = self.client.get("/").content.decode()
+        html = self.client.get("/blog/").content.decode()
         self.assertIn("公開記事", html)
         self.assertNotIn("下書き記事", html)
 
@@ -38,18 +38,18 @@ class ListViewTests(TestCase):
         now = timezone.now()
         for i in range(11):
             published(f"p{i}", title=f"記事{i:02d}", published_at=now - timedelta(hours=i + 1))
-        page1 = self.client.get("/")
-        page2 = self.client.get("/?page=2")
+        page1 = self.client.get("/blog/")
+        page2 = self.client.get("/blog/?page=2")
         self.assertEqual(len(page1.context["page_obj"].object_list), 10)
         self.assertEqual(len(page2.context["page_obj"].object_list), 1)
 
     def test_list_bad_page_param(self):
         published("pub")
         for q in ("abc", "999"):
-            self.assertEqual(self.client.get(f"/?page={q}").status_code, 200)
+            self.assertEqual(self.client.get(f"/blog/?page={q}").status_code, 200)
 
     def test_list_empty_message(self):
-        self.assertContains(self.client.get("/"), "まだ記事がありません。")
+        self.assertContains(self.client.get("/blog/"), "まだ記事がありません。")
 
 
 @override_settings(SITE_URL="https://example.com")
@@ -148,14 +148,21 @@ class SidebarTests(TestCase):
             self.assertIn('<aside class="sidebar"', html, url)
             self.assertRegex(html, r'<a[^>]*href="/"[^>]*>ホーム</a>')
 
-    def test_home_link_marked_current_only_on_list(self):
+    def test_current_nav_item(self):
         published("pub")
-        self.assertContains(self.client.get("/"), 'aria-current="page"')
-        self.assertNotContains(self.client.get("/p/pub/"), 'aria-current="page"')
+        current = r'<a[^>]*href="{}"[^>]*aria-current="page"'
+        self.assertRegex(self.client.get("/").content.decode(), current.format("/"))
+        for url in ("/blog/", "/p/pub/"):
+            html = self.client.get(url).content.decode()
+            self.assertRegex(html, current.format("/blog/"), url)
+            self.assertNotRegex(html, current.format("/"), url)
+
+    def test_sidebar_has_blog_link(self):
+        self.assertRegex(self.client.get("/").content.decode(), r'<a[^>]*href="/blog/"[^>]*>ブログ</a>')
 
     def test_card_without_cover_shows_placeholder(self):
         published("pub")
-        self.assertContains(self.client.get("/"), 'class="card-cover is-empty"')
+        self.assertContains(self.client.get("/blog/"), 'class="card-cover is-empty"')
 
 
 class StaticAssetTests(TestCase):
@@ -196,3 +203,12 @@ class SocialLinkTests(TestCase):
     @override_settings(INSTAGRAM_URL="", X_URL="https://x.example/me")
     def test_empty_url_hides_icon(self):
         self.assertNotContains(self.client.get("/"), 'aria-label="Instagram"')
+
+
+class HomeTests(TestCase):
+    def test_home_shows_big_title(self):
+        self.assertRegex(self.client.get("/").content.decode(), r'<h1 class="home-title">EIEI</h1>')
+
+    def test_home_does_not_list_posts(self):
+        published("pub", title="公開記事")
+        self.assertNotContains(self.client.get("/"), "公開記事")
