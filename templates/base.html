@@ -31,7 +31,12 @@
           <ul>
             {% with current=request.resolver_match.url_name %}
             <li><a href="{% url 'posts:home' %}"{% if current == "home" %} aria-current="page"{% endif %}>ホーム</a></li>
-            <li><a href="{% url 'posts:list' %}"{% if current == "list" or current == "detail" %} aria-current="page"{% endif %}>ブログ</a></li>
+            <li><a href="{% url 'posts:list' %}"{% if current == "list" or current == "detail" or current == "category" %} aria-current="page"{% endif %}>ブログ</a>
+              <ul class="sidebar-sub">
+                {% for c in CATEGORIES %}<li><a href="{{ c.get_absolute_url }}"{% if current_category.pk == c.pk %} aria-current="page"{% endif %}>{{ c.name }}<span class="count">{{ c.published_count }}</span></a></li>
+                {% endfor %}
+              </ul>
+            </li>
             {% endwith %}
           </ul>
         </nav>

@@ -717,3 +717,97 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   line-height: 1;
   letter-spacing: 0.08em;
 }
+
+/* ---------- カテゴリ ---------- */
+
+.category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 36px;
+}
+
+.category-tabs a {
+  padding: 6px 16px;
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--karecha);
+  background: var(--shiracha);
+  border: 1px solid var(--suna);
+  border-radius: 999px;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.category-tabs a:not([aria-current="page"]):hover { color: var(--kogecha); border-color: var(--karecha); }
+
+.category-tabs a[aria-current="page"] {
+  color: var(--kinari);
+  background: var(--kogecha);
+  border-color: var(--kogecha);
+  font-weight: 700;
+  cursor: default;
+}
+
+.category-section { max-width: 1080px; }
+.category-section + .category-section { margin-top: 56px; }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  font-feature-settings: "palt";
+}
+
+.section-more {
+  font-size: 14px;
+  color: var(--karecha);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+.section-more:hover { color: var(--kogecha); text-decoration: underline; }
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.card-category,
+.article-category {
+  padding: 1px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--kogecha);
+  background: var(--suna);
+  border-radius: 999px;
+}
+
+.article-meta { display: flex; align-items: center; gap: 12px; margin: 0; }
+.article-category { text-decoration: none; transition: background-color 150ms ease; }
+.article-category:hover { background: var(--sidebar-line); }
+
+/* Sidebar: categories nested under ブログ */
+.sidebar-sub { list-style: none; margin: 2px 0 4px; padding: 0 0 0 12px; }
+
+.sidebar-nav .sidebar-sub a {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding-block: 4px;
+}
+
+.sidebar-sub .count {
+  font-size: 12px;
+  color: var(--karecha);
+  font-feature-settings: "tnum";
+}

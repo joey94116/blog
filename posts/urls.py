@@ -9,6 +9,7 @@ app_name = "posts"
 urlpatterns = [
     path("", views.home, name="home"),
     path("blog/", views.post_list, name="list"),
+    path("blog/c/<slug:slug>/", views.category_list, name="category"),
     path("p/<str:slug>/", views.post_detail, name="detail"),
     path("p/<str:slug>/qr.png", views.post_qr, name="qr"),
 ]

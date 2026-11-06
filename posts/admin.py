@@ -2,7 +2,7 @@ from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.forms.models import BaseInlineFormSet
 
-from posts.models import Choice, Post, Question
+from posts.models import Category, Choice, Post, Question
 from posts.qr import share_url
 
 
@@ -29,6 +29,13 @@ class ChoiceInline(admin.TabularInline):
     extra = 3
 
 
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "order")
+    list_editable = ("order",)
+    prepopulated_fields = {"slug": ("name",)}
+
+
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
     list_display = ("text", "post", "order")
@@ -45,8 +52,8 @@ class QuestionInline(admin.StackedInline):
 
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
-    list_display = ("title", "status", "published_at")
-    list_filter = ("status",)
+    list_display = ("title", "category", "status", "published_at")
+    list_filter = ("category", "status")
     search_fields = ("title",)
     prepopulated_fields = {"slug": ("title",)}
     inlines = [QuestionInline]

@@ -6,6 +6,23 @@ from django.utils.functional import cached_property
 from posts.markdown import render_markdown
 
 
+class Category(models.Model):
+    name = models.CharField("名前", max_length=40)
+    slug = models.SlugField("スラッグ", unique=True)
+    order = models.PositiveIntegerField("並び順", default=0)
+
+    class Meta:
+        verbose_name = "カテゴリ"
+        verbose_name_plural = "カテゴリ"
+        ordering = ["order", "id"]
+
+    def __str__(self) -> str:
+        return self.name
+
+    def get_absolute_url(self) -> str:
+        return reverse("posts:category", args=[self.slug])
+
+
 class PostQuerySet(models.QuerySet):
     def published(self):
         return self.filter(
@@ -21,6 +38,8 @@ class Post(models.Model):
 
     title = models.CharField("タイトル", max_length=120)
     slug = models.SlugField("スラッグ", unique=True, allow_unicode=True)
+    category = models.ForeignKey(
+        Category, on_delete=models.PROTECT, related_name="posts", verbose_name="カテゴリ")
     summary = models.CharField("概要", max_length=200)
     body = models.TextField("本文", help_text="Markdown で記述します。")
     cover = models.ImageField("カバー画像", upload_to="covers/", blank=True)

@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from posts.models import Choice, Post, Question
+from posts.models import Category, Choice, Post, Question
 
 BODY = """\
 目覚ましが鳴っても体が動かない。そんな朝は誰にでもあります。気合いで乗り切ろうとするより、**起きるまでの手順を小さく分ける**ほうがうまくいきます。
@@ -62,6 +62,7 @@ class Command(BaseCommand):
         post = Post.objects.create(
             title="朝起きられない日の小さな対処法",
             slug="sample",
+            category=Category.objects.get_or_create(slug="life", defaults={"name": "生活", "order": 2})[0],
             summary="目覚ましが鳴っても動けない朝に。起きるまでの手順を小さく分ける、三つの工夫。",
             body=BODY,
             status=Post.Status.PUBLISHED,

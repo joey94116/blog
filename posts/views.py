@@ -3,14 +3,15 @@ from urllib.parse import urlencode
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import Http404, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.utils.http import content_disposition_header
 
-from posts.models import Post
+from posts.models import Category, Post
 from posts.qr import qr_png, share_url
 from posts.quiz import quiz_payload
 
 PAGE_SIZE = 10
+SECTION_SIZE = 3  # posts per category on the ブログ overview
 
 
 def _get_visible_post(request, slug: str) -> Post:
@@ -25,17 +26,38 @@ def home(request):
     return render(request, "posts/home.html")
 
 
+def _paginate(request, posts):
+    return Paginator(posts, PAGE_SIZE).get_page(request.GET.get("page"))
+
+
 def post_list(request):
     q = request.GET.get("q", "").strip()
-    posts = Post.objects.published()
     if q:
-        posts = posts.filter(Q(title__icontains=q) | Q(summary__icontains=q) | Q(body__icontains=q))
-    page_obj = Paginator(posts, PAGE_SIZE).get_page(request.GET.get("page"))
+        # Search is flat across all categories.
+        posts = Post.objects.published().filter(
+            Q(title__icontains=q) | Q(summary__icontains=q) | Q(body__icontains=q))
+        return render(request, "posts/post_list.html", {
+            "page_obj": _paginate(request, posts.select_related("category")),
+            "q": q,
+            "page_query": urlencode({"q": q}) + "&",
+        })
+
+    sections = []
+    for category in Category.objects.all():
+        posts = Post.objects.published().filter(category=category).select_related("category")
+        count = posts.count()
+        if count:
+            sections.append({"category": category, "posts": list(posts[:SECTION_SIZE]), "count": count})
+    return render(request, "posts/post_list.html", {"sections": sections})
+
+
+def category_list(request, slug):
+    category = get_object_or_404(Category, slug=slug)
+    posts = Post.objects.published().filter(category=category).select_related("category")
     return render(request, "posts/post_list.html", {
-        "page_obj": page_obj,
-        "q": q,
-        # Prefix for pager links so the keyword survives paging.
-        "page_query": urlencode({"q": q}) + "&" if q else "",
+        "page_obj": _paginate(request, posts),
+        "current_category": category,
+        "page_query": "",
     })
 
 

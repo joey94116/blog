@@ -95,6 +95,13 @@ class Choice(models.Model):
 - 單選題的條件：每題至少 2 個選項，而且正確選項剛好 1 個。在 admin 的 `Choice` inline formset 的 `clean()` 裡驗證
 - 文章被刪除時，題目與選項一起刪除（CASCADE）
 
+### カテゴリ（2026-11-07 追加）
+- `Category(name, slug, order)`，可在後台編輯；初始三個：学業 `study`、人間関係 `relationships`、生活 `life`
+- `Post.category`：必填，每篇一個（`PROTECT`，有文章的分類不能直接刪除）；既有文章由 migration 歸到「生活」
+- `/blog/`：分類標籤（すべて＋各分類），並依分類分段，每段顯示最新 3 篇和「もっと見る（N）」；沒有文章的分類不顯示
+- `/blog/c/<slug>/`：該分類全部文章，有分頁；搜尋（`?q=`）跨分類、單一列表
+- 側邊欄「ブログ」下列出各分類和已發布篇數；卡片和文章頁顯示分類標籤
+
 ## 5. 網址與頁面
 
 | 路徑 | View | 說明 |

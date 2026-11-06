@@ -33,3 +33,20 @@ class PostModelTests(TestCase):
 
     def test_unicode_slug_allowed(self):
         make_post(slug="生活の工夫").full_clean()
+
+
+class CategoryModelTests(TestCase):
+    def test_initial_categories_exist_in_order(self):
+        # Created by the data migration.
+        from posts.models import Category
+        self.assertEqual(list(Category.objects.values_list("slug", flat=True)),
+                         ["study", "relationships", "life"])
+
+    def test_post_requires_category(self):
+        from django.db import IntegrityError
+        with self.assertRaises(IntegrityError):
+            Post.objects.create(title="t", summary="s", body="b", slug="nocat")
+
+    def test_category_absolute_url(self):
+        from posts.models import Category
+        self.assertEqual(Category.objects.get(slug="life").get_absolute_url(), "/blog/c/life/")

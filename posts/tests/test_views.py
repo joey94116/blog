@@ -10,7 +10,7 @@ from django.utils import timezone
 from posts.models import Choice, Question
 from posts.qr import share_url
 from posts.quiz import quiz_payload
-from posts.tests.factories import make_post
+from posts.tests.factories import make_category, make_post
 
 
 def published(slug, **kw):
@@ -38,15 +38,15 @@ class ListViewTests(TestCase):
         now = timezone.now()
         for i in range(11):
             published(f"p{i}", title=f"記事{i:02d}", published_at=now - timedelta(hours=i + 1))
-        page1 = self.client.get("/blog/")
-        page2 = self.client.get("/blog/?page=2")
+        page1 = self.client.get("/blog/c/life/")
+        page2 = self.client.get("/blog/c/life/?page=2")
         self.assertEqual(len(page1.context["page_obj"].object_list), 10)
         self.assertEqual(len(page2.context["page_obj"].object_list), 1)
 
     def test_list_bad_page_param(self):
         published("pub")
         for q in ("abc", "999"):
-            self.assertEqual(self.client.get(f"/blog/?page={q}").status_code, 200)
+            self.assertEqual(self.client.get(f"/blog/c/life/?page={q}").status_code, 200)
 
     def test_list_empty_message(self):
         self.assertContains(self.client.get("/blog/"), "まだ記事がありません。")
@@ -245,7 +245,8 @@ class SearchTests(TestCase):
         self.assertNotIn("d", self.slugs("下書き"))
 
     def test_empty_query_lists_everything(self):
-        self.assertEqual(len(self.slugs("  ")), 3)
+        r = self.client.get("/blog/", {"q": "  "})
+        self.assertEqual(sum(len(sec["posts"]) for sec in r.context["sections"]), 3)
 
     def test_result_count_and_no_results_message(self):
         self.assertContains(self.client.get("/blog/", {"q": "寝坊"}), "検索結果：1件")
@@ -283,3 +284,76 @@ class ThemeToggleTests(TestCase):
         css = open(finders.find("posts/style.css"), encoding="utf-8").read()
         self.assertIn(':root[data-theme="dark"]', css)
         self.assertNotIn("prefers-color-scheme: dark", css)
+
+
+class CategoryViewTests(TestCase):
+    def setUp(self):
+        self.study = make_category("study")
+        self.rel = make_category("relationships")
+        self.life = make_category("life")
+
+    def test_blog_groups_posts_by_category(self):
+        published("s1", title="勉強の記事", category=self.study)
+        published("l1", title="生活の記事", category=self.life)
+        r = self.client.get("/blog/")
+        names = [sec["category"].slug for sec in r.context["sections"]]
+        self.assertEqual(names, ["study", "life"])   # empty 人間関係 is skipped
+        html = r.content.decode()
+        self.assertLess(html.index("勉強の記事"), html.index("生活の記事"))
+
+    def test_section_shows_latest_three_and_more_link(self):
+        now = timezone.now()
+        for i in range(5):
+            published(f"l{i}", title=f"生活{i}", category=self.life, published_at=now - timedelta(hours=i + 1))
+        r = self.client.get("/blog/")
+        sec = r.context["sections"][0]
+        self.assertEqual([p.slug for p in sec["posts"]], ["l0", "l1", "l2"])
+        self.assertEqual(sec["count"], 5)
+        self.assertContains(r, 'href="/blog/c/life/"')
+
+    def test_category_page_lists_only_that_category(self):
+        published("s1", title="勉強の記事", category=self.study)
+        published("l1", title="生活の記事", category=self.life)
+        r = self.client.get("/blog/c/study/")
+        self.assertContains(r, "勉強の記事")
+        self.assertNotContains(r, "生活の記事")
+
+    def test_category_page_excludes_drafts(self):
+        make_post(slug="d", title="下書き", status="draft", category=self.life)
+        self.assertNotContains(self.client.get("/blog/c/life/"), "下書き")
+
+    def test_unknown_category_404(self):
+        self.assertEqual(self.client.get("/blog/c/nope/").status_code, 404)
+
+    def test_tabs_mark_current(self):
+        html = self.client.get("/blog/c/life/").content.decode()
+        self.assertRegex(html, r'<a[^>]*href="/blog/c/life/"[^>]*aria-current="page"[^>]*>生活</a>')
+        html = self.client.get("/blog/").content.decode()
+        self.assertRegex(html, r'<a[^>]*href="/blog/"[^>]*aria-current="page"[^>]*>すべて</a>')
+
+    def test_sidebar_lists_categories_with_counts(self):
+        published("l1", category=self.life)
+        published("l2", category=self.life)
+        html = self.client.get("/").content.decode()
+        self.assertRegex(html, r'href="/blog/c/life/"[^>]*>生活<span class="count">2</span>')
+        self.assertRegex(html, r'href="/blog/c/study/"[^>]*>学業<span class="count">0</span>')
+
+    def test_sidebar_categories_query_is_explicitly_ordered(self):
+        # Django drops Meta.ordering from GROUP BY queries, and SQLite's row
+        # order then varies, so the annotated query must order explicitly.
+        from posts.context_processors import site
+        sql = str(site(None)["CATEGORIES"].query)
+        self.assertIn('ORDER BY "posts_category"."order"', sql)
+
+    def test_card_and_article_show_category(self):
+        published("l1", category=self.life)
+        self.assertContains(self.client.get("/blog/c/life/"), '<span class="card-category">生活</span>')
+        self.assertRegex(self.client.get("/p/l1/").content.decode(),
+                         r'<a class="article-category" href="/blog/c/life/">生活</a>')
+
+    def test_search_is_flat_across_categories(self):
+        published("s1", title="朝の勉強", category=self.study)
+        published("l1", title="朝の散歩", category=self.life)
+        r = self.client.get("/blog/", {"q": "朝"})
+        self.assertNotIn("sections", r.context)
+        self.assertEqual(len(r.context["page_obj"].object_list), 2)

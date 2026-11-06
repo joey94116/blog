@@ -77,3 +77,15 @@ class IncompleteQuestionWarningTests(TestCase):
         Question.objects.create(post=post, text="選択肢なし")
         r = self.client.get(f"/admin/posts/post/{post.pk}/change/")
         self.assertContains(r, "選択肢が未設定の問題があります")
+
+
+class CategoryAdminTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+
+    def test_category_admin_lists_categories(self):
+        self.assertContains(self.client.get("/admin/posts/category/"), "人間関係")
+
+    def test_post_list_filterable_by_category(self):
+        make_post(slug="x")
+        self.assertContains(self.client.get("/admin/posts/post/"), "category__id__exact")
