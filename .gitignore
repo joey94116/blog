@@ -5,3 +5,4 @@ __pycache__/
 media/
 .venv/
 .claude/settings.local.json
+.superpowers/
