@@ -1,11 +1,11 @@
 /* 暮らしの処方箋 — 米色・カード */
 
 :root {
-  --kinari: #EFE7DA;    /* 生成り 背景 */
-  --shiracha: #F8F3EA;  /* 白茶 カード・サイドバー */
+  --kinari: #F8F3EA;    /* 生成り 背景 */
+  --shiracha: #FFFCF6;  /* 白茶 カード・サイドバー */
   --kogecha: #3B3229;   /* 焦茶 本文 */
   --karecha: #8C7F70;   /* 枯茶 補助 */
-  --suna: #DDD2C1;      /* 砂 罫線・枠 */
+  --suna: #E8DFD0;      /* 砂 罫線・枠 */
   --shu: #B5432F;       /* 朱 印のみ */
 
   --font: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
