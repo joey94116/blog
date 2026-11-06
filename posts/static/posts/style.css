@@ -246,8 +246,8 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 
 .card-cover {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  padding: 12px;
+  aspect-ratio: 3 / 2;
+  padding: 4px;
   border-bottom: 1px solid var(--suna);
 }
 
@@ -319,7 +319,7 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   max-width: none;
   margin-inline: calc(-1 * var(--gutter));
   aspect-ratio: 16 / 9;
-  padding: 16px;
+  padding: 4px;
   margin-bottom: 40px;
 }
 
