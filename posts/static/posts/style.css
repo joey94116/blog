@@ -1,25 +1,29 @@
-/* 暮らしの処方箋 — 日系極簡 */
+/* 暮らしの処方箋 — 米色・カード */
 
 :root {
-  --hakuji: #F6F6F4;  /* 白磁 背景 */
-  --sumi: #2A2A28;    /* 墨 本文 */
-  --nezumi: #85857F;  /* 鼠 補助 */
-  --kasumi: #E4E4E0;  /* 霞 罫線 */
-  --shu: #B5432F;     /* 朱 印のみ */
+  --kinari: #EFE7DA;    /* 生成り 背景 */
+  --shiracha: #F8F3EA;  /* 白茶 カード・サイドバー */
+  --kogecha: #3B3229;   /* 焦茶 本文 */
+  --karecha: #8C7F70;   /* 枯茶 補助 */
+  --suna: #DDD2C1;      /* 砂 罫線・枠 */
+  --shu: #B5432F;       /* 朱 印のみ */
 
   --font: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
   --measure: 36em;
   --gutter: 20px;
   --radius: 6px;
+  --card-radius: 8px;
+  --sidebar-width: 220px;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --hakuji: #1F1F1D;
-    --sumi: #E8E8E4;
-    --nezumi: #9A9A94;
-    --kasumi: #34342F;
+    --kinari: #221D18;
+    --shiracha: #2B251F;
+    --kogecha: #EDE4D6;
+    --karecha: #A89A88;
+    --suna: #3D352C;
     --shu: #D0614C;
     color-scheme: dark;
   }
@@ -31,8 +35,8 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--hakuji);
-  color: var(--sumi);
+  background: var(--kinari);
+  color: var(--kogecha);
   font-family: var(--font);
   font-size: 17px;
   line-height: 1.95;
@@ -44,48 +48,76 @@ img { max-width: 100%; height: auto; display: block; }
 
 a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
 
-:focus-visible { outline: 2px solid var(--sumi); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--kogecha); outline-offset: 2px; }
 
-/* ---------- 枠 ---------- */
+/* ---------- 枠: sidebar + main ---------- */
 
-.site-header,
-.site-main {
-  max-width: var(--measure);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
 }
 
-.site-header { padding-block: 40px 0; }
+.sidebar {
+  background: var(--shiracha);
+  border-right: 1px solid var(--suna);
+}
+
+.sidebar-inner {
+  position: sticky;
+  top: 0;
+  padding: 48px 28px;
+}
 
 .site-name {
+  display: block;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 18px;
+  line-height: 1.6;
   letter-spacing: 0.12em;
   text-decoration: none;
+  word-break: auto-phrase;
 }
 
-.site-main { padding-block: 56px 120px; }
+.sidebar-nav {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--suna);
+}
 
-time { color: var(--nezumi); font-size: 13px; letter-spacing: 0.08em; }
+.sidebar-nav ul { list-style: none; margin: 0; padding: 0; }
 
-/* ---------- 一覧 ---------- */
-
-.post-list { list-style: none; margin: 0; padding: 0; }
-
-.post-item { border-bottom: 1px solid var(--kasumi); }
-.post-item:first-child { border-top: 1px solid var(--kasumi); }
-
-.post-link {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  padding-block: 28px;
+.sidebar-nav a {
+  display: block;
+  margin-inline: -12px;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  font-size: 15px;
   text-decoration: none;
+  color: var(--karecha);
 }
 
-.post-text { flex: 1; min-width: 0; }
+.sidebar-nav a:hover { color: var(--kogecha); }
 
-.post-title,
+.sidebar-nav a[aria-current="page"] {
+  background: var(--kinari);
+  color: var(--kogecha);
+  font-weight: 700;
+}
+
+.site-main { padding: 56px 48px 120px; }
+
+/* Not optimized for phones yet: stack the sidebar on top so nothing breaks. */
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--suna); }
+  .sidebar-inner { position: static; padding: 24px var(--gutter); }
+  .site-main { padding: 40px var(--gutter) 96px; }
+}
+
+time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
+
+.card-title,
 .article-title,
 .article-body h2,
 .article-body h3,
@@ -93,50 +125,100 @@ time { color: var(--nezumi); font-size: 13px; letter-spacing: 0.08em; }
   word-break: auto-phrase; /* break Japanese at phrase boundaries, not mid-word */
 }
 
-.post-title {
-  margin: 4px 0 6px;
-  font-size: 19px;
+/* ---------- 一覧: card grid ---------- */
+
+.card-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+  max-width: 1080px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--shiracha);
+  border: 1px solid var(--suna);
+  border-radius: var(--card-radius);
+  text-decoration: none;
+  transition: border-color 150ms ease;
+}
+
+.card:hover { border-color: var(--kogecha); }
+
+.card-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-bottom: 1px solid var(--suna);
+}
+
+.card-cover.is-empty {
+  display: grid;
+  place-items: center;
+  background: var(--suna);
+  color: var(--karecha);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.card-body { padding: 16px 20px 22px; }
+
+.card-title {
+  margin: 2px 0 8px;
+  font-size: 18px;
   line-height: 1.6;
   font-weight: 700;
   font-feature-settings: "palt";
   letter-spacing: 0.06em;
 }
 
-.post-summary {
+.card-summary {
   margin: 0;
-  color: var(--nezumi);
+  color: var(--karecha);
   font-size: 14px;
   line-height: 1.8;
-}
-
-.post-thumb {
-  flex: none;
-  width: 88px;
-  height: 88px;
-  object-fit: cover;
-  border-radius: 2px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 .pager {
   display: flex;
   justify-content: space-between;
+  max-width: 1080px;
   padding-top: 40px;
   font-size: 15px;
 }
 
-.empty, .not-found p { color: var(--nezumi); }
+.empty, .not-found p { color: var(--karecha); }
 
+.not-found { max-width: var(--measure); }
 .not-found h1 { font-size: 22px; font-feature-settings: "palt"; }
+
+.article { max-width: var(--measure); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}
 
 /* ---------- 記事 ---------- */
 
 .preview-note {
   margin: 0 0 32px;
   padding: 8px 14px;
-  border: 1px dashed var(--nezumi);
+  border: 1px dashed var(--karecha);
   border-radius: var(--radius);
   font-size: 14px;
-  color: var(--nezumi);
+  color: var(--karecha);
 }
 
 .article-cover {
@@ -186,28 +268,28 @@ time { color: var(--nezumi); font-size: 13px; letter-spacing: 0.08em; }
 .article-body blockquote {
   margin-inline: 0;
   padding-left: 1.2em;
-  border-left: 2px solid var(--kasumi);
-  color: var(--nezumi);
+  border-left: 2px solid var(--suna);
+  color: var(--karecha);
 }
 
 .article-body code {
   font-size: 0.9em;
   padding: 0.1em 0.35em;
-  background: var(--kasumi);
+  background: var(--suna);
   border-radius: 3px;
 }
 
 .article-body pre {
   overflow-x: auto;
   padding: 16px;
-  background: var(--kasumi);
+  background: var(--suna);
   border-radius: var(--radius);
   text-align: start;
 }
 
 .article-body pre code { padding: 0; background: none; }
 
-.article-body hr { border: 0; border-top: 1px solid var(--kasumi); margin-block: 3em; }
+.article-body hr { border: 0; border-top: 1px solid var(--suna); margin-block: 3em; }
 
 /* ---------- 理解度チェック ---------- */
 
@@ -215,7 +297,7 @@ time { color: var(--nezumi); font-size: 13px; letter-spacing: 0.08em; }
   position: relative;
   margin-top: 88px;
   padding-top: 40px;
-  border-top: 1px solid var(--sumi);
+  border-top: 1px solid var(--kogecha);
 }
 
 .quiz-heading {
@@ -225,7 +307,7 @@ time { color: var(--nezumi); font-size: 13px; letter-spacing: 0.08em; }
   letter-spacing: 0.08em;
 }
 
-.quiz-lead { margin: 4px 0 24px; color: var(--nezumi); font-size: 14px; }
+.quiz-lead { margin: 4px 0 24px; color: var(--karecha); font-size: 14px; }
 
 .quiz button {
   font: inherit;
@@ -237,14 +319,14 @@ time { color: var(--nezumi); font-size: 13px; letter-spacing: 0.08em; }
 .quiz-start,
 .quiz-next {
   padding: 10px 28px;
-  background: var(--sumi);
-  color: var(--hakuji) !important;
+  background: var(--kogecha);
+  color: var(--kinari) !important;
   border: 0;
   border-radius: var(--radius);
   font-weight: 700;
 }
 
-.quiz-progress { margin: 0 0 4px; color: var(--nezumi); font-size: 13px; }
+.quiz-progress { margin: 0 0 4px; color: var(--karecha); font-size: 13px; }
 
 .quiz-question {
   margin: 0 0 20px;
@@ -254,7 +336,7 @@ time { color: var(--nezumi); font-size: 13px; letter-spacing: 0.08em; }
 }
 
 .quiz-question:focus { outline: none; }
-.quiz-question:focus-visible { outline: 2px solid var(--sumi); outline-offset: 4px; }
+.quiz-question:focus-visible { outline: 2px solid var(--kogecha); outline-offset: 4px; }
 
 .quiz-choices { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 10px; }
 
@@ -267,7 +349,7 @@ time { color: var(--nezumi); font-size: 13px; letter-spacing: 0.08em; }
   text-align: start;
   line-height: 1.7;
   background: transparent;
-  border: 1px solid var(--kasumi);
+  border: 1px solid var(--suna);
   border-radius: var(--radius);
 }
 
@@ -275,13 +357,13 @@ time { color: var(--nezumi); font-size: 13px; letter-spacing: 0.08em; }
 
 .quiz-mark { flex: none; width: 1em; font-weight: 700; }
 
-.quiz-choice.is-correct { border: 2px solid var(--sumi); padding: 11px 15px; font-weight: 700; }
-.quiz-choice.is-wrong { border-style: dashed; border-color: var(--nezumi); color: var(--nezumi); }
-.quiz-choice.is-dim { color: var(--nezumi); }
+.quiz-choice.is-correct { border: 2px solid var(--kogecha); padding: 11px 15px; font-weight: 700; }
+.quiz-choice.is-wrong { border-style: dashed; border-color: var(--karecha); color: var(--karecha); }
+.quiz-choice.is-dim { color: var(--karecha); }
 
 .quiz-feedback { margin: 0 0 4px; font-weight: 700; }
 
-.quiz-explanation { margin: 0 0 24px; color: var(--nezumi); font-size: 15px; }
+.quiz-explanation { margin: 0 0 24px; color: var(--karecha); font-size: 15px; }
 
 /* 朱印: the one colored, moving element on the site */
 
@@ -327,7 +409,7 @@ time { color: var(--nezumi); font-size: 13px; letter-spacing: 0.08em; }
 .quiz-retry {
   padding: 8px 20px;
   background: transparent;
-  border: 1px solid var(--sumi);
+  border: 1px solid var(--kogecha);
   border-radius: var(--radius);
 }
 

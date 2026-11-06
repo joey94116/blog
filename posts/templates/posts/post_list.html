@@ -1,16 +1,20 @@
 {% extends "base.html" %}
 {% block content %}
 {% if page_obj.object_list %}
-<ul class="post-list">
+<ul class="card-grid">
   {% for post in page_obj %}
-  <li class="post-item">
-    <a class="post-link" href="{{ post.get_absolute_url }}">
-      <div class="post-text">
+  <li>
+    <a class="card" href="{{ post.get_absolute_url }}">
+      {% if post.cover %}
+      <img class="card-cover" src="{{ post.cover.url }}" alt="" width="640" height="360" loading="lazy">
+      {% else %}
+      <div class="card-cover is-empty" aria-hidden="true"><span>{{ SITE_NAME }}</span></div>
+      {% endif %}
+      <div class="card-body">
         <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"Y.m.d" }}</time>
-        <h2 class="post-title">{{ post.title }}</h2>
-        <p class="post-summary">{{ post.summary }}</p>
+        <h2 class="card-title">{{ post.title }}</h2>
+        <p class="card-summary">{{ post.summary }}</p>
       </div>
-      {% if post.cover %}<img class="post-thumb" src="{{ post.cover.url }}" alt="" width="88" height="88" loading="lazy">{% endif %}
     </a>
   </li>
   {% endfor %}

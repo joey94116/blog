@@ -20,11 +20,20 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-  <header class="site-header">
-    <a class="site-name" href="{% url 'posts:list' %}">{{ SITE_NAME }}</a>
-  </header>
-  <main class="site-main">
-    {% block content %}{% endblock %}
-  </main>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+        <a class="site-name" href="{% url 'posts:list' %}">{{ SITE_NAME }}</a>
+        <nav class="sidebar-nav" aria-label="メインメニュー">
+          <ul>
+            <li><a href="{% url 'posts:list' %}"{% if request.resolver_match.url_name == "list" %} aria-current="page"{% endif %}>ホーム</a></li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+    <main class="site-main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
 </body>
 </html>

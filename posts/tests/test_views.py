@@ -138,3 +138,21 @@ class QuizPayloadTests(TestCase):
         p = published("pub")
         add_question(p, text="no choices", choices=())
         self.assertNotContains(self.client.get("/p/pub/"), "data-quiz")
+
+
+class SidebarTests(TestCase):
+    def test_sidebar_has_home_link_on_every_page(self):
+        published("pub")
+        for url in ("/", "/p/pub/"):
+            html = self.client.get(url).content.decode()
+            self.assertIn('<aside class="sidebar"', html, url)
+            self.assertRegex(html, r'<a[^>]*href="/"[^>]*>ホーム</a>')
+
+    def test_home_link_marked_current_only_on_list(self):
+        published("pub")
+        self.assertContains(self.client.get("/"), 'aria-current="page"')
+        self.assertNotContains(self.client.get("/p/pub/"), 'aria-current="page"')
+
+    def test_card_without_cover_shows_placeholder(self):
+        published("pub")
+        self.assertContains(self.client.get("/"), 'class="card-cover is-empty"')
