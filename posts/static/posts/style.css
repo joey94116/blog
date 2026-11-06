@@ -90,7 +90,40 @@ a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1p
   color: var(--karecha);
 }
 
-.sidebar-nav a:hover { color: var(--kogecha); }
+.sidebar-nav a {
+  position: relative;
+  transition: color 150ms ease, background-color 150ms ease, padding-left 150ms ease;
+}
+
+/* Hover: tint the row, nudge the label right and reveal a short bar. */
+.sidebar-nav a::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 2px;
+  background: var(--kogecha);
+  transform: translateY(-50%);
+  transition: height 150ms ease;
+}
+
+.sidebar-nav a:hover {
+  color: var(--kogecha);
+  background: var(--kinari);
+  padding-left: 18px;
+}
+
+.sidebar-nav a:hover::before,
+.sidebar-nav a[aria-current="page"]::before { height: 14px; }
+
+.site-name { transition: opacity 150ms ease; }
+.site-name:hover { opacity: 0.65; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-nav a, .sidebar-nav a::before, .site-name { transition: none; }
+}
 
 .sidebar-nav a[aria-current="page"] {
   background: var(--kinari);
