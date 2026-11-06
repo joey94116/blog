@@ -1,3 +1,5 @@
-from django.shortcuts import render
+from django.http import Http404
 
-# Create your views here.
+
+def post_detail(request, slug):
+    raise Http404  # replaced in Task 3
