@@ -1,0 +1,8 @@
+<section class="quiz" data-quiz aria-labelledby="quiz-heading">
+  <h2 id="quiz-heading" class="quiz-heading">理解度チェック</h2>
+  <p class="quiz-lead">全{{ quiz|length }}問。読んだ内容を確かめてみましょう。</p>
+  {{ quiz|json_script:"quiz-data" }}
+  <button type="button" class="quiz-start" data-quiz-start hidden>はじめる</button>
+  <div class="quiz-body" data-quiz-body></div>
+  <div class="quiz-result" data-quiz-result aria-live="polite"></div>
+</section>

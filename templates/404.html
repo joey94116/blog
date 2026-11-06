@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}ページが見つかりません｜{{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="not-found">
+  <h1>ページが見つかりません</h1>
+  <p>URL が間違っているか、記事が削除された可能性があります。</p>
+  <p><a href="{% url 'posts:list' %}">トップへ戻る</a></p>
+</div>
+{% endblock %}
