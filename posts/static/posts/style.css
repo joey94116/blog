@@ -26,10 +26,10 @@
 
 :root[data-theme="dark"] {
   --kinari: #211C17;
-  --shiracha: #2B251F;
+  --shiracha: #352E27;
   --kogecha: #EDE4D6;
   --karecha: #A89A88;
-  --suna: #3D352C;
+  --suna: #463D33;
   --sidebar: #191511;
   --sidebar-line: #332B23;
   --shu: #D9705C;
@@ -811,3 +811,6 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   color: var(--karecha);
   font-feature-settings: "tnum";
 }
+
+/* Night mode: keep the whole card (cover area included) one lighter tone. */
+:root[data-theme="dark"] .card-cover { background: var(--shiracha); }
