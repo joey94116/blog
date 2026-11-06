@@ -6,6 +6,8 @@
   --kogecha: #3B3229;   /* 焦茶 本文 */
   --karecha: #8C7F70;   /* 枯茶 補助 */
   --suna: #E8DFD0;      /* 砂 罫線・枠 */
+  --sidebar: #EEE4D3;   /* サイドバー: a step darker than the page */
+  --sidebar-line: #DDD0BB;
   --shu: #B5432F;       /* 朱 印 */
   --midori: #4F8A5B;    /* 緑 正解 */
   --midori-tint: #EEF5EC;
@@ -52,8 +54,8 @@ a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1p
 }
 
 .sidebar {
-  background: var(--shiracha);
-  border-right: 1px solid var(--suna);
+  background: var(--sidebar);
+  border-right: 1px solid var(--sidebar-line);
 }
 
 .sidebar-inner {
@@ -75,7 +77,7 @@ a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1p
 .sidebar-nav {
   margin-top: 28px;
   padding-top: 20px;
-  border-top: 1px solid var(--suna);
+  border-top: 1px solid var(--sidebar-line);
 }
 
 .sidebar-nav ul { list-style: none; margin: 0; padding: 0; }
@@ -139,7 +141,7 @@ a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1p
   list-style: none;
   margin: 24px 0 0;
   padding: 20px 0 0;
-  border-top: 1px solid var(--suna);
+  border-top: 1px solid var(--sidebar-line);
 }
 
 .social a {
