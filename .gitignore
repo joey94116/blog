@@ -6,3 +6,4 @@ media/
 .venv/
 .claude/settings.local.json
 .superpowers/
+.irasutoya_last.json
