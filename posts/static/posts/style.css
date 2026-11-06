@@ -6,7 +6,11 @@
   --kogecha: #3B3229;   /* 焦茶 本文 */
   --karecha: #8C7F70;   /* 枯茶 補助 */
   --suna: #E8DFD0;      /* 砂 罫線・枠 */
-  --shu: #B5432F;       /* 朱 印のみ */
+  --shu: #B5432F;       /* 朱 印 */
+  --midori: #4F8A5B;    /* 緑 正解 */
+  --midori-tint: #EEF5EC;
+  --aka: #C2463D;       /* 赤 不正解 */
+  --aka-tint: #FBEDEA;
 
   --font: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
   --measure: 36em;
@@ -341,24 +345,117 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   display: flex;
   width: 100%;
   gap: 12px;
-  align-items: baseline;
+  align-items: center;
+  justify-content: space-between;
   padding: 12px 16px;
   text-align: start;
   line-height: 1.7;
-  background: transparent;
-  border: 1px solid var(--suna);
+  background: var(--shiracha);
+  border: 2px solid var(--suna);
   border-radius: var(--radius);
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
+.quiz-choice:not(:disabled):hover { border-color: var(--karecha); }
 .quiz-choice:disabled { cursor: default; }
 
-.quiz-mark { flex: none; width: 1em; font-weight: 700; }
+/* Round badge on the right; filled in when the choice is graded. */
+.quiz-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+.quiz-mark:empty { visibility: hidden; }
 
-.quiz-choice.is-correct { border: 2px solid var(--kogecha); padding: 11px 15px; font-weight: 700; }
-.quiz-choice.is-wrong { border-style: dashed; border-color: var(--karecha); color: var(--karecha); }
+.quiz-choice.is-correct { border-color: var(--midori); background: var(--midori-tint); font-weight: 700; }
+.quiz-choice.is-correct .quiz-mark { background: var(--midori); animation: pop 260ms cubic-bezier(.2, .9, .3, 1.4) both; }
+
+.quiz-choice.is-wrong { border-color: var(--aka); background: var(--aka-tint); }
+.quiz-choice.is-wrong .quiz-mark { background: var(--aka); animation: pop 260ms cubic-bezier(.2, .9, .3, 1.4) both; }
+.quiz-choice.is-wrong { animation: shake 300ms ease; }
+
 .quiz-choice.is-dim { color: var(--karecha); }
 
 .quiz-feedback { margin: 0 0 4px; font-weight: 700; }
+.quiz-feedback.is-correct { color: var(--midori); }
+.quiz-feedback.is-wrong { color: var(--aka); }
+
+@keyframes pop {
+  from { transform: scale(0); }
+  70%  { transform: scale(1.2); }
+  to   { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+/* ---------- 理解度チェック: dialog ---------- */
+
+.quiz-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 24px 28px 28px;
+  overflow-y: auto;
+  background: var(--shiracha);
+  color: var(--kogecha);
+  border: 1px solid var(--suna);
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgb(59 50 41 / 0.18);
+}
+
+.quiz-dialog[open] { animation: dialog-in 200ms ease-out both; }
+
+.quiz-dialog::backdrop {
+  background: rgb(59 50 41 / 0.35);
+  animation: fade-in 200ms ease-out both;
+}
+
+.quiz-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--suna);
+}
+
+.quiz-dialog-title { margin: 0; font-size: 16px; letter-spacing: 0.08em; }
+
+.quiz-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  font-size: 22px !important;
+  line-height: 1;
+  color: var(--karecha) !important;
+}
+.quiz-close:hover { background: var(--kinari); color: var(--kogecha) !important; }
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-dialog[open], .quiz-dialog::backdrop,
+  .quiz-choice, .quiz-mark { animation: none !important; transition: none; }
+}
 
 .quiz-explanation { margin: 0 0 24px; color: var(--karecha); font-size: 15px; }
 

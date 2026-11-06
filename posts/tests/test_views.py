@@ -167,3 +167,12 @@ class StaticAssetTests(TestCase):
         from django.contrib.staticfiles import finders
         css = open(finders.find("posts/style.css"), encoding="utf-8").read()
         self.assertNotIn("prefers-color-scheme: dark", css)
+
+
+class QuizDialogTests(TestCase):
+    def test_quiz_renders_in_a_modal_dialog(self):
+        p = published("pub")
+        add_question(p)
+        html = self.client.get("/p/pub/").content.decode()
+        self.assertRegex(html, r'<dialog[^>]*class="quiz-dialog"')
+        self.assertIn('data-quiz-close', html)

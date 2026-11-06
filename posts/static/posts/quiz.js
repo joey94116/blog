@@ -1,4 +1,5 @@
-// 理解度チェック: client-side single-choice quiz. Nothing is stored.
+// 理解度チェック: client-side single-choice quiz shown in a modal dialog.
+// Nothing is stored.
 (function () {
   "use strict";
 
@@ -23,14 +24,20 @@
     if (!Array.isArray(questions) || questions.length === 0) return;
 
     var startBtn = root.querySelector("[data-quiz-start]");
+    var dialog = root.querySelector("[data-quiz-dialog]");
+    var closeBtn = root.querySelector("[data-quiz-close]");
     var body = root.querySelector("[data-quiz-body]");
     var result = root.querySelector("[data-quiz-result]");
+    if (!dialog || typeof dialog.showModal !== "function") return;
+
     var total = questions.length;
     var index = 0;
     var correctCount = 0;
+    var missed = false;
 
     function renderQuestion() {
       var q = questions[index];
+      missed = false;
       body.replaceChildren();
       result.replaceChildren();
 
@@ -44,8 +51,10 @@
         var li = el("li");
         var btn = el("button", "quiz-choice");
         btn.type = "button";
-        btn.appendChild(el("span", "quiz-mark"));
-        btn.appendChild(el("span", null, choice.text));
+        btn.appendChild(el("span", "quiz-choice-text", choice.text));
+        var mark = el("span", "quiz-mark");
+        mark.setAttribute("aria-hidden", "true");
+        btn.appendChild(mark);
         btn.addEventListener("click", function () { answer(btn, choice, buttons, q); });
         li.appendChild(btn);
         list.appendChild(li);
@@ -55,24 +64,40 @@
       heading.focus();
     }
 
+    // Wrong picks turn red and stay locked; the correct answer is never
+    // revealed — the reader keeps choosing until they find it. Only a
+    // first-try correct answer counts toward the score.
     function answer(picked, choice, buttons, q) {
+      var feedback = body.querySelector(".quiz-feedback");
+      if (!feedback) {
+        feedback = el("p", "quiz-feedback");
+        body.appendChild(feedback);
+      }
+
+      if (!choice.correct) {
+        missed = true;
+        picked.disabled = true;
+        picked.classList.add("is-wrong");
+        picked.querySelector(".quiz-mark").textContent = "✕";
+        feedback.className = "quiz-feedback is-wrong";
+        feedback.textContent = "不正解。もう一度選んでください。";
+        result.replaceChildren(el("span", "visually-hidden", feedback.textContent));
+        return;
+      }
+
       buttons.forEach(function (b) {
         b.btn.disabled = true;
-        var mark = b.btn.querySelector(".quiz-mark");
-        if (b.choice.correct) {
+        if (b.btn === picked) {
           b.btn.classList.add("is-correct");
-          mark.textContent = "✓";
-        } else if (b.btn === picked) {
-          b.btn.classList.add("is-wrong");
-          mark.textContent = "✗";
-        } else {
+          b.btn.querySelector(".quiz-mark").textContent = "✓";
+        } else if (!b.btn.classList.contains("is-wrong")) {
           b.btn.classList.add("is-dim");
         }
       });
-      if (choice.correct) correctCount++;
+      if (!missed) correctCount++;
 
-      var feedback = el("p", "quiz-feedback", choice.correct ? "正解" : "不正解");
-      body.appendChild(feedback);
+      feedback.className = "quiz-feedback is-correct";
+      feedback.textContent = missed ? "正解（2回目以降）" : "正解";
       if (q.explanation) body.appendChild(el("p", "quiz-explanation", q.explanation));
 
       var isLast = index === total - 1;
@@ -87,7 +112,6 @@
         }
       });
       body.appendChild(next);
-      // Announce the outcome for screen readers.
       result.replaceChildren(el("span", "visually-hidden", feedback.textContent));
     }
 
@@ -115,12 +139,21 @@
     function start() {
       index = 0;
       correctCount = 0;
-      startBtn.hidden = true;
       renderQuestion();
     }
 
     startBtn.hidden = false;
-    startBtn.addEventListener("click", start);
+    startBtn.addEventListener("click", function () {
+      start();
+      dialog.showModal();
+      body.querySelector(".quiz-question").focus();
+    });
+    closeBtn.addEventListener("click", function () { dialog.close(); });
+    // A click whose target is the <dialog> itself landed on the backdrop.
+    dialog.addEventListener("click", function (e) {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", function () { startBtn.focus(); });
   }
 
   if (document.readyState === "loading") {

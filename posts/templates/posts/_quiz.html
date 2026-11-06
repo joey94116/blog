@@ -3,6 +3,12 @@
   <p class="quiz-lead">全{{ quiz|length }}問。読んだ内容を確かめてみましょう。</p>
   {{ quiz|json_script:"quiz-data" }}
   <button type="button" class="quiz-start" data-quiz-start hidden>はじめる</button>
-  <div class="quiz-body" data-quiz-body></div>
-  <div class="quiz-result" data-quiz-result aria-live="polite"></div>
+  <dialog class="quiz-dialog" data-quiz-dialog aria-labelledby="quiz-dialog-title">
+    <div class="quiz-dialog-head">
+      <h2 id="quiz-dialog-title" class="quiz-dialog-title">理解度チェック</h2>
+      <button type="button" class="quiz-close" data-quiz-close aria-label="閉じる">×</button>
+    </div>
+    <div class="quiz-body" data-quiz-body></div>
+    <div class="quiz-result" data-quiz-result aria-live="polite"></div>
+  </dialog>
 </section>
