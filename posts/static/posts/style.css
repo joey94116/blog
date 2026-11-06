@@ -109,13 +109,14 @@ a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1p
   transition: height 150ms ease;
 }
 
-.sidebar-nav a:hover {
+/* The current page's link has no hover effect. */
+.sidebar-nav a:not([aria-current="page"]):hover {
   color: var(--kogecha);
   background: var(--kinari);
   padding-left: 18px;
 }
 
-.sidebar-nav a:hover::before,
+.sidebar-nav a:not([aria-current="page"]):hover::before,
 .sidebar-nav a[aria-current="page"]::before { height: 14px; }
 
 .site-name { transition: opacity 150ms ease; }
@@ -126,6 +127,7 @@ a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1p
 }
 
 .sidebar-nav a[aria-current="page"] {
+  cursor: default;
   background: var(--kinari);
   color: var(--kogecha);
   font-weight: 700;
