@@ -13,5 +13,6 @@ class SettingsTests(SimpleTestCase):
         self.assertFalse(settings.SITE_URL.endswith("/"))
 
     def test_db_and_media_live_in_data_dir(self):
-        self.assertEqual(Path(settings.DATABASES["default"]["NAME"]).parent, settings.DATA_DIR)
+        # DATABASES["default"]["NAME"] is swapped by the test runner, so check the source setting.
+        self.assertEqual(settings.DATABASE_PATH.parent, settings.DATA_DIR)
         self.assertEqual(Path(settings.MEDIA_ROOT), settings.DATA_DIR / "media")

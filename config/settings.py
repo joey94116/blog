@@ -16,6 +16,7 @@ ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,1
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000").rstrip("/")
 SITE_NAME = "暮らしの処方箋"
 DATA_DIR = Path(os.environ.get("DATA_DIR", str(BASE_DIR)))
+DATABASE_PATH = DATA_DIR / "db.sqlite3"
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -59,7 +60,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": DATA_DIR / "db.sqlite3",
+        "NAME": DATABASE_PATH,
     }
 }
 
