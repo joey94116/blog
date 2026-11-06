@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static assets %}
 {% block title %}{{ post.title }}｜{{ SITE_NAME }}{% endblock %}
 {% block meta %}
 <meta name="description" content="{{ post.summary }}">
@@ -11,7 +11,7 @@
 <meta property="og:image" content="{{ SITE_URL }}{% if post.cover %}{{ post.cover.url }}{% else %}{% static 'posts/og-default.png' %}{% endif %}">
 <meta name="twitter:card" content="summary_large_image">
 {% endblock %}
-{% block head %}{% if quiz %}<script src="{% static 'posts/quiz.js' %}" defer></script>{% endif %}{% endblock %}
+{% block head %}{% if quiz %}<script src="{% versioned 'posts/quiz.js' %}" defer></script>{% endif %}{% endblock %}
 {% block content %}
 <article class="article">
   {% if is_preview %}<p class="preview-note">下書きプレビュー（公開されていません）</p>{% endif %}

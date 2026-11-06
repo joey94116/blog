@@ -176,3 +176,11 @@ class QuizDialogTests(TestCase):
         html = self.client.get("/p/pub/").content.decode()
         self.assertRegex(html, r'<dialog[^>]*class="quiz-dialog"')
         self.assertIn('data-quiz-close', html)
+
+
+class ScriptCacheBustTests(TestCase):
+    def test_quiz_script_url_is_cache_busted(self):
+        p = published("pub")
+        add_question(p)
+        self.assertRegex(self.client.get("/p/pub/").content.decode(),
+                         r'src="/static/posts/quiz\.js\?v=\d+"')
