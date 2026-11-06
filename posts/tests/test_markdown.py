@@ -19,3 +19,10 @@ class RenderMarkdownTests(SimpleTestCase):
         html = render_markdown("[a](https://e.com) ![b](/media/c.png)")
         self.assertIn('href="https://e.com"', html)
         self.assertIn('src="/media/c.png"', html)
+
+    def test_h1_is_demoted_to_h2(self):
+        self.assertIn("<h2>見出し</h2>", render_markdown("# 見出し\n\n本文"))
+
+    def test_deep_headings_are_capped_at_h3(self):
+        html = render_markdown("#### 小見出し")
+        self.assertIn("<h3>小見出し</h3>", html)
