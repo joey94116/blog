@@ -140,10 +140,18 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 
 .card:hover { border-color: var(--kogecha); }
 
+/* Covers are mostly transparent いらすとや illustrations: show them whole
+   on a beige ground instead of cropping heads and feet off. */
+.card-cover,
+.article-cover {
+  object-fit: contain;
+  background: var(--kinari);
+}
+
 .card-cover {
   width: 100%;
   aspect-ratio: 16 / 9;
-  object-fit: cover;
+  padding: 12px;
   border-bottom: 1px solid var(--suna);
 }
 
@@ -215,7 +223,7 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   max-width: none;
   margin-inline: calc(-1 * var(--gutter));
   aspect-ratio: 16 / 9;
-  object-fit: cover;
+  padding: 16px;
   margin-bottom: 40px;
 }
 
