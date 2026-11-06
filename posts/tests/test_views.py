@@ -184,3 +184,15 @@ class ScriptCacheBustTests(TestCase):
         add_question(p)
         self.assertRegex(self.client.get("/p/pub/").content.decode(),
                          r'src="/static/posts/quiz\.js\?v=\d+"')
+
+
+class SocialLinkTests(TestCase):
+    @override_settings(INSTAGRAM_URL="https://ig.example/me", X_URL="https://x.example/me")
+    def test_sidebar_shows_social_icons(self):
+        html = self.client.get("/").content.decode()
+        self.assertRegex(html, r'<a[^>]*href="https://ig\.example/me"[^>]*aria-label="Instagram"')
+        self.assertRegex(html, r'<a[^>]*href="https://x\.example/me"[^>]*aria-label="X"')
+
+    @override_settings(INSTAGRAM_URL="", X_URL="https://x.example/me")
+    def test_empty_url_hides_icon(self):
+        self.assertNotContains(self.client.get("/"), 'aria-label="Instagram"')
