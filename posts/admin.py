@@ -1,4 +1,4 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.forms.models import BaseInlineFormSet
 
@@ -56,4 +56,19 @@ class PostAdmin(admin.ModelAdmin):
         post = self.get_object(request, object_id)
         if post is not None:
             extra_context["share_url"] = share_url(post)
+            if request.method == "GET":
+                self._warn_incomplete_questions(request, post)
         return super().change_view(request, object_id, form_url, extra_context)
+
+    def _warn_incomplete_questions(self, request, post):
+        incomplete = [
+            q.text for q in post.questions.prefetch_related("choices")
+            if len(q.choices.all()) < 2 or sum(c.is_correct for c in q.choices.all()) != 1
+        ]
+        if incomplete:
+            messages.warning(
+                request,
+                "選択肢が未設定の問題があります（記事には表示されません）："
+                + "、".join(incomplete)
+                + "。各問題の「変更」から選択肢を追加してください。",
+            )

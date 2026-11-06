@@ -123,3 +123,18 @@ class QrViewTests(TestCase):
     def test_qr_draft_404(self):
         make_post(slug="drf", status="draft")
         self.assertEqual(self.client.get("/p/drf/qr.png").status_code, 404)
+
+
+class QuizPayloadTests(TestCase):
+    def test_incomplete_questions_are_excluded(self):
+        p = published("pub")
+        add_question(p, text="ok")
+        add_question(p, text="no choices", choices=())
+        add_question(p, text="no correct", choices=(("A", False), ("B", False)))
+        add_question(p, text="one choice", choices=(("A", True),))
+        self.assertEqual([q["text"] for q in quiz_payload(p)], ["ok"])
+
+    def test_quiz_hidden_when_all_questions_incomplete(self):
+        p = published("pub")
+        add_question(p, text="no choices", choices=())
+        self.assertNotContains(self.client.get("/p/pub/"), "data-quiz")

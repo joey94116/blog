@@ -66,3 +66,14 @@ class PostAdminTests(TestCase):
         admin = get_user_model().objects.create_superuser("a", "a@example.com", "x")
         self.client.force_login(admin)
         self.assertNotContains(self.client.get("/admin/posts/post/add/"), "qr.png")
+
+
+@override_settings(SITE_URL="https://example.com")
+class IncompleteQuestionWarningTests(TestCase):
+    def test_change_page_warns_about_question_without_choices(self):
+        admin = get_user_model().objects.create_superuser("a", "a@example.com", "x")
+        self.client.force_login(admin)
+        post = make_post(slug="pub", status="published")
+        Question.objects.create(post=post, text="選択肢なし")
+        r = self.client.get(f"/admin/posts/post/{post.pk}/change/")
+        self.assertContains(r, "選択肢が未設定の問題があります")
