@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="{% versioned 'posts/style.css' %}">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body id="top">
   <div class="layout">
     <aside class="sidebar">
       <div class="sidebar-inner">
@@ -49,9 +49,18 @@
         {% endif %}
       </div>
     </aside>
-    <main class="site-main">
-      {% block content %}{% endblock %}
-    </main>
+    <div class="site-content">
+      <main class="site-main">
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="site-footer">
+        <p class="footer-meta">
+          <span>© {% now "Y" %} {{ SITE_NAME }}</span>
+          <span>イラスト：<a href="https://www.irasutoya.com/" target="_blank" rel="noopener">いらすとや</a></span>
+        </p>
+        <a class="footer-top" href="#top">ページの先頭へ ↑</a>
+      </footer>
+    </div>
   </div>
 </body>
 </html>

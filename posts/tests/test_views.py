@@ -212,3 +212,15 @@ class HomeTests(TestCase):
     def test_home_does_not_list_posts(self):
         published("pub", title="公開記事")
         self.assertNotContains(self.client.get("/"), "公開記事")
+
+
+class FooterTests(TestCase):
+    def test_footer_on_every_page(self):
+        published("pub")
+        year = timezone.now().year
+        for url in ("/", "/blog/", "/p/pub/"):
+            html = self.client.get(url).content.decode()
+            self.assertIn('<footer class="site-footer">', html, url)
+            self.assertIn(f"© {year} 暮らしの処方箋", html, url)
+            self.assertRegex(html, r"イラスト：<a[^>]*>いらすとや</a>")
+            self.assertRegex(html, r'<a[^>]*href="#top"[^>]*>ページの先頭へ')
