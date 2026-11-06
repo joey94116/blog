@@ -156,3 +156,14 @@ class SidebarTests(TestCase):
     def test_card_without_cover_shows_placeholder(self):
         published("pub")
         self.assertContains(self.client.get("/"), 'class="card-cover is-empty"')
+
+
+class StaticAssetTests(TestCase):
+    def test_stylesheet_url_is_cache_busted(self):
+        self.assertRegex(self.client.get("/").content.decode(),
+                         r'href="/static/posts/style\.css\?v=\d+"')
+
+    def test_site_is_always_light_beige(self):
+        from django.contrib.staticfiles import finders
+        css = open(finders.find("posts/style.css"), encoding="utf-8").read()
+        self.assertNotIn("prefers-color-scheme: dark", css)

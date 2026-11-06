@@ -17,17 +17,6 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --kinari: #221D18;
-    --shiracha: #2B251F;
-    --kogecha: #EDE4D6;
-    --karecha: #A89A88;
-    --suna: #3D352C;
-    --shu: #D0614C;
-    color-scheme: dark;
-  }
-}
 
 *, *::before, *::after { box-sizing: border-box; }
 

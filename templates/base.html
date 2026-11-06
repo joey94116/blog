@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
   <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
   {% block meta %}
   <meta name="description" content="{{ SITE_NAME }}">
@@ -16,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
-  <link rel="stylesheet" href="{% static 'posts/style.css' %}">
+  <link rel="stylesheet" href="{% static 'posts/style.css' %}?v={{ CSS_VERSION }}">
   {% block head %}{% endblock %}
 </head>
 <body>
