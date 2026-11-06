@@ -25,6 +25,10 @@
     <aside class="sidebar">
       <div class="sidebar-inner">
         <a class="site-name" href="{% url 'posts:home' %}">{{ SITE_NAME }}</a>
+        <form class="search" role="search" action="{% url 'posts:list' %}" method="get">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input class="search-input" type="search" name="q" value="{{ q|default:'' }}" placeholder="記事を検索" aria-label="記事を検索">
+        </form>
         <nav class="sidebar-nav" aria-label="メインメニュー">
           <ul>
             {% with current=request.resolver_match.url_name %}

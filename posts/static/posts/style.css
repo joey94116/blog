@@ -78,6 +78,38 @@ a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1p
   word-break: auto-phrase;
 }
 
+.search {
+  position: relative;
+  margin-top: 20px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--karecha);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: 7px 10px 7px 32px;
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--kogecha);
+  background: var(--shiracha);
+  border: 1px solid var(--sidebar-line);
+  border-radius: var(--radius);
+  transition: border-color 150ms ease;
+}
+
+.search-input::placeholder { color: var(--karecha); }
+.search-input:focus { outline: none; border-color: var(--kogecha); }
+
+.search-summary { margin: 0 0 24px; color: var(--karecha); font-size: 15px; }
+
 .sidebar-nav {
   margin-top: 28px;
   padding-top: 20px;

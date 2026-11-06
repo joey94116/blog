@@ -1,4 +1,7 @@
+from urllib.parse import urlencode
+
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.utils.http import content_disposition_header
@@ -23,8 +26,17 @@ def home(request):
 
 
 def post_list(request):
-    page_obj = Paginator(Post.objects.published(), PAGE_SIZE).get_page(request.GET.get("page"))
-    return render(request, "posts/post_list.html", {"page_obj": page_obj})
+    q = request.GET.get("q", "").strip()
+    posts = Post.objects.published()
+    if q:
+        posts = posts.filter(Q(title__icontains=q) | Q(summary__icontains=q) | Q(body__icontains=q))
+    page_obj = Paginator(posts, PAGE_SIZE).get_page(request.GET.get("page"))
+    return render(request, "posts/post_list.html", {
+        "page_obj": page_obj,
+        "q": q,
+        # Prefix for pager links so the keyword survives paging.
+        "page_query": urlencode({"q": q}) + "&" if q else "",
+    })
 
 
 def post_detail(request, slug):

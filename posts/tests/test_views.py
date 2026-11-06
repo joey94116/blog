@@ -224,3 +224,38 @@ class FooterTests(TestCase):
             self.assertIn(f"© {year} 暮らしの処方箋", html, url)
             self.assertRegex(html, r"イラスト：<a[^>]*>いらすとや</a>")
             self.assertRegex(html, r'<a[^>]*href="#top"[^>]*>ページの先頭へ')
+
+
+class SearchTests(TestCase):
+    def setUp(self):
+        published("a", title="朝寝坊の対策", summary="s", body="b")
+        published("b", title="t", summary="片づけのコツ", body="b")
+        published("c", title="t2", summary="s", body="スマホ断ちの方法")
+        make_post(slug="d", title="寝坊の下書き", status="draft")
+
+    def slugs(self, q):
+        return [p.slug for p in self.client.get("/blog/", {"q": q}).context["page_obj"]]
+
+    def test_matches_title_summary_and_body(self):
+        self.assertEqual(self.slugs("寝坊"), ["a"])
+        self.assertEqual(self.slugs("片づけ"), ["b"])
+        self.assertEqual(self.slugs("スマホ"), ["c"])
+
+    def test_drafts_never_match(self):
+        self.assertNotIn("d", self.slugs("下書き"))
+
+    def test_empty_query_lists_everything(self):
+        self.assertEqual(len(self.slugs("  ")), 3)
+
+    def test_result_count_and_no_results_message(self):
+        self.assertContains(self.client.get("/blog/", {"q": "寝坊"}), "検索結果：1件")
+        self.assertContains(self.client.get("/blog/", {"q": "zzz"}), "に一致する記事はありません。")
+
+    def test_pagination_keeps_query(self):
+        for i in range(11):
+            published(f"s{i}", title=f"寝坊{i}")
+        self.assertContains(self.client.get("/blog/", {"q": "寝坊"}), "?q=%E5%AF%9D%E5%9D%8A&amp;page=2")
+
+    def test_sidebar_has_search_form(self):
+        self.assertRegex(self.client.get("/").content.decode(),
+                         r'<form[^>]*role="search"[^>]*action="/blog/"')
