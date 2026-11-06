@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-{% if q %}<p class="search-summary">「{{ q }}」の検索結果：{{ page_obj.paginator.count }}件</p>{% endif %}
+{% if q and page_obj.paginator.count %}<p class="search-summary">「{{ q }}」の検索結果：{{ page_obj.paginator.count }}件</p>{% endif %}
 {% if page_obj.object_list %}
 <ul class="card-grid">
   {% for post in page_obj %}

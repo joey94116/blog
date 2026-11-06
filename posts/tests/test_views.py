@@ -256,6 +256,30 @@ class SearchTests(TestCase):
             published(f"s{i}", title=f"寝坊{i}")
         self.assertContains(self.client.get("/blog/", {"q": "寝坊"}), "?q=%E5%AF%9D%E5%9D%8A&amp;page=2")
 
-    def test_sidebar_has_search_form(self):
+    def test_topbar_has_toggle_left_of_search(self):
+        html = self.client.get("/").content.decode()
+        top = html[html.index('class="topbar"'):html.index('class="site-main"')]
+        self.assertLess(top.index("data-theme-toggle"), top.index('role="search"'))
+
+    def test_search_form_present(self):
         self.assertRegex(self.client.get("/").content.decode(),
                          r'<form[^>]*role="search"[^>]*action="/blog/"')
+
+
+class ThemeToggleTests(TestCase):
+    def test_toggle_button_on_every_page(self):
+        published("pub")
+        for url in ("/", "/blog/", "/p/pub/"):
+            self.assertRegex(self.client.get(url).content.decode(),
+                             r'<button[^>]*data-theme-toggle', url)
+
+    def test_saved_theme_applied_before_stylesheet(self):
+        html = self.client.get("/").content.decode()
+        # The inline script must run before the CSS loads to avoid a light flash.
+        self.assertLess(html.index('localStorage.getItem("theme")'), html.index("style.css"))
+
+    def test_dark_palette_is_opt_in_not_system(self):
+        from django.contrib.staticfiles import finders
+        css = open(finders.find("posts/style.css"), encoding="utf-8").read()
+        self.assertIn(':root[data-theme="dark"]', css)
+        self.assertNotIn("prefers-color-scheme: dark", css)

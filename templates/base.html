@@ -14,10 +14,12 @@
   <meta property="og:image" content="{{ SITE_URL }}{% static 'posts/og-default.png' %}">
   <meta name="twitter:card" content="summary_large_image">
   {% endblock %}
+  <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
   <link rel="stylesheet" href="{% versioned 'posts/style.css' %}">
+  <script src="{% versioned 'posts/theme.js' %}" defer></script>
   {% block head %}{% endblock %}
 </head>
 <body id="top">
@@ -25,10 +27,6 @@
     <aside class="sidebar">
       <div class="sidebar-inner">
         <a class="site-name" href="{% url 'posts:home' %}">{{ SITE_NAME }}</a>
-        <form class="search" role="search" action="{% url 'posts:list' %}" method="get">
-          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-          <input class="search-input" type="search" name="q" value="{{ q|default:'' }}" placeholder="記事を検索" aria-label="記事を検索">
-        </form>
         <nav class="sidebar-nav" aria-label="メインメニュー">
           <ul>
             {% with current=request.resolver_match.url_name %}
@@ -54,6 +52,16 @@
       </div>
     </aside>
     <div class="site-content">
+      <div class="topbar">
+          <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="夜間モードにする" hidden>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8 8.5 8.5 0 1 0 20.2 14.6Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+          </button>
+          <form class="search" role="search" action="{% url 'posts:list' %}" method="get">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input class="search-input" type="search" name="q" value="{{ q|default:'' }}" placeholder="記事を検索" aria-label="記事を検索">
+          </form>
+      </div>
       <main class="site-main">
         {% block content %}{% endblock %}
       </main>
