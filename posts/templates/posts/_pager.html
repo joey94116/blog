@@ -1,0 +1,6 @@
+{% if page_obj.has_other_pages %}
+<nav class="pager" aria-label="ページ送り">
+  {% if page_obj.has_previous %}<a href="{{ pager_base }}{% if page_obj.previous_page_number > 1 %}page/{{ page_obj.previous_page_number }}/{% endif %}" rel="prev">前へ</a>{% else %}<span></span>{% endif %}
+  {% if page_obj.has_next %}<a href="{{ pager_base }}page/{{ page_obj.next_page_number }}/" rel="next">次へ</a>{% endif %}
+</nav>
+{% endif %}

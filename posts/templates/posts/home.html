@@ -23,7 +23,7 @@
         <span class="entry-count">記事 {{ a.published_count }}</span>
       </a>
       <ul class="entry-cats" aria-label="{{ a.name }}：カテゴリから選ぶ">
-        {% for c in CATEGORIES %}<li><a href="{{ a.get_absolute_url }}?category={{ c.slug }}">{{ c.name }}</a></li>{% endfor %}
+        {% for c in CATEGORIES %}<li><a href="{{ a.get_absolute_url }}c/{{ c.slug }}/">{{ c.name }}</a></li>{% endfor %}
       </ul>
     </li>
     {% endfor %}

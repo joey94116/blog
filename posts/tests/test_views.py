@@ -40,14 +40,21 @@ class ListViewTests(TestCase):
         for i in range(11):
             published(f"p{i}", title=f"記事{i:02d}", published_at=now - timedelta(hours=i + 1))
         page1 = self.client.get("/blog/c/life/")
-        page2 = self.client.get("/blog/c/life/?page=2")
+        page2 = self.client.get("/blog/c/life/page/2/")
         self.assertEqual(len(page1.context["page_obj"].object_list), 10)
         self.assertEqual(len(page2.context["page_obj"].object_list), 1)
 
-    def test_list_bad_page_param(self):
+    def test_out_of_range_page_404(self):
         published("pub")
-        for q in ("abc", "999"):
-            self.assertEqual(self.client.get(f"/blog/c/life/?page={q}").status_code, 200)
+        self.assertEqual(self.client.get("/blog/c/life/page/9/").status_code, 404)
+        self.assertEqual(self.client.get("/blog/c/life/page/1/").status_code, 404)  # page 1 is the bare URL
+
+    def test_pager_links_are_paths(self):
+        now = timezone.now()
+        for i in range(11):
+            published(f"p{i}", published_at=now - timedelta(hours=i + 1))
+        self.assertContains(self.client.get("/blog/c/life/"), 'href="/blog/c/life/page/2/"')
+        self.assertContains(self.client.get("/blog/c/life/page/2/"), 'href="/blog/c/life/"')
 
     def test_list_empty_message(self):
         self.assertContains(self.client.get("/blog/"), "まだ記事がありません。")
@@ -228,35 +235,36 @@ class FooterTests(TestCase):
 
 
 class SearchTests(TestCase):
+    """Search runs in the browser against /search-index.json, so it works
+    on a static host. These tests pin the index and the page shell."""
+
     def setUp(self):
         published("a", title="朝寝坊の対策", summary="s", body="b")
-        published("b", title="t", summary="片づけのコツ", body="b")
-        published("c", title="t2", summary="s", body="スマホ断ちの方法")
+        published("b", title="t", summary="片づけのコツ", body="**太字**の本文")
         make_post(slug="d", title="寝坊の下書き", status="draft")
 
-    def slugs(self, q):
-        return [p.slug for p in self.client.get("/blog/", {"q": q}).context["page_obj"]]
+    def index(self):
+        r = self.client.get("/search-index.json")
+        self.assertEqual(r["Content-Type"], "application/json")
+        return r.json()
 
-    def test_matches_title_summary_and_body(self):
-        self.assertEqual(self.slugs("寝坊"), ["a"])
-        self.assertEqual(self.slugs("片づけ"), ["b"])
-        self.assertEqual(self.slugs("スマホ"), ["c"])
+    def test_index_has_published_posts_only(self):
+        self.assertEqual(sorted(e["url"] for e in self.index()), ["/p/a/", "/p/b/"])
 
-    def test_drafts_never_match(self):
-        self.assertNotIn("d", self.slugs("下書き"))
+    def test_index_entry_fields(self):
+        e = next(e for e in self.index() if e["url"] == "/p/b/")
+        self.assertEqual(e["title"], "t")
+        self.assertEqual(e["summary"], "片づけのコツ")
+        self.assertEqual(e["category"], "生活")
+        self.assertIn("太字の本文", e["text"])      # Markdown stripped to plain text
+        self.assertNotIn("**", e["text"])
+        for key in ("date", "cover", "audiences"):
+            self.assertIn(key, e)
 
-    def test_empty_query_lists_everything(self):
-        r = self.client.get("/blog/", {"q": "  "})
-        self.assertEqual(sum(len(sec["posts"]) for sec in r.context["sections"]), 3)
-
-    def test_result_count_and_no_results_message(self):
-        self.assertContains(self.client.get("/blog/", {"q": "寝坊"}), "検索結果：1件")
-        self.assertContains(self.client.get("/blog/", {"q": "zzz"}), "に一致する記事はありません。")
-
-    def test_pagination_keeps_query(self):
-        for i in range(11):
-            published(f"s{i}", title=f"寝坊{i}")
-        self.assertContains(self.client.get("/blog/", {"q": "寝坊"}), "?q=%E5%AF%9D%E5%9D%8A&amp;page=2")
+    def test_search_page_loads_script_and_index(self):
+        html = self.client.get("/search/").content.decode()
+        self.assertIn('data-search-results', html)
+        self.assertRegex(html, r'src="/static/posts/search\.js\?v=\d+"')
 
     def test_topbar_shows_group_name_first(self):
         html = self.client.get("/").content.decode()
@@ -271,7 +279,7 @@ class SearchTests(TestCase):
 
     def test_search_form_present(self):
         self.assertRegex(self.client.get("/").content.decode(),
-                         r'<form[^>]*role="search"[^>]*action="/blog/"')
+                         r'<form[^>]*role="search"[^>]*action="/search/"')
 
 
 class ThemeToggleTests(TestCase):
@@ -358,13 +366,6 @@ class CategoryViewTests(TestCase):
         self.assertRegex(self.client.get("/p/l1/").content.decode(),
                          r'<a class="article-category" href="/blog/c/life/">生活</a>')
 
-    def test_search_is_flat_across_categories(self):
-        published("s1", title="朝の勉強", category=self.study)
-        published("l1", title="朝の散歩", category=self.life)
-        r = self.client.get("/blog/", {"q": "朝"})
-        self.assertNotIn("sections", r.context)
-        self.assertEqual(len(r.context["page_obj"].object_list), 2)
-
 
 class AudienceViewTests(TestCase):
     def setUp(self):
@@ -392,10 +393,10 @@ class AudienceViewTests(TestCase):
     def test_audience_and_category_combined(self):
         self.post_for("a", ["parents"], title="保護者の生活", category=self.life)
         self.post_for("b", ["parents"], title="保護者の学業", category=self.study)
-        r = self.client.get("/for/parents/", {"category": "study"})
+        r = self.client.get("/for/parents/c/study/")
         self.assertContains(r, "保護者の学業")
         self.assertNotContains(r, "保護者の生活")
-        self.assertRegex(r.content.decode(), r'<a[^>]*href="\?category=study"[^>]*aria-current="page"')
+        self.assertRegex(r.content.decode(), r'<a[^>]*href="/for/parents/c/study/"[^>]*aria-current="page"')
 
     def test_audience_page_excludes_drafts(self):
         p = make_post(slug="d", title="下書き", status="draft")
@@ -424,7 +425,7 @@ class HomeEntryTests(TestCase):
 
     def test_tile_has_category_links(self):
         make_category("life")
-        self.assertIn('href="/for/parents/?category=life"', self.client.get("/").content.decode())
+        self.assertIn('href="/for/parents/c/life/"', self.client.get("/").content.decode())
 
     def test_about_block_sits_between_banner_and_tiles(self):
         page = self.client.get("/").content.decode()

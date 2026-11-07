@@ -64,9 +64,9 @@
             <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8 8.5 8.5 0 1 0 20.2 14.6Z"/></svg>
             <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
           </button>
-          <form class="search" role="search" action="{% url 'posts:list' %}" method="get">
+          <form class="search" role="search" action="{% url 'posts:search' %}" method="get">
             <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-            <input class="search-input" type="search" name="q" value="{{ q|default:'' }}" placeholder="記事を検索" aria-label="記事を検索">
+            <input class="search-input" type="search" name="q" placeholder="記事を検索" aria-label="記事を検索">
           </form>
       </div>
       <main class="site-main">

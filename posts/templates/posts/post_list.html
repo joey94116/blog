@@ -2,7 +2,7 @@
 {% block title %}{% if current_category %}{{ current_category.name }}｜{% endif %}ブログ｜{{ SITE_NAME }}{% endblock %}
 {% block content %}
 <nav class="category-tabs" aria-label="カテゴリ">
-  <a href="{% url 'posts:list' %}"{% if not current_category and not q %} aria-current="page"{% endif %}>すべて</a>
+  <a href="{% url 'posts:list' %}"{% if not current_category %} aria-current="page"{% endif %}>すべて</a>
   {% for c in CATEGORIES %}<a href="{{ c.get_absolute_url }}"{% if current_category.pk == c.pk %} aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
 </nav>
 
@@ -19,17 +19,9 @@
   <p class="empty">まだ記事がありません。</p>
   {% endfor %}
 {% else %}
-  {% if q and page_obj.paginator.count %}<p class="search-summary">「{{ q }}」の検索結果：{{ page_obj.paginator.count }}件</p>{% endif %}
   {% if page_obj.object_list %}
   <ul class="card-grid">{% for post in page_obj %}{% include "posts/_card.html" %}{% endfor %}</ul>
-  {% if page_obj.has_other_pages %}
-  <nav class="pager" aria-label="ページ送り">
-    {% if page_obj.has_previous %}<a href="?{{ page_query }}page={{ page_obj.previous_page_number }}" rel="prev">前へ</a>{% else %}<span></span>{% endif %}
-    {% if page_obj.has_next %}<a href="?{{ page_query }}page={{ page_obj.next_page_number }}" rel="next">次へ</a>{% endif %}
-  </nav>
-  {% endif %}
-  {% elif q %}
-  <p class="empty">「{{ q }}」に一致する記事はありません。<a href="{% url 'posts:list' %}">記事一覧へ</a></p>
+  {% include "posts/_pager.html" %}
   {% else %}
   <p class="empty">このカテゴリにはまだ記事がありません。</p>
   {% endif %}
