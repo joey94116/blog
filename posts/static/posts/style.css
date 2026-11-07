@@ -728,26 +728,21 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 /* ---------- ホーム ---------- */
 
 .home-banner {
+  display: grid;
+  place-items: center;
   max-width: 1080px;
-  overflow: hidden;
+  padding: 56px 24px;
   background: var(--shiracha);
   border: 1px solid var(--suna);
   border-radius: 12px;
-  container-type: inline-size;
 }
 
-/* EIEI fills the banner edge to edge. Measured in Zen Kaku Gothic New 700
-   at 100px: ink spans x=7..162 (155px wide), cap height 70px, font ascent
-   116px, descent 29px. So: font-size = 100/155 of the box width; shift left
-   by the 7px side bearing; trim the space above the caps and below the
-   baseline with negative margins. */
 .home-title {
-  margin: -0.46em 0 -0.29em -0.07em;
-  font-size: 64.5cqw;
+  margin: 0;
+  font-size: clamp(56px, 9vw, 120px);
   font-weight: 700;
-  line-height: 1.45;
-  letter-spacing: 0;
-  white-space: nowrap;
+  line-height: 1;
+  letter-spacing: 0.08em;
 }
 
 /* 暮らしの処方箋を知る: a slim link band under the banner */
