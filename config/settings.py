@@ -14,7 +14,8 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "dev-insecure")
 DEBUG = env_bool("DEBUG", "1")
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000").rstrip("/")
-SITE_NAME = "暮らしの処方箋"
+SITE_NAME = "グループ２"
+GROUP_NAME = "EIEI"
 # Social links in the sidebar; an empty value hides that icon.
 INSTAGRAM_URL = os.environ.get("INSTAGRAM_URL", "https://ntumail.cc.ntu.edu.tw/")
 X_URL = os.environ.get("X_URL", "https://ntumail.cc.ntu.edu.tw/")

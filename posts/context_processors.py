@@ -8,6 +8,7 @@ from posts.models import Category, Post
 def site(request):
     return {
         "SITE_NAME": settings.SITE_NAME,
+        "GROUP_NAME": settings.GROUP_NAME,
         "SITE_URL": settings.SITE_URL,
         "INSTAGRAM_URL": settings.INSTAGRAM_URL,
         "X_URL": settings.X_URL,

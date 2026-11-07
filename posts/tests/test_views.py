@@ -1,3 +1,4 @@
+from django.conf import settings
 import json
 import re
 from datetime import timedelta
@@ -221,7 +222,7 @@ class FooterTests(TestCase):
         for url in ("/", "/blog/", "/p/pub/"):
             html = self.client.get(url).content.decode()
             self.assertIn('<footer class="site-footer">', html, url)
-            self.assertIn(f"© {year} 暮らしの処方箋", html, url)
+            self.assertIn(f"© {year} {settings.SITE_NAME}", html, url)
             self.assertRegex(html, r"イラスト：<a[^>]*>いらすとや</a>")
             self.assertRegex(html, r'<a[^>]*href="#top"[^>]*>ページの先頭へ')
 
@@ -256,6 +257,12 @@ class SearchTests(TestCase):
         for i in range(11):
             published(f"s{i}", title=f"寝坊{i}")
         self.assertContains(self.client.get("/blog/", {"q": "寝坊"}), "?q=%E5%AF%9D%E5%9D%8A&amp;page=2")
+
+    def test_topbar_shows_group_name_first(self):
+        html = self.client.get("/").content.decode()
+        top = html[html.index('class="topbar"'):html.index('class="site-main"')]
+        self.assertIn(f'<a class="topbar-group" href="/">{settings.GROUP_NAME}</a>', top)
+        self.assertLess(top.index("topbar-group"), top.index("data-theme-toggle"))
 
     def test_topbar_has_toggle_left_of_search(self):
         html = self.client.get("/").content.decode()
@@ -422,8 +429,8 @@ class HomeEntryTests(TestCase):
     def test_about_block_sits_between_banner_and_tiles(self):
         page = self.client.get("/").content.decode()
         html = page[page.index('class="site-main"'):]   # the sidebar also links to it
-        self.assertLess(html.index('class="home-title"'), html.index("暮らしの処方箋を知る"))
-        self.assertLess(html.index("暮らしの処方箋を知る"), html.index('class="entry-tile"'))
+        self.assertLess(html.index('class="home-title"'), html.index('class="about-entry"'))
+        self.assertLess(html.index('class="about-entry"'), html.index('class="entry-tile"'))
 
 
 class AboutPageTests(TestCase):
@@ -434,7 +441,7 @@ class AboutPageTests(TestCase):
 
     def test_sidebar_links_to_about(self):
         self.assertRegex(self.client.get("/").content.decode(),
-                         r'<a[^>]*href="/about/"[^>]*>暮らしの処方箋を知る</a>')
+                         r'<a[^>]*href="/about/"[^>]*>境界知能とは？</a>')
 
 
 class EntryTileImageTests(TestCase):

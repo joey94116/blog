@@ -89,7 +89,7 @@ a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1p
 .site-name {
   display: block;
   font-weight: 700;
-  font-size: 18px;
+  font-size: 25px;
   line-height: 1.6;
   letter-spacing: 0.12em;
   text-decoration: none;
@@ -103,6 +103,18 @@ a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1p
   gap: 8px;
   padding: 20px 48px 0;
 }
+
+/* Group name sits on the left; margin-right:auto pushes the toggle and
+   search box to the right. */
+.topbar-group {
+  margin-right: auto;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: opacity 150ms ease;
+}
+.topbar-group:hover { opacity: 0.65; }
 
 .search {
   position: relative;
