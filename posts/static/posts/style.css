@@ -2,12 +2,12 @@
 
 :root {
   --kinari: #F8F3EA;    /* 生成り 背景 */
-  --shiracha: #FFFCF6;  /* 白茶 カード・サイドバー */
+  --shiracha: #F3ECDF;  /* 白茶 カード・サイドバー */
   --kogecha: #3B3229;   /* 焦茶 本文 */
   --karecha: #8C7F70;   /* 枯茶 補助 */
-  --suna: #E8DFD0;      /* 砂 罫線・枠 */
-  --sidebar: #EEE4D3;   /* サイドバー: a step darker than the page */
-  --sidebar-line: #DDD0BB;
+  --suna: #DFD3BF;      /* 砂 罫線・枠 */
+  --sidebar: #E8DCC8;   /* サイドバー: a step darker than the page */
+  --sidebar-line: #D5C7AF;
   --shu: #B5432F;       /* 朱 印 */
   --midori: #4F8A5B;    /* 緑 正解 */
   --midori-tint: #EEF5EC;
