@@ -26,6 +26,28 @@ docker compose exec web python manage.py seed_sample
 docker compose exec web python manage.py test
 ```
 
+## 公開到 Cloudflare Pages（靜態網站）
+
+公開的網站是**靜態檔案**：文章照樣在本機後台寫，再用一個指令把整個網站輸出到 `dist/`，push 後 Cloudflare Pages 會自動部署。公開網站上沒有後台；搜尋改在瀏覽器裡執行。
+
+### 第一次設定
+1. 登入 https://dash.cloudflare.com → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
+2. 授權 Cloudflare 讀取 GitHub，選擇 `joey94116/blog`
+3. Build settings：
+   - Production branch：`master`
+   - Framework preset：**None**
+   - Build command：**留空**
+   - Build output directory：`dist`
+4. **Save and Deploy**。完成後會得到網址，例如 `https://blog-xxx.pages.dev`
+5. 把這個網址寫進 `.env`：`PUBLIC_SITE_URL=https://blog-xxx.pages.dev`，然後執行一次下面的「更新網站」，讓分享連結、QR code 和 IG 預覽都指向正確的網址
+
+### 更新網站（每次寫完文章後）
+```bash
+scripts/publish.sh            # 讀取 .env 的 PUBLIC_SITE_URL
+# 或：scripts/publish.sh https://blog-xxx.pages.dev
+```
+它會在 Docker 裡執行 `export_site`、commit `dist/` 並 push；Cloudflare 約一分鐘內就會更新。草稿不會被輸出。
+
 ## 用 GitHub Codespaces 展示
 
 1. 在 GitHub 的 repo 頁面按 **Code → Codespaces → Create codespace on master**
@@ -59,6 +81,7 @@ python3 -m venv .venv
 | `DEBUG` | `1` / `0` | `1` |
 | `ALLOWED_HOSTS` | 逗號分隔 | `localhost,127.0.0.1` |
 | `SITE_URL` | 分享連結、QR code 和 OG 用的網址，不要加結尾 `/` | `http://localhost:8000` |
+| `PUBLIC_SITE_URL` | 只給 `scripts/publish.sh` 用：Cloudflare Pages 的網址 | 空 |
 | `CSRF_TRUSTED_ORIGINS` | 逗號分隔，例如 `https://*.app.github.dev`（透過 HTTPS 網域使用後台時需要） | 空 |
 | `DATA_DIR` | SQLite 與上傳檔的目錄 | 專案根目錄（Docker 內是 `/data`） |
 

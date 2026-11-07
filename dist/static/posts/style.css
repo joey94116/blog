@@ -1,0 +1,1002 @@
+/* 暮らしの処方箋 — 米色・カード */
+
+:root {
+  --kinari: #F8F3EA;    /* 生成り 背景 */
+  --shiracha: #F3ECDF;  /* 白茶 カード・サイドバー */
+  --kogecha: #3B3229;   /* 焦茶 本文 */
+  --karecha: #8C7F70;   /* 枯茶 補助 */
+  --suna: #DFD3BF;      /* 砂 罫線・枠 */
+  --sidebar: #E8DCC8;   /* サイドバー: a step darker than the page */
+  --sidebar-line: #D5C7AF;
+  --shu: #B5432F;       /* 朱 印 */
+  --midori: #4F8A5B;    /* 緑 正解 */
+  --midori-tint: #EEF5EC;
+  --aka: #C2463D;       /* 赤 不正解 */
+  --aka-tint: #FBEDEA;
+
+  --font: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
+  --measure: 36em;
+  --gutter: 20px;
+  --radius: 6px;
+  --card-radius: 8px;
+  --sidebar-width: 220px;
+  color-scheme: light;
+}
+
+
+:root[data-theme="dark"] {
+  --kinari: #211C17;
+  --shiracha: #352E27;
+  --kogecha: #EDE4D6;
+  --karecha: #A89A88;
+  --suna: #463D33;
+  --sidebar: #191511;
+  --sidebar-line: #332B23;
+  --shu: #D9705C;
+  --midori: #6FB07C;
+  --midori-tint: #263A2B;
+  --aka: #E06A5F;
+  --aka-tint: #3F2522;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  margin: 0;
+  background: var(--kinari);
+  color: var(--kogecha);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.95;
+  letter-spacing: 0.04em;
+  font-weight: 400;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+[hidden] { display: none !important; }
+
+a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+
+:focus-visible { outline: 2px solid var(--kogecha); outline-offset: 2px; }
+
+/* ---------- 枠: sidebar + main ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: var(--sidebar);
+  border-right: 1px solid var(--sidebar-line);
+}
+
+.sidebar-inner {
+  position: sticky;
+  top: 0;
+  padding: 48px 28px;
+}
+
+.site-name {
+  display: block;
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  word-break: auto-phrase;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 20px 48px 0;
+}
+
+/* Group name sits on the left; margin-right:auto pushes the toggle and
+   search box to the right. */
+.topbar-group {
+  margin-right: auto;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: opacity 150ms ease;
+}
+.topbar-group:hover { opacity: 0.65; }
+
+.search {
+  position: relative;
+  width: 240px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--karecha);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: 7px 10px 7px 32px;
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--kogecha);
+  background: var(--shiracha);
+  border: 1px solid var(--suna);
+  border-radius: var(--radius);
+  transition: border-color 150ms ease;
+}
+
+.search-input::placeholder { color: var(--karecha); }
+.search-input:focus { outline: none; border-color: var(--kogecha); }
+
+.search-summary { margin: 0 0 24px; color: var(--karecha); font-size: 15px; }
+
+.sidebar-nav {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--sidebar-line);
+}
+
+.sidebar-nav ul { list-style: none; margin: 0; padding: 0; }
+
+.sidebar-nav a {
+  display: block;
+  margin-inline: -12px;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  text-decoration: none;
+  color: var(--karecha);
+}
+
+.sidebar-nav a {
+  position: relative;
+  transition: color 150ms ease, background-color 150ms ease, padding-left 150ms ease;
+}
+
+/* Hover: tint the row, nudge the label right and reveal a short bar. */
+.sidebar-nav a::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 2px;
+  background: var(--kogecha);
+  transform: translateY(-50%);
+  transition: height 150ms ease;
+}
+
+/* The current page's link has no hover effect. */
+.sidebar-nav a:not([aria-current="page"]):hover {
+  color: var(--kogecha);
+  background: var(--kinari);
+  padding-left: 18px;
+}
+
+.sidebar-nav a:not([aria-current="page"]):hover::before,
+.sidebar-nav a[aria-current="page"]::before { height: 14px; }
+
+.site-name { transition: opacity 150ms ease; }
+.site-name:hover { opacity: 0.65; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-nav a, .sidebar-nav a::before, .site-name { transition: none; }
+}
+
+.sidebar-nav a[aria-current="page"] {
+  cursor: default;
+  background: var(--kinari);
+  color: var(--kogecha);
+  font-weight: 700;
+}
+
+.social {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--sidebar-line);
+}
+
+.social a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -6px;
+  border-radius: 50%;
+  color: var(--karecha);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.social li + li a { margin-left: 0; }
+.social a:hover { color: var(--kogecha); background: var(--kinari); }
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  color: var(--karecha);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.theme-toggle:hover { color: var(--kogecha); background: var(--suna); }
+
+/* Light mode offers the moon (go dark); dark mode offers the sun. */
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+body, .sidebar, .card, .search-input {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, .sidebar, .card, .search-input, .theme-toggle { transition: none; }
+}
+
+.site-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.site-main { flex: 1; padding: 32px 48px 96px; }
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 48px;
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--suna);
+  color: var(--karecha);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.footer-meta { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; }
+
+.site-footer a { color: inherit; text-decoration: none; transition: color 150ms ease; }
+.site-footer a:hover { color: var(--kogecha); }
+.footer-meta a { text-decoration: underline; text-decoration-color: var(--suna); }
+
+/* Not optimized for phones yet: stack the sidebar on top so nothing breaks. */
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--suna); }
+  .sidebar-inner { position: static; padding: 24px var(--gutter); }
+  .site-main { padding: 40px var(--gutter) 72px; }
+  .site-footer { margin: 0 var(--gutter); }
+  .topbar { padding: 16px var(--gutter) 0; }
+  .search { width: auto; flex: 1; }
+}
+
+time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
+
+.card-title,
+.article-title,
+.article-body h2,
+.article-body h3,
+.quiz-question {
+  word-break: auto-phrase; /* break Japanese at phrase boundaries, not mid-word */
+}
+
+/* ---------- 一覧: card grid ---------- */
+
+.card-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+  max-width: 1080px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--shiracha);
+  border: 1px solid var(--suna);
+  border-radius: var(--card-radius);
+  text-decoration: none;
+  transition: border-color 150ms ease;
+}
+
+.card:hover { border-color: var(--kogecha); }
+
+/* Covers are mostly transparent いらすとや illustrations: show them whole
+   on a beige ground instead of cropping heads and feet off. */
+.card-cover,
+.article-cover {
+  object-fit: contain;
+  background: var(--kinari);
+}
+
+.card-cover {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  padding: 4px;
+  border-bottom: 1px solid var(--suna);
+}
+
+.card-cover.is-empty {
+  display: grid;
+  place-items: center;
+  background: var(--suna);
+  color: var(--karecha);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.card-body { padding: 16px 20px 22px; }
+
+.card-title {
+  margin: 2px 0 8px;
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 700;
+  font-feature-settings: "palt";
+  letter-spacing: 0.06em;
+}
+
+.card-summary {
+  margin: 0;
+  color: var(--karecha);
+  font-size: 14px;
+  line-height: 1.8;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  max-width: 1080px;
+  padding-top: 40px;
+  font-size: 15px;
+}
+
+.empty, .not-found p { color: var(--karecha); }
+
+.not-found { max-width: var(--measure); }
+.not-found h1 { font-size: 22px; font-feature-settings: "palt"; }
+
+.article { max-width: var(--measure); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}
+
+/* ---------- 記事 ---------- */
+
+.preview-note {
+  margin: 0 0 32px;
+  padding: 8px 14px;
+  border: 1px dashed var(--karecha);
+  border-radius: var(--radius);
+  font-size: 14px;
+  color: var(--karecha);
+}
+
+.article-cover {
+  width: calc(100% + 2 * var(--gutter));
+  max-width: none;
+  margin-inline: calc(-1 * var(--gutter));
+  aspect-ratio: 16 / 9;
+  padding: 4px;
+  margin-bottom: 40px;
+}
+
+@media (min-width: 640px) {
+  .article-cover { width: 100%; margin-inline: 0; border-radius: 2px; }
+}
+
+.article-header { margin-bottom: 48px; }
+
+.article-title {
+  margin: 0 0 12px;
+  font-size: clamp(24px, 6vw, 30px);
+  line-height: 1.55;
+  font-weight: 700;
+  font-feature-settings: "palt";
+  letter-spacing: 0.06em;
+}
+
+.article-body { text-align: justify; text-justify: inter-character; }
+
+.article-body > * { margin-block: 0 1.6em; }
+
+.article-body h2,
+.article-body h3 {
+  text-align: start;
+  font-feature-settings: "palt";
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+}
+
+.article-body h2 { font-size: 20px; margin-top: 3.2em; }
+.article-body h3 { font-size: 17px; margin-top: 2.4em; }
+
+.article-body ul,
+.article-body ol { padding-left: 1.4em; }
+
+.article-body li { margin-bottom: 0.4em; }
+
+.article-body blockquote {
+  margin-inline: 0;
+  padding-left: 1.2em;
+  border-left: 2px solid var(--suna);
+  color: var(--karecha);
+}
+
+.article-body code {
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  background: var(--suna);
+  border-radius: 3px;
+}
+
+.article-body pre {
+  overflow-x: auto;
+  padding: 16px;
+  background: var(--suna);
+  border-radius: var(--radius);
+  text-align: start;
+}
+
+.article-body pre code { padding: 0; background: none; }
+
+.article-body hr { border: 0; border-top: 1px solid var(--suna); margin-block: 3em; }
+
+/* ---------- 理解度チェック ---------- */
+
+.quiz {
+  position: relative;
+  margin-top: 88px;
+  padding-top: 40px;
+  border-top: 1px solid var(--kogecha);
+}
+
+.quiz-heading {
+  margin: 0;
+  font-size: 18px;
+  font-feature-settings: "palt";
+  letter-spacing: 0.08em;
+}
+
+.quiz-lead { margin: 4px 0 24px; color: var(--karecha); font-size: 14px; }
+
+.quiz button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.quiz-start,
+.quiz-next {
+  padding: 10px 28px;
+  background: var(--kogecha);
+  color: var(--kinari) !important;
+  border: 0;
+  border-radius: var(--radius);
+  font-weight: 700;
+}
+
+.quiz-progress { margin: 0 0 4px; color: var(--karecha); font-size: 13px; }
+
+.quiz-question {
+  margin: 0 0 20px;
+  font-size: 17px;
+  line-height: 1.8;
+  font-feature-settings: "palt";
+}
+
+.quiz-question:focus { outline: none; }
+.quiz-question:focus-visible { outline: 2px solid var(--kogecha); outline-offset: 4px; }
+
+.quiz-choices { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 10px; }
+
+.quiz-choice {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  text-align: start;
+  line-height: 1.7;
+  background: var(--shiracha);
+  border: 2px solid var(--suna);
+  border-radius: var(--radius);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.quiz-choice:not(:disabled):hover { border-color: var(--karecha); }
+.quiz-choice:disabled { cursor: default; }
+
+/* Round badge on the right; filled in when the choice is graded. */
+.quiz-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+.quiz-mark:empty { visibility: hidden; }
+
+.quiz-choice.is-correct { border-color: var(--midori); background: var(--midori-tint); font-weight: 700; }
+.quiz-choice.is-correct .quiz-mark { background: var(--midori); animation: pop 260ms cubic-bezier(.2, .9, .3, 1.4) both; }
+
+.quiz-choice.is-wrong { border-color: var(--aka); background: var(--aka-tint); }
+.quiz-choice.is-wrong .quiz-mark { background: var(--aka); animation: pop 260ms cubic-bezier(.2, .9, .3, 1.4) both; }
+.quiz-choice.is-wrong { animation: shake 300ms ease; }
+
+.quiz-choice.is-dim { color: var(--karecha); }
+
+.quiz-feedback { margin: 0 0 4px; font-weight: 700; }
+.quiz-feedback.is-correct { color: var(--midori); }
+.quiz-feedback.is-wrong { color: var(--aka); }
+
+@keyframes pop {
+  from { transform: scale(0); }
+  70%  { transform: scale(1.2); }
+  to   { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+/* ---------- 理解度チェック: dialog ---------- */
+
+.quiz-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 24px 28px 28px;
+  overflow-y: auto;
+  background: var(--shiracha);
+  color: var(--kogecha);
+  border: 1px solid var(--suna);
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgb(59 50 41 / 0.18);
+}
+
+.quiz-dialog[open] { animation: dialog-in 200ms ease-out both; }
+
+.quiz-dialog::backdrop {
+  background: rgb(59 50 41 / 0.35);
+  animation: fade-in 200ms ease-out both;
+}
+
+.quiz-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--suna);
+}
+
+.quiz-dialog-title { margin: 0; font-size: 16px; letter-spacing: 0.08em; }
+
+.quiz-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  font-size: 22px !important;
+  line-height: 1;
+  color: var(--karecha) !important;
+}
+.quiz-close:hover { background: var(--kinari); color: var(--kogecha) !important; }
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.quiz-dialog.is-closing { animation: dialog-out 200ms ease-in both; }
+.quiz-dialog.is-closing::backdrop { animation: fade-out 200ms ease-in both; }
+
+@keyframes dialog-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-dialog[open], .quiz-dialog::backdrop,
+  .quiz-choice, .quiz-mark { animation: none !important; transition: none; }
+}
+
+.quiz-explanation { margin: 0 0 24px; color: var(--karecha); font-size: 15px; }
+
+/* 朱印: the one colored, moving element on the site */
+
+.quiz-result:empty { display: none; }
+
+.quiz-result {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "score seal" "retry seal";
+  align-items: center;
+  column-gap: 16px;
+  padding-top: 8px;
+}
+
+.quiz-score { grid-area: score; align-self: end; margin: 0 0 12px; font-size: 18px; font-weight: 700; }
+.quiz-score:focus { outline: none; }
+.quiz-retry { grid-area: retry; align-self: start; justify-self: start; }
+
+.seal {
+  display: grid;
+  place-content: center;
+  width: 96px;
+  height: 96px;
+  grid-area: seal;
+  margin: 0 4px 0 0;
+  border: 2px solid var(--shu);
+  border-radius: 50%;
+  color: var(--shu);
+  text-align: center;
+  line-height: 1.2;
+  transform: rotate(-8deg);
+  /* Delay so the score reads first, then the seal lands. */
+  animation: stamp 300ms cubic-bezier(.2, .9, .3, 1.2) 500ms both;
+}
+
+.seal-main { font-size: 24px; font-weight: 700; letter-spacing: 0.1em; }
+.seal-sub { font-size: 12px; letter-spacing: 0; font-feature-settings: "tnum"; }
+
+@keyframes stamp {
+  from { opacity: 0; transform: rotate(-8deg) scale(1.6); }
+  to   { opacity: 1; transform: rotate(-8deg) scale(1); }
+}
+
+.quiz-retry {
+  padding: 8px 20px;
+  background: transparent;
+  border: 1px solid var(--kogecha);
+  border-radius: var(--radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal { animation: none; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- ホーム ---------- */
+
+.home-banner {
+  display: grid;
+  place-items: center;
+  max-width: 1080px;
+  padding: 56px 24px;
+  background: var(--shiracha);
+  border: 1px solid var(--suna);
+  border-radius: 12px;
+}
+
+.home-title {
+  margin: 0;
+  font-size: clamp(56px, 9vw, 120px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+
+/* 暮らしの処方箋を知る: a slim link band under the banner */
+.about-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  max-width: 1080px;
+  margin: 16px 0 0;
+  padding: 16px 24px;
+  text-decoration: none;
+  border: 1px solid var(--suna);
+  border-radius: 12px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.about-entry:hover { border-color: var(--kogecha); background: var(--shiracha); }
+.about-entry-title { font-weight: 700; letter-spacing: 0.08em; }
+.about-entry-title::after { content: "  →"; }
+.about-entry-links { color: var(--karecha); font-size: 13px; }
+
+/* Four audience tiles */
+.entry { max-width: 1080px; margin-top: 48px; }
+
+.entry-heading {
+  margin: 0 0 16px;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  font-feature-settings: "palt";
+}
+
+.entry-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.entry-tile {
+  display: flex;
+  flex-direction: column;
+  background: var(--shiracha);
+  border: 1px solid var(--suna);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  transition: border-color 150ms ease;
+}
+.entry-tile:hover { border-color: var(--kogecha); }
+
+.entry-main {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto 1fr;
+  column-gap: 16px;
+  row-gap: 6px;
+  flex: 1;
+  padding: 24px 24px 20px 28px;
+  text-decoration: none;
+}
+
+.entry-image {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  transition: transform 200ms ease;
+}
+.entry-tile:hover .entry-image { transform: scale(1.15); }
+
+.entry-name, .entry-tagline, .entry-count { grid-column: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-image { transition: none; }
+}
+
+.entry-name { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; }
+.entry-tagline { color: var(--karecha); font-size: 15px; }
+.entry-count { margin-top: 8px; color: var(--karecha); font-size: 13px; font-feature-settings: "tnum"; }
+
+.entry-cats {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--suna);
+}
+
+.entry-cats li { flex: 1; }
+.entry-cats li + li { border-left: 1px solid var(--suna); }
+
+.entry-cats a {
+  display: block;
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--karecha);
+  text-decoration: none;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.entry-cats a:hover { color: var(--kogecha); background: var(--kinari); }
+
+@media (max-width: 760px) {
+  .entry-grid { grid-template-columns: 1fr; }
+}
+
+/* Audience page + tags */
+.audience-header { margin-bottom: 24px; }
+.audience-title { margin: 0; font-size: 26px; letter-spacing: 0.08em; font-feature-settings: "palt"; }
+.audience-tagline { margin: 4px 0 0; color: var(--karecha); }
+
+.audience-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+
+.audience-tag {
+  padding: 0 9px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--karecha);
+  border: 1px solid var(--suna);
+  border-radius: 999px;
+  text-decoration: none;
+}
+a.audience-tag { transition: color 150ms ease, border-color 150ms ease; }
+a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
+
+.card-body .audience-tags { margin: 6px 0 8px; }
+
+/* ---------- カテゴリ ---------- */
+
+.category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 36px;
+}
+
+.category-tabs a {
+  padding: 6px 16px;
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--karecha);
+  background: var(--shiracha);
+  border: 1px solid var(--suna);
+  border-radius: 999px;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.category-tabs a:not([aria-current="page"]):hover { color: var(--kogecha); border-color: var(--karecha); }
+
+.category-tabs a[aria-current="page"] {
+  color: var(--kinari);
+  background: var(--kogecha);
+  border-color: var(--kogecha);
+  font-weight: 700;
+  cursor: default;
+}
+
+.category-section { max-width: 1080px; }
+.category-section + .category-section { margin-top: 56px; }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  font-feature-settings: "palt";
+}
+
+.section-more {
+  font-size: 14px;
+  color: var(--karecha);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+.section-more:hover { color: var(--kogecha); text-decoration: underline; }
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.card-category,
+.article-category {
+  padding: 1px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--kogecha);
+  background: var(--suna);
+  border-radius: 999px;
+}
+
+.article-meta { display: flex; align-items: center; gap: 12px; margin: 0; }
+.article-category { text-decoration: none; transition: background-color 150ms ease; }
+.article-category:hover { background: var(--sidebar-line); }
+
+/* Sidebar: categories nested under ブログ */
+.sidebar-sub { list-style: none; margin: 2px 0 4px; padding: 0 0 0 12px; }
+
+.sidebar-nav .sidebar-sub a {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding-block: 4px;
+}
+
+.sidebar-sub .count {
+  font-size: 12px;
+  color: var(--karecha);
+  font-feature-settings: "tnum";
+}
+
+/* Night mode: keep the whole card (cover area included) one lighter tone. */
+:root[data-theme="dark"] .card-cover { background: var(--shiracha); }
+
+/* Cards rise and fade in on page load, staggered by position (--i). */
+.card-grid > li {
+  animation: card-rise 500ms cubic-bezier(.2, .7, .3, 1) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 60ms);
+}
+
+@keyframes card-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-grid > li { animation: none; }
+}
+
+/* Home entry tiles slide in from the left and fade in, one after another. */
+.entry-tile {
+  animation: tile-in 500ms cubic-bezier(.2, .7, .3, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes tile-in {
+  from { opacity: 0; transform: translateX(-32px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-tile { animation: none; }
+}

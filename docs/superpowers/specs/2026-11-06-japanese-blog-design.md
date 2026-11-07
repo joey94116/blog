@@ -234,6 +234,12 @@ class Choice(models.Model):
   ```
 - 前置條件：在 Docker Desktop 開啟 WSL 2 整合（目前這台 WSL 裡還沒有 `docker` 指令）
 
+## 10b. 公開：Cloudflare Pages（2026-11-07 追加）
+- 公開網站為靜態檔案：`manage.py export_site --site-url <URL>` 用 Django test client 輸出所有公開頁面、QR PNG、`search-index.json`、`404.html`、`posts/` 的靜態檔和已發布文章的封面到 `dist/`；草稿不輸出
+- 為了能靜態化：分頁改為 `/page/N/`、對象＋分類改為 `/for/<a>/c/<cat>/`、搜尋改為 `/search/` 在瀏覽器過濾 `search-index.json`
+- `dist/` 進 git；Cloudflare Pages 連 GitHub，Build command 留空、Output directory `dist`
+- 公開網站沒有後台；寫文章仍在本機 Docker 的後台，之後執行 `scripts/publish.sh`
+
 ## 11. 測試（Django `TestCase`）
 
 - **Models**：`published()` 的篩選、自動填入 `published_at`、`body_html` 會移除 `<script>`
