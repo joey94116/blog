@@ -1,8 +1,9 @@
 from django.contrib import admin, messages
+from django import forms
 from django.core.exceptions import ValidationError
 from django.forms.models import BaseInlineFormSet
 
-from posts.models import Category, Choice, Post, Question
+from posts.models import Audience, Category, Choice, Post, Question
 from posts.qr import share_url
 
 
@@ -36,6 +37,13 @@ class CategoryAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
 
 
+@admin.register(Audience)
+class AudienceAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "tagline", "order")
+    list_editable = ("order",)
+    prepopulated_fields = {"slug": ("name",)}
+
+
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
     list_display = ("text", "post", "order")
@@ -53,7 +61,11 @@ class QuestionInline(admin.StackedInline):
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
     list_display = ("title", "category", "status", "published_at")
-    list_filter = ("category", "status")
+    list_filter = ("category", "audiences", "status")
+    def formfield_for_manytomany(self, db_field, request, **kwargs):
+        if db_field.name == "audiences":
+            kwargs["widget"] = forms.CheckboxSelectMultiple
+        return super().formfield_for_manytomany(db_field, request, **kwargs)
     search_fields = ("title",)
     prepopulated_fields = {"slug": ("title",)}
     inlines = [QuestionInline]

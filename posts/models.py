@@ -23,6 +23,26 @@ class Category(models.Model):
         return reverse("posts:category", args=[self.slug])
 
 
+class Audience(models.Model):
+    """Who a post is written for (本人, 保護者, ...). A post can have several."""
+
+    name = models.CharField("名前", max_length=40)
+    slug = models.SlugField("スラッグ", unique=True)
+    tagline = models.CharField("ひとこと", max_length=80, blank=True)
+    order = models.PositiveIntegerField("並び順", default=0)
+
+    class Meta:
+        verbose_name = "対象"
+        verbose_name_plural = "対象"
+        ordering = ["order", "id"]
+
+    def __str__(self) -> str:
+        return self.name
+
+    def get_absolute_url(self) -> str:
+        return reverse("posts:audience", args=[self.slug])
+
+
 class PostQuerySet(models.QuerySet):
     def published(self):
         return self.filter(
@@ -40,6 +60,9 @@ class Post(models.Model):
     slug = models.SlugField("スラッグ", unique=True, allow_unicode=True)
     category = models.ForeignKey(
         Category, on_delete=models.PROTECT, related_name="posts", verbose_name="カテゴリ")
+    audiences = models.ManyToManyField(
+        Audience, blank=True, related_name="posts", verbose_name="対象",
+        help_text="この記事が向いている立場をすべて選んでください。")
     summary = models.CharField("概要", max_length=200)
     body = models.TextField("本文", help_text="Markdown で記述します。")
     cover = models.ImageField("カバー画像", upload_to="covers/", blank=True)

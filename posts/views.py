@@ -1,12 +1,12 @@
 from urllib.parse import urlencode
 
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.http import content_disposition_header
 
-from posts.models import Category, Post
+from posts.models import Audience, Category, Post
 from posts.qr import qr_png, share_url
 from posts.quiz import quiz_payload
 
@@ -22,8 +22,34 @@ def _get_visible_post(request, slug: str) -> Post:
         raise Http404
 
 
+def _published_for_listing():
+    return Post.objects.published().select_related("category").prefetch_related("audiences")
+
+
 def home(request):
-    return render(request, "posts/home.html")
+    audiences = Audience.objects.order_by("order", "id").annotate(published_count=Count(
+        "posts", filter=Q(posts__in=Post.objects.published().values("pk"))))
+    return render(request, "posts/home.html", {"audiences": audiences})
+
+
+def about(request):
+    return render(request, "posts/about.html")
+
+
+def audience_list(request, slug):
+    audience = get_object_or_404(Audience, slug=slug)
+    posts = _published_for_listing().filter(audiences=audience)
+    current = None
+    category_slug = request.GET.get("category")
+    if category_slug:
+        current = get_object_or_404(Category, slug=category_slug)
+        posts = posts.filter(category=current)
+    return render(request, "posts/audience_list.html", {
+        "audience": audience,
+        "current_category": current,
+        "page_obj": _paginate(request, posts),
+        "page_query": urlencode({"category": current.slug}) + "&" if current else "",
+    })
 
 
 def _paginate(request, posts):
@@ -37,14 +63,14 @@ def post_list(request):
         posts = Post.objects.published().filter(
             Q(title__icontains=q) | Q(summary__icontains=q) | Q(body__icontains=q))
         return render(request, "posts/post_list.html", {
-            "page_obj": _paginate(request, posts.select_related("category")),
+            "page_obj": _paginate(request, posts.select_related("category").prefetch_related("audiences")),
             "q": q,
             "page_query": urlencode({"q": q}) + "&",
         })
 
     sections = []
     for category in Category.objects.all():
-        posts = Post.objects.published().filter(category=category).select_related("category")
+        posts = _published_for_listing().filter(category=category)
         count = posts.count()
         if count:
             sections.append({"category": category, "posts": list(posts[:SECTION_SIZE]), "count": count})
@@ -53,7 +79,7 @@ def post_list(request):
 
 def category_list(request, slug):
     category = get_object_or_404(Category, slug=slug)
-    posts = Post.objects.published().filter(category=category).select_related("category")
+    posts = _published_for_listing().filter(category=category)
     return render(request, "posts/post_list.html", {
         "page_obj": _paginate(request, posts),
         "current_category": category,

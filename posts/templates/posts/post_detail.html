@@ -19,6 +19,7 @@
   <header class="article-header">
     <h1 class="article-title">{{ post.title }}</h1>
     <p class="article-meta"><a class="article-category" href="{{ post.category.get_absolute_url }}">{{ post.category.name }}</a>{% if post.published_at %}<time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"Y.m.d" }}</time>{% endif %}</p>
+    {% if post.audiences.all %}<p class="audience-tags">{% for a in post.audiences.all %}<a class="audience-tag" href="{{ a.get_absolute_url }}">{{ a.name }}</a>{% endfor %}</p>{% endif %}
   </header>
   <div class="article-body">{{ post.body_html|safe }}</div>
   {% if quiz %}{% include "posts/_quiz.html" %}{% endif %}

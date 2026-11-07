@@ -37,6 +37,7 @@
                 {% endfor %}
               </ul>
             </li>
+            <li><a href="{% url 'posts:about' %}"{% if current == "about" %} aria-current="page"{% endif %}>暮らしの処方箋を知る</a></li>
             {% endwith %}
           </ul>
         </nav>

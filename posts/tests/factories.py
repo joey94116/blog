@@ -1,4 +1,4 @@
-from posts.models import Category, Post
+from posts.models import Audience, Category, Post
 
 
 def make_category(slug="life", name=None, order=0) -> Category:
@@ -6,6 +6,11 @@ def make_category(slug="life", name=None, order=0) -> Category:
     cat, _ = Category.objects.get_or_create(
         slug=slug, defaults={"name": name or names.get(slug, slug), "order": order})
     return cat
+
+
+def audience(slug="self") -> Audience:
+    # The four audiences are created by migration 0003.
+    return Audience.objects.get(slug=slug)
 
 
 def make_post(**kw) -> Post:

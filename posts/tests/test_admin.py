@@ -89,3 +89,16 @@ class CategoryAdminTests(TestCase):
     def test_post_list_filterable_by_category(self):
         make_post(slug="x")
         self.assertContains(self.client.get("/admin/posts/post/"), "category__id__exact")
+
+
+class AudienceAdminTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+
+    def test_post_form_uses_audience_checkboxes(self):
+        post = make_post(slug="x")
+        html = self.client.get(f"/admin/posts/post/{post.pk}/change/").content.decode()
+        self.assertRegex(html, r'<input type="checkbox" name="audiences"')
+
+    def test_audience_admin_lists_audiences(self):
+        self.assertContains(self.client.get("/admin/posts/audience/"), "友だち・同級生")

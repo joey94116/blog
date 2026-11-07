@@ -1,6 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="home">
+<section class="home-banner">
   <h1 class="home-title">EIEI</h1>
+</section>
+
+<a class="about-entry" href="{% url 'posts:about' %}">
+  <span class="about-entry-title">暮らしの処方箋を知る</span>
+  <span class="about-entry-links">ご挨拶<span aria-hidden="true">／</span>このサイトについて<span aria-hidden="true">／</span>運営者</span>
+</a>
+
+<section class="entry" aria-labelledby="entry-heading">
+  <h2 id="entry-heading" class="entry-heading">あなたはどの立場ですか？</h2>
+  <ul class="entry-grid">
+    {% for a in audiences %}
+    <li class="entry-tile">
+      <a class="entry-main" href="{{ a.get_absolute_url }}">
+        <span class="entry-name">{{ a.name }}</span>
+        {% if a.tagline %}<span class="entry-tagline">{{ a.tagline }}</span>{% endif %}
+        <span class="entry-count">記事 {{ a.published_count }}</span>
+      </a>
+      <ul class="entry-cats" aria-label="{{ a.name }}：カテゴリから選ぶ">
+        {% for c in CATEGORIES %}<li><a href="{{ a.get_absolute_url }}?category={{ c.slug }}">{{ c.name }}</a></li>{% endfor %}
+      </ul>
+    </li>
+    {% endfor %}
+  </ul>
 </section>
 {% endblock %}

@@ -10,7 +10,7 @@ from django.utils import timezone
 from posts.models import Choice, Question
 from posts.qr import share_url
 from posts.quiz import quiz_payload
-from posts.tests.factories import make_category, make_post
+from posts.tests.factories import audience, make_category, make_post
 
 
 def published(slug, **kw):
@@ -357,3 +357,81 @@ class CategoryViewTests(TestCase):
         r = self.client.get("/blog/", {"q": "朝"})
         self.assertNotIn("sections", r.context)
         self.assertEqual(len(r.context["page_obj"].object_list), 2)
+
+
+class AudienceViewTests(TestCase):
+    def setUp(self):
+        self.life = make_category("life")
+        self.study = make_category("study")
+
+    def post_for(self, slug, audiences, category=None, **kw):
+        p = published(slug, category=category or self.life, **kw)
+        p.audiences.set([audience(a) for a in audiences])
+        return p
+
+    def test_audience_page_lists_only_tagged_posts(self):
+        self.post_for("a", ["parents"], title="保護者向け")
+        self.post_for("b", ["self"], title="本人向け")
+        r = self.client.get("/for/parents/")
+        self.assertContains(r, "保護者向け")
+        self.assertNotContains(r, "本人向け")
+        self.assertContains(r, "子どもを支えるあなたへ。")
+
+    def test_post_with_several_audiences_shows_in_each(self):
+        self.post_for("a", ["parents", "teachers"], title="両方向け")
+        self.assertContains(self.client.get("/for/parents/"), "両方向け")
+        self.assertContains(self.client.get("/for/teachers/"), "両方向け")
+
+    def test_audience_and_category_combined(self):
+        self.post_for("a", ["parents"], title="保護者の生活", category=self.life)
+        self.post_for("b", ["parents"], title="保護者の学業", category=self.study)
+        r = self.client.get("/for/parents/", {"category": "study"})
+        self.assertContains(r, "保護者の学業")
+        self.assertNotContains(r, "保護者の生活")
+        self.assertRegex(r.content.decode(), r'<a[^>]*href="\?category=study"[^>]*aria-current="page"')
+
+    def test_audience_page_excludes_drafts(self):
+        p = make_post(slug="d", title="下書き", status="draft")
+        p.audiences.set([audience("parents")])
+        self.assertNotContains(self.client.get("/for/parents/"), "下書き")
+
+    def test_unknown_audience_404(self):
+        self.assertEqual(self.client.get("/for/nobody/").status_code, 404)
+
+    def test_card_and_article_show_audience_tags(self):
+        self.post_for("a", ["parents", "teachers"])
+        card = self.client.get("/blog/c/life/").content.decode()
+        self.assertIn('<span class="audience-tag">保護者</span>', card)
+        article = self.client.get("/p/a/").content.decode()
+        self.assertRegex(article, r'<a class="audience-tag" href="/for/teachers/">先生</a>')
+
+
+class HomeEntryTests(TestCase):
+    def test_home_has_four_audience_tiles_with_counts(self):
+        p = published("a", category=make_category("life"))
+        p.audiences.set([audience("self")])
+        html = self.client.get("/").content.decode()
+        self.assertEqual(html.count('class="entry-tile"'), 4)
+        self.assertRegex(html, r'href="/for/self/"')
+        self.assertIn('<span class="entry-count">記事 1</span>', html)
+
+    def test_tile_has_category_links(self):
+        make_category("life")
+        self.assertIn('href="/for/parents/?category=life"', self.client.get("/").content.decode())
+
+    def test_about_block_sits_between_banner_and_tiles(self):
+        page = self.client.get("/").content.decode()
+        html = page[page.index('class="site-main"'):]   # the sidebar also links to it
+        self.assertLess(html.index('class="home-title"'), html.index("暮らしの処方箋を知る"))
+        self.assertLess(html.index("暮らしの処方箋を知る"), html.index('class="entry-tile"'))
+
+
+class AboutPageTests(TestCase):
+    def test_about_page_sections(self):
+        r = self.client.get("/about/")
+        for heading in ("ご挨拶", "このサイトについて", "運営者"):
+            self.assertContains(r, heading)
+
+    def test_sidebar_links_to_about(self):
+        self.assertRegex(self.client.get("/").content.decode(),
+                         r'<a[^>]*href="/about/"[^>]*>暮らしの処方箋を知る</a>')

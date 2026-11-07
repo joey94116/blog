@@ -715,19 +715,133 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 
 /* ---------- ホーム ---------- */
 
-.home {
+.home-banner {
   display: grid;
   place-items: center;
-  min-height: calc(100vh - 260px);
+  max-width: 1080px;
+  padding: 56px 24px;
+  background: var(--shiracha);
+  border: 1px solid var(--suna);
+  border-radius: 12px;
 }
 
 .home-title {
   margin: 0;
-  font-size: clamp(64px, 12vw, 160px);
+  font-size: clamp(56px, 9vw, 120px);
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.08em;
 }
+
+/* 暮らしの処方箋を知る: a slim link band under the banner */
+.about-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  max-width: 1080px;
+  margin: 16px 0 0;
+  padding: 16px 24px;
+  text-decoration: none;
+  border: 1px solid var(--suna);
+  border-radius: 12px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.about-entry:hover { border-color: var(--kogecha); background: var(--shiracha); }
+.about-entry-title { font-weight: 700; letter-spacing: 0.08em; }
+.about-entry-title::after { content: "  →"; }
+.about-entry-links { color: var(--karecha); font-size: 13px; }
+
+/* Four audience tiles */
+.entry { max-width: 1080px; margin-top: 48px; }
+
+.entry-heading {
+  margin: 0 0 16px;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  font-feature-settings: "palt";
+}
+
+.entry-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.entry-tile {
+  display: flex;
+  flex-direction: column;
+  background: var(--shiracha);
+  border: 1px solid var(--suna);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  transition: border-color 150ms ease;
+}
+.entry-tile:hover { border-color: var(--kogecha); }
+
+.entry-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  padding: 28px 28px 20px;
+  text-decoration: none;
+}
+
+.entry-name { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; }
+.entry-tagline { color: var(--karecha); font-size: 15px; }
+.entry-count { margin-top: 8px; color: var(--karecha); font-size: 13px; font-feature-settings: "tnum"; }
+
+.entry-cats {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--suna);
+}
+
+.entry-cats li { flex: 1; }
+.entry-cats li + li { border-left: 1px solid var(--suna); }
+
+.entry-cats a {
+  display: block;
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--karecha);
+  text-decoration: none;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.entry-cats a:hover { color: var(--kogecha); background: var(--kinari); }
+
+@media (max-width: 760px) {
+  .entry-grid { grid-template-columns: 1fr; }
+}
+
+/* Audience page + tags */
+.audience-header { margin-bottom: 24px; }
+.audience-title { margin: 0; font-size: 26px; letter-spacing: 0.08em; font-feature-settings: "palt"; }
+.audience-tagline { margin: 4px 0 0; color: var(--karecha); }
+
+.audience-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+
+.audience-tag {
+  padding: 0 9px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--karecha);
+  border: 1px solid var(--suna);
+  border-radius: 999px;
+  text-decoration: none;
+}
+a.audience-tag { transition: color 150ms ease, border-color 150ms ease; }
+a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
+
+.card-body .audience-tags { margin: 6px 0 8px; }
 
 /* ---------- カテゴリ ---------- */
 

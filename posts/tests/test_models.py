@@ -50,3 +50,21 @@ class CategoryModelTests(TestCase):
     def test_category_absolute_url(self):
         from posts.models import Category
         self.assertEqual(Category.objects.get(slug="life").get_absolute_url(), "/blog/c/life/")
+
+
+class AudienceModelTests(TestCase):
+    def test_initial_audiences_exist_in_order(self):
+        from posts.models import Audience
+        self.assertEqual(list(Audience.objects.values_list("slug", "name")), [
+            ("self", "本人"), ("parents", "保護者"), ("friends", "友だち・同級生"), ("teachers", "先生")])
+
+    def test_post_can_have_several_audiences_or_none(self):
+        from posts.models import Audience
+        p = make_post(slug="multi")
+        self.assertEqual(p.audiences.count(), 0)
+        p.audiences.set(Audience.objects.filter(slug__in=["parents", "teachers"]))
+        self.assertEqual(sorted(p.audiences.values_list("slug", flat=True)), ["parents", "teachers"])
+
+    def test_audience_absolute_url(self):
+        from posts.models import Audience
+        self.assertEqual(Audience.objects.get(slug="parents").get_absolute_url(), "/for/parents/")
