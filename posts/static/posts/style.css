@@ -803,7 +803,7 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   object-fit: contain;
   transition: transform 200ms ease;
 }
-.entry-tile:hover .entry-image { transform: scale(1.05); }
+.entry-tile:hover .entry-image { transform: scale(1.15); }
 
 .entry-name, .entry-tagline, .entry-count { grid-column: 1; }
 
