@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block content %}
 <section class="home-banner">
   <h1 class="home-title">EIEI</h1>
@@ -15,6 +16,7 @@
     {% for a in audiences %}
     <li class="entry-tile">
       <a class="entry-main" href="{{ a.get_absolute_url }}">
+        {% if a.image %}<img class="entry-image" src="{% static 'posts/img/' %}{{ a.image }}" alt="" width="120" height="120" loading="lazy">{% endif %}
         <span class="entry-name">{{ a.name }}</span>
         {% if a.tagline %}<span class="entry-tagline">{{ a.tagline }}</span>{% endif %}
         <span class="entry-count">記事 {{ a.published_count }}</span>

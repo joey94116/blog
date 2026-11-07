@@ -26,9 +26,20 @@ def _published_for_listing():
     return Post.objects.published().select_related("category").prefetch_related("audiences")
 
 
+# Illustrations for the home entry tiles (posts/static/posts/img/).
+AUDIENCE_IMAGES = {
+    "self": "struggle-sample.png",
+    "parents": "parent-sample.png",
+    "friends": "student-sample.png",
+    "teachers": "teacher-sample.png",
+}
+
+
 def home(request):
-    audiences = Audience.objects.order_by("order", "id").annotate(published_count=Count(
-        "posts", filter=Q(posts__in=Post.objects.published().values("pk"))))
+    audiences = list(Audience.objects.order_by("order", "id").annotate(published_count=Count(
+        "posts", filter=Q(posts__in=Post.objects.published().values("pk")))))
+    for a in audiences:
+        a.image = AUDIENCE_IMAGES.get(a.slug)
     return render(request, "posts/home.html", {"audiences": audiences})
 
 

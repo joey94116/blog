@@ -435,3 +435,10 @@ class AboutPageTests(TestCase):
     def test_sidebar_links_to_about(self):
         self.assertRegex(self.client.get("/").content.decode(),
                          r'<a[^>]*href="/about/"[^>]*>暮らしの処方箋を知る</a>')
+
+
+class EntryTileImageTests(TestCase):
+    def test_each_tile_shows_its_illustration(self):
+        html = self.client.get("/").content.decode()
+        for name in ("struggle-sample", "parent-sample", "student-sample", "teacher-sample"):
+            self.assertRegex(html, rf'<img class="entry-image" src="/static/posts/img/{name}\.png"')
