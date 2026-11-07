@@ -149,10 +149,12 @@
       body.querySelector(".quiz-question").focus();
     });
     closeBtn.addEventListener("click", function () { dialog.close(); });
-    // A click whose target is the <dialog> itself landed on the backdrop.
-    dialog.addEventListener("click", function (e) {
-      if (e.target === dialog) dialog.close();
+    // Only the ✕ button closes the quiz: block Esc (both the keydown and the
+    // dialog's own cancel event) and ignore clicks on the backdrop.
+    dialog.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") e.preventDefault();
     });
+    dialog.addEventListener("cancel", function (e) { e.preventDefault(); });
     dialog.addEventListener("close", function () { startBtn.focus(); });
   }
 
