@@ -2,7 +2,7 @@
 {% load static %}
 {% block content %}
 <section class="home-banner">
-  <h1 class="home-title">EIEI</h1>
+  <h1 class="home-title">未定</h1>
 </section>
 
 <a class="about-entry" href="{% url 'posts:about' %}">
@@ -15,7 +15,7 @@
   <h2 id="entry-heading" class="entry-heading">あなたはどの立場ですか？</h2>
   <ul class="entry-grid">
     {% for a in audiences %}
-    <li class="entry-tile">
+    <li class="entry-tile" style="--i: {{ forloop.counter0 }}">
       <a class="entry-main" href="{{ a.get_absolute_url }}">
         {% if a.image %}<img class="entry-image" src="{% static 'posts/img/' %}{{ a.image }}" alt="" width="120" height="120" loading="lazy">{% endif %}
         <span class="entry-name">{{ a.name }}</span>

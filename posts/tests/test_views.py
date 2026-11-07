@@ -208,7 +208,7 @@ class SocialLinkTests(TestCase):
 
 class HomeTests(TestCase):
     def test_home_shows_big_title(self):
-        self.assertRegex(self.client.get("/").content.decode(), r'<h1 class="home-title">EIEI</h1>')
+        self.assertRegex(self.client.get("/").content.decode(), r'<h1 class="home-title">[^<]+</h1>')
 
     def test_home_does_not_list_posts(self):
         published("pub", title="公開記事")

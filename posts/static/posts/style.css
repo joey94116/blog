@@ -108,7 +108,7 @@ a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1p
    search box to the right. */
 .topbar-group {
   margin-right: auto;
-  font-size: 18px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-decoration: none;
@@ -984,4 +984,19 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 
 @media (prefers-reduced-motion: reduce) {
   .card-grid > li { animation: none; }
+}
+
+/* Home entry tiles slide in from the left and fade in, one after another. */
+.entry-tile {
+  animation: tile-in 500ms cubic-bezier(.2, .7, .3, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes tile-in {
+  from { opacity: 0; transform: translateX(-32px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-tile { animation: none; }
 }
