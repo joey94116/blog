@@ -26,6 +26,10 @@ docker compose exec web python manage.py seed_sample
 docker compose exec web python manage.py test
 ```
 
+## 公開到 PythonAnywhere（有後台、存檔即上線）
+
+步驟見 [docs/deploy-pythonanywhere.md](docs/deploy-pythonanywhere.md)。
+
 ## 公開到 Cloudflare Pages（靜態網站）
 
 公開的網站是**靜態檔案**：文章照樣在本機後台寫，再用一個指令把整個網站輸出到 `dist/`，push 後 Cloudflare Pages 會自動部署。公開網站上沒有後台；搜尋改在瀏覽器裡執行。

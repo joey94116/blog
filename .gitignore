@@ -7,3 +7,6 @@ media/
 .claude/settings.local.json
 .superpowers/
 .irasutoya_last.json
+staticfiles/
+content.tar.gz
+.env.production
