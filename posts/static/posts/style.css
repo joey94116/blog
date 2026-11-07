@@ -671,7 +671,8 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   text-align: center;
   line-height: 1.2;
   transform: rotate(-8deg);
-  animation: stamp 300ms cubic-bezier(.2, .9, .3, 1.2) both;
+  /* Delay so the score reads first, then the seal lands. */
+  animation: stamp 300ms cubic-bezier(.2, .9, .3, 1.2) 500ms both;
 }
 
 .seal-main { font-size: 24px; font-weight: 700; letter-spacing: 0.1em; }
