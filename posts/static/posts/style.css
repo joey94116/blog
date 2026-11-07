@@ -814,3 +814,18 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 
 /* Night mode: keep the whole card (cover area included) one lighter tone. */
 :root[data-theme="dark"] .card-cover { background: var(--shiracha); }
+
+/* Cards rise and fade in on page load, staggered by position (--i). */
+.card-grid > li {
+  animation: card-rise 500ms cubic-bezier(.2, .7, .3, 1) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 60ms);
+}
+
+@keyframes card-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-grid > li { animation: none; }
+}

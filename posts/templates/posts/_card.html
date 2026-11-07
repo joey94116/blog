@@ -1,4 +1,4 @@
-<li>
+<li style="--i: {{ forloop.counter0 }}">
   <a class="card" href="{{ post.get_absolute_url }}">
     {% if post.cover %}
     <img class="card-cover" src="{{ post.cover.url }}" alt="" width="640" height="427" loading="lazy">
