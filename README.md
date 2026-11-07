@@ -26,6 +26,15 @@ docker compose exec web python manage.py seed_sample
 docker compose exec web python manage.py test
 ```
 
+## 用 GitHub Codespaces 展示
+
+1. 在 GitHub 的 repo 頁面按 **Code → Codespaces → Create codespace on master**
+2. 等它建好（第一次約 2–3 分鐘，會自動安裝套件、建立資料庫和範例文章），瀏覽器會自動打開網站
+3. 要讓別人也能看：VS Code 下方的 **PORTS** 分頁 → 8000 按右鍵 → **Port Visibility → Public**，再把網址傳給對方
+4. 要用後台：在 Codespace 的終端機執行 `python manage.py createsuperuser`
+
+注意：Codespace 閒置約 30 分鐘會自動停止，網址也會跟著失效；資料只存在這個 Codespace 裡。Codespaces 有每月免費額度，用完記得在 https://github.com/codespaces 停止或刪除。
+
 ## 不用 Docker
 
 ```bash
@@ -50,6 +59,7 @@ python3 -m venv .venv
 | `DEBUG` | `1` / `0` | `1` |
 | `ALLOWED_HOSTS` | 逗號分隔 | `localhost,127.0.0.1` |
 | `SITE_URL` | 分享連結、QR code 和 OG 用的網址，不要加結尾 `/` | `http://localhost:8000` |
+| `CSRF_TRUSTED_ORIGINS` | 逗號分隔，例如 `https://*.app.github.dev`（透過 HTTPS 網域使用後台時需要） | 空 |
 | `DATA_DIR` | SQLite 與上傳檔的目錄 | 專案根目錄（Docker 內是 `/data`） |
 
 設計與實作計畫在 `docs/superpowers/`。

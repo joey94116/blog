@@ -13,6 +13,7 @@ def env_bool(name: str, default: str) -> bool:
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-insecure")
 DEBUG = env_bool("DEBUG", "1")
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000").rstrip("/")
 SITE_NAME = "グループ２"
 GROUP_NAME = "EIEI"
