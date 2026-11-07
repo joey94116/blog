@@ -634,6 +634,16 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
+.quiz-dialog.is-closing { animation: dialog-out 200ms ease-in both; }
+.quiz-dialog.is-closing::backdrop { animation: fade-out 200ms ease-in both; }
+
+@keyframes dialog-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   .quiz-dialog[open], .quiz-dialog::backdrop,
   .quiz-choice, .quiz-mark { animation: none !important; transition: none; }

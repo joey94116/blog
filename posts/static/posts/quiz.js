@@ -148,7 +148,30 @@
       dialog.showModal();
       body.querySelector(".quiz-question").focus();
     });
-    closeBtn.addEventListener("click", function () { dialog.close(); });
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // Play the fade-out, then actually close. The timer is a fallback in
+    // case animationend never fires.
+    function closeDialog() {
+      if (reduceMotion.matches) { dialog.close(); return; }
+      if (dialog.classList.contains("is-closing")) return;
+      dialog.classList.add("is-closing");
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        dialog.classList.remove("is-closing");
+        dialog.close();
+      }
+      dialog.addEventListener("animationend", function onEnd(e) {
+        if (e.target !== dialog) return;
+        dialog.removeEventListener("animationend", onEnd);
+        finish();
+      });
+      setTimeout(finish, 400);
+    }
+
+    closeBtn.addEventListener("click", closeDialog);
     // Only the ✕ button closes the quiz: block Esc (both the keydown and the
     // dialog's own cancel event) and ignore clicks on the backdrop.
     dialog.addEventListener("keydown", function (e) {
