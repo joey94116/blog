@@ -827,16 +827,23 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 .entry-tagline { color: var(--karecha); font-size: 15px; }
 .entry-count { margin-top: 8px; color: var(--karecha); font-size: 13px; font-feature-settings: "tnum"; }
 
+/* Category links wrap onto more rows as categories are added; the last row
+   stretches to fill. Each cell draws its right/bottom divider, and the
+   negative margins push the outer ones under the tile's overflow: hidden. */
 .entry-cats {
   display: flex;
+  flex-wrap: wrap;
   list-style: none;
-  margin: 0;
+  margin: 0 -1px -1px 0;
   padding: 0;
   border-top: 1px solid var(--suna);
 }
 
-.entry-cats li { flex: 1; }
-.entry-cats li + li { border-left: 1px solid var(--suna); }
+.entry-cats li {
+  flex: 1 1 7em;
+  border-right: 1px solid var(--suna);
+  border-bottom: 1px solid var(--suna);
+}
 
 .entry-cats a {
   display: block;
