@@ -953,7 +953,7 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 .article-category:hover { background: var(--sidebar-line); }
 
 /* Sidebar: categories nested under ブログ */
-.sidebar-sub { list-style: none; margin: 2px 0 4px; padding: 0 0 0 12px; }
+.sidebar-sub { list-style: none; margin: 2px 0 4px; padding: 0 0 0 12px; padding-left: 15px; }
 
 .sidebar-nav .sidebar-sub a {
   display: flex;
