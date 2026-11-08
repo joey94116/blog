@@ -961,7 +961,7 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 
 /* Sidebar: categories nested under ブログ */
 /* .sidebar-nav prefix: must outrank `.sidebar-nav ul { padding: 0 }` above. */
-.sidebar-nav .sidebar-sub { margin: 2px 0 4px; padding: 0 0 0 16px; }
+.sidebar-nav .sidebar-sub { margin: 2px 0 4px; padding: 0 0 0 20px; }
 
 .sidebar-nav .sidebar-sub a {
   display: flex;
