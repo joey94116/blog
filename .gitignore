@@ -10,3 +10,4 @@ media/
 staticfiles/
 content.tar.gz
 .env.production
+dist/
