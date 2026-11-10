@@ -1,8 +1,10 @@
-"""Machine translation of a post into the other site languages via Gemini.
+"""Machine translation into the other site languages via Gemini.
 
-The admin's "Save & translate from …" buttons call translate_post(). It sends
-the post's text in one language and fills only the *empty* fields of the
-other languages, so anything a person already wrote is never overwritten.
+The admin's "Save & translate" button (posts, questions, categories,
+audiences) calls translate_object(). It sends the object's text in the
+language it was written in and fills only the *empty* fields of the other
+languages, so anything a person already wrote is never overwritten.
+A post brings its questions and choices along; a question brings its choices.
 """
 
 import json
@@ -12,25 +14,40 @@ import urllib.request
 
 from django.conf import settings
 
+from posts.models import Audience, Category, Post, Question
+
 # Site language code -> (field suffix, name used in the prompt)
 LANGS = {
     "ja": ("ja", "Japanese"),
     "ko": ("ko", "Korean"),
     "zh-hant": ("zh_hant", "Traditional Chinese as written in Taiwan"),
 }
-POST_FIELDS = ("title", "summary", "body")
+# Translated fields of each model, and what the text is (tells Gemini the context).
+FIELDS = {
+    Post: ("title", "summary", "body"),
+    Question: ("text", "explanation"),
+    Category: ("name",),
+    Audience: ("name", "tagline"),
+}
+DESCRIPTION = {
+    Post: "a blog post (title, one-line summary, Markdown body) and its quiz questions with answer choices",
+    Question: "one quiz question with its explanation and answer choices",
+    Category: "a short category label shown in the site's navigation menu",
+    Audience: "a short label naming who posts are written for, plus a one-line tagline addressed to them",
+}
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
-SYSTEM_PROMPT = """You translate posts for a small website that gives practical, gentle advice \
+SYSTEM_PROMPT = """You translate text for a small website that gives practical, gentle advice \
 to people with borderline intellectual functioning and to the parents, friends and teachers \
 who support them. Readers include teenagers, so keep the tone warm and the wording plain.
 
-You receive JSON with the post in {source}. Return ONLY a JSON object with one key per \
-target language ({targets}), each holding the same structure as the input with every string \
-translated. Rules:
+You receive JSON holding {what}, written in {source}. Return ONLY a JSON object with one key \
+per target language ({targets}), each holding the same structure as the input with every \
+string translated. Rules:
 - Keep every "id" value and the structure exactly as given.
-- The body is Markdown: keep all Markdown syntax, line breaks, URLs and image paths unchanged; \
+- Text may be Markdown: keep all Markdown syntax, line breaks, URLs and image paths unchanged; \
 translate only the human-readable text.
+- Short labels stay short; match how such labels are normally written in the target language.
 - Do not add, drop or explain content. An empty string stays empty."""
 
 
@@ -57,28 +74,31 @@ def _text(obj, field: str, code: str) -> str:
     return getattr(obj, f"{field}_{_suffix(code)}") or ""
 
 
-def build_payload(post, source: str) -> dict:
-    questions = []
-    for q in post.questions.prefetch_related("choices"):
-        if not _text(q, "text", source):
-            continue
-        questions.append({
-            "id": q.pk,
-            "text": _text(q, "text", source),
-            "explanation": _text(q, "explanation", source),
-            "choices": [{"id": c.pk, "text": _text(c, "text", source)}
-                        for c in q.choices.all() if _text(c, "text", source)],
-        })
-    payload = {f: _text(post, f, source) for f in POST_FIELDS}
-    payload["questions"] = questions
+def _choices_payload(question, source: str) -> list:
+    return [{"id": c.pk, "text": _text(c, "text", source)}
+            for c in question.choices.all() if _text(c, "text", source)]
+
+
+def build_payload(obj, source: str) -> dict:
+    payload = {f: _text(obj, f, source) for f in FIELDS[type(obj)]}
+    if isinstance(obj, Post):
+        payload["questions"] = [
+            {"id": q.pk, "text": _text(q, "text", source),
+             "explanation": _text(q, "explanation", source),
+             "choices": _choices_payload(q, source)}
+            for q in obj.questions.prefetch_related("choices") if _text(q, "text", source)
+        ]
+    elif isinstance(obj, Question):
+        payload["choices"] = _choices_payload(obj, source)
     return payload
 
 
-def call_gemini(payload: dict, source: str, targets: list[str]) -> dict:
+def call_gemini(payload: dict, source: str, targets: list[str], what: str = DESCRIPTION[Post]) -> dict:
     key = settings.GEMINI_API_KEY
     if not key:
         raise TranslationError("GEMINI_API_KEY is not set, so translation is unavailable.")
     system = SYSTEM_PROMPT.format(
+        what=what,
         source=LANGS[source][1],
         targets=", ".join(f'"{t}" = {LANGS[t][1]}' for t in targets),
     )
@@ -104,7 +124,7 @@ def call_gemini(payload: dict, source: str, targets: list[str]) -> dict:
     if data is None:
         raise TranslationError(
             "Gemini is overloaded right now (it said: busy / try again later). "
-            "Your post is saved; click Save & translate again in a minute.")
+            "Your changes are saved; click Save & translate again in a minute.")
 
     try:
         parts = data["candidates"][0]["content"]["parts"]
@@ -145,57 +165,65 @@ def _fill(obj, field: str, code: str, value, changed: set) -> int:
     return 0
 
 
-def apply_translations(post, result: dict, targets: list[str]) -> int:
+def apply_translations(obj, result: dict, targets: list[str]) -> int:
     """Write translated strings into empty fields only. Returns fields filled."""
     filled = 0
-    questions = {q.pk: q for q in post.questions.prefetch_related("choices")}
-    choices = {c.pk: c for q in questions.values() for c in q.choices.all()}
-    dirty: dict = {}  # obj -> changed field names
+    dirty: dict = {}  # model instance -> changed field names
 
-    def fill(obj, field, code, value):
+    def fill(target, field, code, value):
         nonlocal filled
-        filled += _fill(obj, field, code, value, dirty.setdefault(obj, set()))
+        filled += _fill(target, field, code, value, dirty.setdefault(target, set()))
 
+    def fill_choices(question, choice_list, code):
+        by_id = {c.pk: c for c in question.choices.all()}
+        for cd in choice_list or []:
+            if isinstance(cd, dict) and cd.get("id") in by_id:
+                fill(by_id[cd["id"]], "text", code, cd.get("text"))
+
+    questions = {q.pk: q for q in obj.questions.prefetch_related("choices")} if isinstance(obj, Post) else {}
     for code in targets:
         tr = result.get(code)
         if not isinstance(tr, dict):
             continue
-        for f in POST_FIELDS:
-            fill(post, f, code, tr.get(f))
+        for f in FIELDS[type(obj)]:
+            fill(obj, f, code, tr.get(f))
+        if isinstance(obj, Question):
+            fill_choices(obj, tr.get("choices"), code)
         for qd in tr.get("questions") or []:
-            if not isinstance(qd, dict) or qd.get("id") not in questions:
-                continue
-            q = questions[qd["id"]]
-            fill(q, "text", code, qd.get("text"))
-            fill(q, "explanation", code, qd.get("explanation"))
-            for cd in qd.get("choices") or []:
-                if isinstance(cd, dict) and cd.get("id") in choices:
-                    fill(choices[cd["id"]], "text", code, cd.get("text"))
+            if isinstance(qd, dict) and qd.get("id") in questions:
+                q = questions[qd["id"]]
+                fill(q, "text", code, qd.get("text"))
+                fill(q, "explanation", code, qd.get("explanation"))
+                fill_choices(q, qd.get("choices"), code)
 
-    for obj, fields in dirty.items():
+    for target, fields in dirty.items():
         if fields:
-            obj.save(update_fields=sorted(fields))
+            target.save(update_fields=sorted(fields))
     return filled
 
 
-def detect_source(post) -> str:
-    """The language the post was written in: the one with the most of
-    title/summary/body filled, ties going to the longer body."""
+def detect_source(obj) -> str:
+    """The language the text was written in: the one with the most fields
+    filled, ties going to the one with the longest text."""
+    fields = FIELDS[type(obj)]
+
     def score(code):
-        return (sum(bool(_text(post, f, code)) for f in POST_FIELDS), len(_text(post, "body", code)))
+        texts = [_text(obj, f, code) for f in fields]
+        return (sum(bool(t) for t in texts), max(len(t) for t in texts))
     best = max(LANGS, key=score)
     if score(best)[0] == 0:
-        raise TranslationError("The title, summary and body are empty in every language.")
+        raise TranslationError("There is no text to translate in any language.")
     return best
 
 
-def translate_post(post, source: str) -> tuple[int, list[str]]:
-    """Translate `post` from `source` into the other languages.
-    Returns (number of fields filled, target language codes)."""
+def translate_object(obj, source: str) -> tuple[int, list[str]]:
+    """Translate `obj` (Post, Question, Category or Audience) from `source`
+    into the other languages. Returns (fields filled, target language codes)."""
     if source not in LANGS:
         raise TranslationError(f"Unknown language: {source}")
-    payload = build_payload(post, source)
-    if not any(payload[f] for f in POST_FIELDS):
-        raise TranslationError(f"The {LANGS[source][1]} title, summary and body are all empty.")
+    payload = build_payload(obj, source)
+    if not any(payload[f] for f in FIELDS[type(obj)]):
+        raise TranslationError(f"There is no {LANGS[source][1]} text to translate.")
     targets = [c for c in LANGS if c != source]
-    return apply_translations(post, call_gemini(payload, source, targets), targets), targets
+    result = call_gemini(payload, source, targets, DESCRIPTION[type(obj)])
+    return apply_translations(obj, result, targets), targets

@@ -1,41 +1,16 @@
 {% extends "admin/change_form.html" %}
 {% block after_field_sets %}
 {{ block.super }}
+{% include "admin/posts/_translate_block.html" with translate_note="Questions and choices are translated too." %}
+{% if original and preview_langs %}
 <fieldset class="module aligned">
-  <h2>Translate (Gemini)</h2>
+  <h2>Preview</h2>
   <div class="form-row">
-    {% if translate_enabled %}
-    <p>Write the post in one language, then save and translate it into the other two. The language you wrote in is detected automatically. Only empty fields are filled; text you wrote is never replaced. Questions and choices are translated too.</p>
-    <p><button type="submit" class="button" name="_translate" value="1" data-translate-button>Save &amp; translate</button></p>
-    <script>
-      // One click only: Gemini can take a while, and a second submit would
-      // start another save + translation. The button's own name/value is lost
-      // when it is disabled, so it is carried in a hidden field instead.
-      document.addEventListener("submit", function (e) {
-        var btn = e.submitter;
-        if (!btn || !btn.hasAttribute("data-translate-button")) return;
-        var flag = document.createElement("input");
-        flag.type = "hidden"; flag.name = "_translate"; flag.value = "1";
-        e.target.appendChild(flag);
-        setTimeout(function () {
-          e.target.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = true; });
-          btn.textContent = "Translating… (this can take up to a minute)";
-        }, 0);
-      });
-    </script>
-    <p class="help">Machine translation: read it through before publishing. Free-tier Gemini may use the text to improve Google's models.</p>
-    {% else %}
-    <p class="help">Translation is off: set <code>GEMINI_API_KEY</code> in the server's environment file and reload.</p>
-    {% endif %}
-  </div>
-  {% if original and preview_langs %}
-  <div class="form-row">
-    <label>Preview</label>
     {% for code, name in preview_langs %}<a href="{{ original.get_absolute_url }}?lang={{ code }}" target="_blank" rel="noopener">{{ name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}
     <p class="help">Opens the saved post in that language (drafts are visible to logged-in staff only).</p>
   </div>
-  {% endif %}
 </fieldset>
+{% endif %}
 {% if original and share_url %}
 <fieldset class="module aligned">
   <h2>Share</h2>

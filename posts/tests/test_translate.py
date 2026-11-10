@@ -8,7 +8,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 
 from posts.models import Choice, Post, Question
 from posts.tests.factories import make_category, make_post
-from posts.translate import TranslationError, build_payload, call_gemini, translate_post
+from posts.translate import TranslationError, build_payload, call_gemini, translate_object
 
 
 def make_quiz(post):
@@ -45,9 +45,10 @@ class TranslatePostTests(TestCase):
     def test_fills_other_languages_including_quiz(self):
         reply = fake_reply(self.post, self.q, self.yes, self.no)
         with mock.patch("posts.translate.call_gemini", return_value=reply) as call:
-            filled, targets = translate_post(self.post, "zh-hant")
+            filled, targets = translate_object(self.post, "zh-hant")
         self.assertEqual(targets, ["ja", "ko"])
-        self.assertEqual(call.call_args.args[1:], ("zh-hant", ["ja", "ko"]))
+        self.assertEqual(call.call_args.args[1:3], ("zh-hant", ["ja", "ko"]))
+        self.assertIn("blog post", call.call_args.args[3])
         self.assertEqual(filled, 2 * (3 + 2 + 2))
         post = Post.objects.get(pk=self.post.pk)
         self.assertEqual((post.title_ja, post.title_ko, post.body_ko), ("ja題", "ko題", "# ko"))
@@ -60,12 +61,12 @@ class TranslatePostTests(TestCase):
         self.post.refresh_from_db()
         reply = fake_reply(self.post, self.q, self.yes, self.no)
         with mock.patch("posts.translate.call_gemini", return_value=reply):
-            translate_post(self.post, "zh-hant")
+            translate_object(self.post, "zh-hant")
         self.assertEqual(Post.objects.get(pk=self.post.pk).title_ko, "직접 쓴 제목")
 
     def test_empty_source_is_an_error(self):
-        with self.assertRaisesMessage(TranslationError, "Korean"):
-            translate_post(self.post, "ko")
+        with self.assertRaisesMessage(TranslationError, "no Korean text"):
+            translate_object(self.post, "ko")
 
     def test_detects_the_written_language(self):
         from posts.translate import detect_source
@@ -77,7 +78,7 @@ class TranslatePostTests(TestCase):
     @override_settings(GEMINI_API_KEY="")
     def test_missing_key_is_an_error(self):
         with self.assertRaisesMessage(TranslationError, "GEMINI_API_KEY"):
-            translate_post(self.post, "zh-hant")
+            translate_object(self.post, "zh-hant")
 
 
 @override_settings(GEMINI_API_KEY="test-key", GEMINI_MODEL="gemini-test")
@@ -119,7 +120,7 @@ class CallGeminiTests(TestCase):
     def test_gives_a_friendly_error_when_still_busy(self):
         with mock.patch("urllib.request.urlopen", side_effect=lambda *a, **k: (_ for _ in ()).throw(self.busy())), \
                 mock.patch("posts.translate.time.sleep"):
-            with self.assertRaisesMessage(TranslationError, "Your post is saved"):
+            with self.assertRaisesMessage(TranslationError, "Your changes are saved"):
                 call_gemini({}, "ja", ["ko"])
 
     def test_other_http_errors_are_not_retried(self):
@@ -163,7 +164,7 @@ class AnyLanguagePostTests(TestCase):
 
     @override_settings(GEMINI_API_KEY="test-key")
     def test_save_and_translate_button(self):
-        with mock.patch("posts.admin.translate_post", return_value=(6, ["ja", "ko"])) as tr:
+        with mock.patch("posts.admin.translate_object", return_value=(6, ["ja", "ko"])) as tr:
             r = self.client.post("/admin/posts/post/add/", self.form_data(
                 title_zh_hant="標題", summary_zh_hant="摘要", body_zh_hant="內文", _translate="1"))
         post = Post.objects.get(slug="new")
@@ -173,7 +174,7 @@ class AnyLanguagePostTests(TestCase):
 
     @override_settings(GEMINI_API_KEY="test-key")
     def test_translation_failure_still_saves(self):
-        with mock.patch("posts.admin.translate_post", side_effect=TranslationError("boom")):
+        with mock.patch("posts.admin.translate_object", side_effect=TranslationError("boom")):
             r = self.client.post("/admin/posts/post/add/", self.form_data(
                 title_zh_hant="標題", summary_zh_hant="摘要", body_zh_hant="內文", _translate="1"))
         self.assertTrue(Post.objects.filter(slug="new").exists())
@@ -223,7 +224,7 @@ class TranslateOutsideTransactionTests(TransactionTestCase):
             seen["committed"] = Post.objects.filter(pk=post.pk).exists()
             return 3, ["ja", "ko"]
 
-        with mock.patch("posts.admin.translate_post", side_effect=fake_translate):
+        with mock.patch("posts.admin.translate_object", side_effect=fake_translate):
             self.client.post("/admin/posts/post/add/", {
                 "slug": "new", "category": make_category().pk, "status": "draft",
                 "title_zh_hant": "標題", "summary_zh_hant": "摘要", "body_zh_hant": "內文",
@@ -231,3 +232,62 @@ class TranslateOutsideTransactionTests(TransactionTestCase):
                 "questions-MIN_NUM_FORMS": "0", "questions-MAX_NUM_FORMS": "1000",
                 "_translate": "1"})
         self.assertEqual(seen, {"in_transaction": False, "committed": True})
+
+
+@override_settings(GEMINI_API_KEY="test-key")
+class OtherModelTranslationTests(TestCase):
+    def setUp(self):
+        blocker = mock.patch("urllib.request.urlopen", side_effect=AssertionError("network call"))
+        blocker.start()
+        self.addCleanup(blocker.stop)
+
+    def test_category_name(self):
+        from posts.models import Category
+        cat = Category.objects.create(slug="money", name_zh_hant="金錢")
+        reply = {"ja": {"name": "お金"}, "ko": {"name": "돈"}}
+        with mock.patch("posts.translate.call_gemini", return_value=reply) as call:
+            filled, _ = translate_object(cat, "zh-hant")
+        self.assertEqual(call.call_args.args[0], {"name": "金錢"})
+        self.assertIn("category label", call.call_args.args[3])
+        cat.refresh_from_db()
+        self.assertEqual((filled, cat.name_ja, cat.name_ko), (2, "お金", "돈"))
+
+    def test_audience_name_and_tagline(self):
+        from posts.models import Audience
+        a = Audience.objects.create(slug="sib", name_ja="きょうだい", tagline_ja="そばで見ているあなたへ。")
+        reply = {"ko": {"name": "형제자매", "tagline": "곁에서 지켜보는 당신에게."},
+                 "zh-hant": {"name": "兄弟姊妹", "tagline": "給在身邊看著的你。"}}
+        with mock.patch("posts.translate.call_gemini", return_value=reply):
+            translate_object(a, "ja")
+        a.refresh_from_db()
+        self.assertEqual((a.name_ko, a.tagline_zh_hant), ("형제자매", "給在身邊看著的你。"))
+
+    def test_question_with_its_choices(self):
+        post = make_post(slug="p")
+        q, yes, no = make_quiz(post)
+        reply = {"ja": {"text": "問い", "explanation": "解説",
+                        "choices": [{"id": yes.pk, "text": "はい"}, {"id": no.pk, "text": "いいえ"}]}}
+        with mock.patch("posts.translate.call_gemini", return_value=reply) as call:
+            translate_object(q, "zh-hant")
+        self.assertEqual([c["text"] for c in call.call_args.args[0]["choices"]], ["是", "否"])
+        self.assertEqual(Question.objects.get(pk=q.pk).text_ja, "問い")
+        self.assertEqual(Choice.objects.get(pk=no.pk).text_ja, "いいえ")
+
+    def test_admin_pages_have_the_button(self):
+        from posts.models import Category
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+        cat = Category.objects.create(slug="money", name_zh_hant="金錢")
+        q, _, _ = make_quiz(make_post(slug="p"))
+        for url in ("/admin/posts/category/add/", f"/admin/posts/category/{cat.pk}/change/",
+                    "/admin/posts/audience/add/", f"/admin/posts/question/{q.pk}/change/"):
+            self.assertContains(self.client.get(url), 'name="_translate"', msg_prefix=url)
+
+    def test_category_save_and_translate_from_admin(self):
+        from posts.models import Category
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+        with mock.patch("posts.admin.translate_object", return_value=(2, ["ja", "ko"])) as tr:
+            r = self.client.post("/admin/posts/category/add/", {
+                "name_zh_hant": "金錢", "slug": "money", "order": "0", "_translate": "1"})
+        cat = Category.objects.get(slug="money")
+        self.assertRedirects(r, f"/admin/posts/category/{cat.pk}/change/", fetch_redirect_response=False)
+        self.assertEqual(tr.call_args.args, (cat, "zh-hant"))

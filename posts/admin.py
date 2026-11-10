@@ -14,7 +14,7 @@ from django.urls import reverse
 
 from posts.models import Audience, Category, Choice, Post, Question
 from posts.qr import share_url
-from posts.translate import LANGS, TranslationError, detect_source, translate_post
+from posts.translate import LANGS, TranslationError, detect_source, translate_object
 
 LANG_SUFFIXES = [suffix for suffix, _ in LANGS.values()]
 
@@ -39,6 +39,14 @@ class PostForm(AnyLanguageForm):
     any_language_fields = ("title", "summary", "body")
 
 
+class CategoryForm(AnyLanguageForm):
+    any_language_fields = ("name",)
+
+
+class AudienceForm(AnyLanguageForm):
+    any_language_fields = ("name",)
+
+
 class QuestionForm(AnyLanguageForm):
     any_language_fields = ("text",)
 
@@ -52,6 +60,58 @@ class AnyLanguageAdminMixin:
         if field is not None and getattr(db_field, "translated_field", None) is not None:
             field.required = False
         return field
+
+
+class TranslateAdminMixin:
+    """Adds the "Save & translate" button (see admin/posts/_translate_block.html).
+
+    The admin saves inside a database transaction; calling Gemini (tens of
+    seconds) inside it would keep SQLite write-locked and make any other save
+    fail with "database is locked". So response_add/response_change only
+    remember the saved object, and changeform_view translates it after the
+    transaction has committed.
+    """
+
+    translate_success_hint = ""
+
+    def _back_to_change_page(self, request, obj):
+        request._translate_obj = obj
+        meta = obj._meta
+        return HttpResponseRedirect(reverse(f"admin:{meta.app_label}_{meta.model_name}_change", args=[obj.pk]))
+
+    def response_add(self, request, obj, post_url_continue=None):
+        if "_translate" in request.POST:
+            return self._back_to_change_page(request, obj)
+        return super().response_add(request, obj, post_url_continue)
+
+    def response_change(self, request, obj):
+        if "_translate" in request.POST:
+            return self._back_to_change_page(request, obj)
+        return super().response_change(request, obj)
+
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        extra_context = {**(extra_context or {}), "translate_enabled": bool(settings.GEMINI_API_KEY)}
+        response = super().changeform_view(request, object_id, form_url, extra_context)
+        obj = getattr(request, "_translate_obj", None)
+        if obj is not None:  # saved and committed; now it is safe to wait on Gemini
+            self._translate(request, obj)
+        return response
+
+    def _translate(self, request, obj):
+        names = dict(settings.LANGUAGES)
+        try:
+            source = detect_source(obj)
+            filled, targets = translate_object(obj, source)
+        except TranslationError as e:
+            messages.error(request, f"Saved, but translation failed: {e}")
+        else:
+            if filled:
+                messages.success(request, (
+                    f"Saved and translated from {names[source]} into "
+                    f"{' / '.join(names[t] for t in targets)} ({filled} fields). "
+                    f"Check the new text below.{self.translate_success_hint}"))
+            else:
+                messages.info(request, "Saved. Nothing to translate: the other languages were already filled in.")
 
 
 class ChoiceInlineFormSet(BaseInlineFormSet):
@@ -79,21 +139,23 @@ class ChoiceInline(AnyLanguageAdminMixin, TranslationTabularInline):
 
 
 @admin.register(Category)
-class CategoryAdmin(TranslationAdmin):
+class CategoryAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin):
+    form = CategoryForm
     list_display = ("name", "slug", "order")
     list_editable = ("order",)
-    prepopulated_fields = {"slug": ("name",)}
+    prepopulated_fields = {"slug": ("name_ja", "name_zh_hant", "name_ko")}
 
 
 @admin.register(Audience)
-class AudienceAdmin(TranslationAdmin):
+class AudienceAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin):
+    form = AudienceForm
     list_display = ("name", "slug", "tagline", "order")
     list_editable = ("order",)
-    prepopulated_fields = {"slug": ("name",)}
+    prepopulated_fields = {"slug": ("name_ja", "name_zh_hant", "name_ko")}
 
 
 @admin.register(Question)
-class QuestionAdmin(AnyLanguageAdminMixin, TranslationAdmin):
+class QuestionAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin):
     form = QuestionForm
     list_display = ("text", "post", "order")
     list_filter = ("post",)
@@ -109,7 +171,7 @@ class QuestionInline(AnyLanguageAdminMixin, TranslationStackedInline):
 
 
 @admin.register(Post)
-class PostAdmin(AnyLanguageAdminMixin, TranslationAdmin):
+class PostAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin):
     form = PostForm
     list_display = ("title", "category", "status", "published_at")
     list_filter = ("category", "audiences", "status")
@@ -122,15 +184,10 @@ class PostAdmin(AnyLanguageAdminMixin, TranslationAdmin):
     prepopulated_fields = {"slug": ("title_ja", "title_zh_hant", "title_ko")}
     inlines = [QuestionInline]
 
-    def _translate_context(self):
-        return {"translate_enabled": bool(settings.GEMINI_API_KEY)}
-
-    def add_view(self, request, form_url="", extra_context=None):
-        extra_context = {**(extra_context or {}), **self._translate_context()}
-        return super().add_view(request, form_url, extra_context)
+    translate_success_hint = " Use the preview links before publishing."
 
     def change_view(self, request, object_id, form_url="", extra_context=None):
-        extra_context = {**(extra_context or {}), **self._translate_context()}
+        extra_context = dict(extra_context or {})
         post = self.get_object(request, object_id)
         if post is not None:
             extra_context["share_url"] = share_url(post)
@@ -138,46 +195,6 @@ class PostAdmin(AnyLanguageAdminMixin, TranslationAdmin):
             if request.method == "GET":
                 self._warn_incomplete_questions(request, post)
         return super().change_view(request, object_id, form_url, extra_context)
-
-    # "Save & translate" button. The admin saves inside a database transaction;
-    # calling Gemini (tens of seconds) inside it would keep SQLite write-locked
-    # and make any other save fail with "database is locked". So response_*
-    # only remembers the saved post, and the translation runs in
-    # changeform_view after the transaction has committed.
-    def response_add(self, request, obj, post_url_continue=None):
-        if "_translate" in request.POST:
-            request._translate_post = obj
-            return HttpResponseRedirect(reverse("admin:posts_post_change", args=[obj.pk]))
-        return super().response_add(request, obj, post_url_continue)
-
-    def response_change(self, request, obj):
-        if "_translate" in request.POST:
-            request._translate_post = obj
-            return HttpResponseRedirect(reverse("admin:posts_post_change", args=[obj.pk]))
-        return super().response_change(request, obj)
-
-    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
-        response = super().changeform_view(request, object_id, form_url, extra_context)
-        post = getattr(request, "_translate_post", None)
-        if post is not None:  # saved and committed; now it is safe to wait on Gemini
-            self._translate(request, post)
-        return response
-
-    def _translate(self, request, obj):
-        names = dict(settings.LANGUAGES)
-        try:
-            source = detect_source(obj)
-            filled, targets = translate_post(obj, source)
-        except TranslationError as e:
-            messages.error(request, f"Saved, but translation failed: {e}")
-        else:
-            if filled:
-                messages.success(request, (
-                    f"Saved and translated from {names[source]} into "
-                    f"{' / '.join(names[t] for t in targets)} ({filled} fields). "
-                    "Check the new text below and use the preview links before publishing."))
-            else:
-                messages.info(request, "Saved. Nothing to translate: the other languages were already filled in.")
 
     def _warn_incomplete_questions(self, request, post):
         incomplete = [
