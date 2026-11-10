@@ -19,6 +19,7 @@ urlpatterns = [
     path("search/", views.search, name="search"),
     path("search-index.json", views.search_index, name="search_index"),
     path("about/", views.about, name="about"),
+    path("support/", views.support, name="support"),
     path("p/<str:slug>/", views.post_detail, name="detail"),
     path("p/<str:slug>/qr.png", views.post_qr, name="qr"),
 ]

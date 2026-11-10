@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static assets %}
+{% load static assets i18n %}
 {% block title %}{{ post.title }}｜{{ SITE_NAME }}{% endblock %}
 {% block meta %}
 <meta name="description" content="{{ post.summary }}">
@@ -14,7 +14,7 @@
 {% block head %}{% if quiz %}<script src="{% versioned 'posts/quiz.js' %}" defer></script>{% endif %}{% endblock %}
 {% block content %}
 <article class="article">
-  {% if is_preview %}<p class="preview-note">下書きプレビュー（公開されていません）</p>{% endif %}
+  {% if is_preview %}<p class="preview-note">{% translate "下書きプレビュー（公開されていません）" %}</p>{% endif %}
   {% if post.cover %}<img class="article-cover" src="{{ post.cover.url }}" alt="" width="1200" height="675">{% endif %}
   <header class="article-header">
     <h1 class="article-title">{{ post.title }}</h1>

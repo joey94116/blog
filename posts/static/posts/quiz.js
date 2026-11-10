@@ -41,7 +41,7 @@
       body.replaceChildren();
       result.replaceChildren();
 
-      body.appendChild(el("p", "quiz-progress", "第" + (index + 1) + "問 / 全" + total + "問"));
+      body.appendChild(el("p", "quiz-progress", siteT("quiz_progress", {i: index + 1, n: total})));
       var heading = el("h3", "quiz-question", q.text);
       heading.tabIndex = -1;
       body.appendChild(heading);
@@ -80,7 +80,7 @@
         picked.classList.add("is-wrong");
         picked.querySelector(".quiz-mark").textContent = "✕";
         feedback.className = "quiz-feedback is-wrong";
-        feedback.textContent = "不正解。もう一度選んでください。";
+        feedback.textContent = siteT("quiz_wrong");
         result.replaceChildren(el("span", "visually-hidden", feedback.textContent));
         return;
       }
@@ -97,11 +97,11 @@
       if (!missed) correctCount++;
 
       feedback.className = "quiz-feedback is-correct";
-      feedback.textContent = missed ? "正解（2回目以降）" : "正解";
+      feedback.textContent = siteT(missed ? "quiz_correct_retry" : "quiz_correct");
       if (q.explanation) body.appendChild(el("p", "quiz-explanation", q.explanation));
 
       var isLast = index === total - 1;
-      var next = el("button", "quiz-next", isLast ? "結果を見る" : "次の問題");
+      var next = el("button", "quiz-next", siteT(isLast ? "quiz_see_result" : "quiz_next"));
       next.type = "button";
       next.addEventListener("click", function () {
         if (isLast) {
@@ -121,15 +121,15 @@
 
       var seal = el("div", "seal");
       seal.setAttribute("aria-hidden", "true");
-      seal.appendChild(el("span", "seal-main", "読了"));
+      seal.appendChild(el("span", "seal-main", siteT("quiz_seal")));
       seal.appendChild(el("span", "seal-sub", correctCount + "/" + total));
       result.appendChild(seal);
 
-      var score = el("p", "quiz-score", total + "問中" + correctCount + "問正解");
+      var score = el("p", "quiz-score", siteT("quiz_score", {n: total, c: correctCount}));
       score.tabIndex = -1;
       result.appendChild(score);
 
-      var retry = el("button", "quiz-retry", "もう一度");
+      var retry = el("button", "quiz-retry", siteT("quiz_retry"));
       retry.type = "button";
       retry.addEventListener("click", start);
       result.appendChild(retry);

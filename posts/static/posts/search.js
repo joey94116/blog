@@ -49,7 +49,7 @@
     var q = (new URLSearchParams(location.search).get("q") || "").trim();
     var input = document.querySelector(".search-input");
     if (input) input.value = q;
-    if (!q) { summary.textContent = "キーワードを入力してください。"; return; }
+    if (!q) { summary.textContent = siteT("search_empty_query"); return; }
 
     var needle = q.toLowerCase();
     fetch(list.dataset.indexUrl)
@@ -59,13 +59,13 @@
           return (p.title + "\n" + p.summary + "\n" + p.text).toLowerCase().indexOf(needle) !== -1;
         });
         if (!hits.length) {
-          summary.textContent = "「" + q + "」に一致する記事はありません。";
+          summary.textContent = siteT("search_no_hits", {q: q});
           return;
         }
-        summary.textContent = "「" + q + "」の検索結果：" + hits.length + "件";
+        summary.textContent = siteT("search_hits", {q: q, n: hits.length});
         hits.forEach(function (p, i) { list.appendChild(card(p, list.dataset.siteName, Math.min(i, 8))); });
       })
-      .catch(function () { summary.textContent = "検索データを読み込めませんでした。"; });
+      .catch(function () { summary.textContent = siteT("search_load_failed"); });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

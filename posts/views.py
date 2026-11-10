@@ -46,6 +46,10 @@ def about(request):
     return render(request, "posts/about.html")
 
 
+def support(request):
+    return render(request, "posts/support.html")
+
+
 def _page(posts, page: int):
     """Path-based pagination (/page/N/) so every page is a static file.
     An empty first page is allowed; any other out-of-range page is a 404."""

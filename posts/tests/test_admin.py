@@ -8,7 +8,7 @@ from posts.qr import share_url
 from posts.tests.factories import make_post
 
 FormSet = inlineformset_factory(
-    Question, Choice, formset=ChoiceInlineFormSet, fields=["text", "is_correct"], extra=0,
+    Question, Choice, formset=ChoiceInlineFormSet, fields=["text_ja", "is_correct"], extra=0,
 )
 
 
@@ -21,7 +21,7 @@ def formset_data(rows):
         "choices-MAX_NUM_FORMS": "1000",
     }
     for i, (text, correct, delete) in enumerate(rows):
-        data[f"choices-{i}-text"] = text
+        data[f"choices-{i}-text_ja"] = text
         if correct:
             data[f"choices-{i}-is_correct"] = "on"
         if delete:
@@ -76,7 +76,7 @@ class IncompleteQuestionWarningTests(TestCase):
         post = make_post(slug="pub", status="published")
         Question.objects.create(post=post, text="選択肢なし")
         r = self.client.get(f"/admin/posts/post/{post.pk}/change/")
-        self.assertContains(r, "選択肢が未設定の問題があります")
+        self.assertContains(r, "Some questions have no valid choices yet")
 
 
 class CategoryAdminTests(TestCase):

@@ -76,6 +76,17 @@ python3 -m venv .venv
 2. 狀態選「公開」並儲存後，文章就會出現在首頁。公開日時留空時，會自動填入儲存當下的時間；填未來的時間則等到那時才會公開
 3. 在文章編輯頁下方新增「問題」，再點各題的「変更」連結編輯選項（至少 2 個，正解剛好 1 個）
 4. 編輯頁最下方的「共有」區塊有網址和 QR code
+5. 多語言：每個文字欄位都有「[ja] / [ko] / [zh-hant]」三格，至少填一種語言即可。空著的語言會依 日文 → 中文 → 韓文 的順序顯示第一個有內容的版本
+6. 自動翻譯：用一種語言寫完後按「Save & translate from …」，會先存檔，再用 Gemini 把另外兩種語言的**空欄位**補上（已經寫的不會被覆蓋，測驗也會翻）。翻完用「Preview」的連結（`/p/<slug>/?lang=ko`）分別預覽，確認後再改成「Published」。需要在 `.env` 設定 `GEMINI_API_KEY`（Docker 改完要 `docker compose up -d --force-recreate`）
+
+## 多語言（介面文字）
+
+右上角的語言選單會把選擇存在 cookie（`django_language`），網址不變。介面上的固定文字寫在 `locale/<語言>/LC_MESSAGES/django.po`，改完要編譯成 `.mo`（`.mo` 有進 git，伺服器上不需要再編譯）：
+
+```bash
+python manage.py makemessages -l ko -l zh_Hant --ignore=.venv   # 新增 {% translate %} 後更新 .po
+python manage.py compilemessages --ignore=.venv                  # 需要 gettext（apt install gettext）
+```
 
 ## 設定（環境變數）
 

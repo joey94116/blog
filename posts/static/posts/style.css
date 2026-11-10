@@ -254,6 +254,55 @@ a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1p
 :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
 :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
+/* Language dropdown, left of the night-mode toggle. */
+.lang { position: relative; }
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 9em;
+  margin: 0;
+  padding: 4px;
+  background: var(--shiracha);
+  border: 1px solid var(--suna);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.08);
+  animation: lang-menu-in 150ms ease;
+}
+
+@keyframes lang-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.lang-menu ul { margin: 0; padding: 0; list-style: none; }
+
+.lang-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--karecha);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lang-menu button:hover,
+.lang-menu button:focus-visible { color: var(--kogecha); background: var(--suna); outline: none; }
+.lang-menu button[aria-pressed="true"] { color: var(--kogecha); font-weight: 700; }
+.lang-menu button[aria-pressed="true"]::after { content: "✓"; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-menu { animation: none; }
+}
+
 body, .sidebar, .card, .search-input {
   transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
@@ -410,10 +459,10 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 .preview-note {
   margin: 0 0 32px;
   padding: 8px 14px;
-  border: 1px dashed var(--karecha);
+  border: 1px dashed var(--shu);
   border-radius: var(--radius);
   font-size: 14px;
-  color: var(--karecha);
+  color: var(--shu);
 }
 
 .article-cover {
@@ -960,8 +1009,31 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 .article-category:hover { background: var(--sidebar-line); }
 
 /* Sidebar: categories nested under ブログ */
-/* .sidebar-nav prefix: must outrank `.sidebar-nav ul { padding: 0 }` above. */
-.sidebar-nav .sidebar-sub { margin: 2px 0 4px; padding: 0 0 0 20px; }
+/* Collapsed by default; opens while the ブログ item is hovered or holds focus.
+   The wrapper animates grid rows 0fr -> 1fr so the height eases to "auto". */
+.sidebar-sub-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 400ms ease;
+}
+.has-sub:hover > .sidebar-sub-wrap,
+.has-sub:focus-within > .sidebar-sub-wrap { grid-template-rows: 1fr; }
+
+/* .sidebar-nav prefix: must outrank `.sidebar-nav ul { padding: 0 }` above.
+   overflow: hidden hides the rows while collapsed; the right padding/negative
+   margin pair leaves room for the links' -12px hover bleed. */
+.sidebar-nav .sidebar-sub {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 -12px 0 0;
+  padding: 0 12px 0 20px;
+}
+.sidebar-sub li:first-child { padding-top: 2px; }
+.sidebar-sub li:last-child { padding-bottom: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-sub-wrap { transition: none; }
+}
 
 .sidebar-nav .sidebar-sub a {
   display: flex;
@@ -1008,3 +1080,16 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 @media (prefers-reduced-motion: reduce) {
   .entry-tile { animation: none; }
 }
+
+/* Korean and Traditional Chinese pages: the matching Noto font (loaded in
+   base.html only for that language) goes first, so Hangul is covered and
+   Chinese characters use Taiwanese glyph shapes rather than Japanese ones. */
+:root:lang(ko) { --font: "Noto Sans KR", "Zen Kaku Gothic New", sans-serif; }
+:root:lang(zh-hant) { --font: "Noto Sans TC", "Zen Kaku Gothic New", sans-serif; }
+
+/* Language switch: only the text fades (backgrounds, borders, images and SVG
+   icons stay). Fade out before submitting, fade in on the new page. */
+.lang-fade-out body *,
+.lang-text-hidden body * { -webkit-text-fill-color: transparent; }
+.lang-fade-out body * { transition: -webkit-text-fill-color 180ms ease !important; }
+.lang-text-in body * { transition: -webkit-text-fill-color 250ms ease !important; }

@@ -3,3 +3,4 @@ markdown~=3.7
 nh3~=0.2
 qrcode[pil]~=8.0
 Pillow~=11.0
+django-modeltranslation~=0.20.6

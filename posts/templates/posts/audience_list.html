@@ -1,18 +1,19 @@
 {% extends "base.html" %}
-{% block title %}{{ audience.name }}の方へ｜{{ SITE_NAME }}{% endblock %}
+{% load i18n %}
+{% block title %}{% blocktranslate with name=audience.name %}{{ name }}の方へ{% endblocktranslate %}｜{{ SITE_NAME }}{% endblock %}
 {% block content %}
 <header class="audience-header">
-  <h1 class="audience-title">{{ audience.name }}の方へ</h1>
+  <h1 class="audience-title">{% blocktranslate with name=audience.name %}{{ name }}の方へ{% endblocktranslate %}</h1>
   {% if audience.tagline %}<p class="audience-tagline">{{ audience.tagline }}</p>{% endif %}
 </header>
-<nav class="category-tabs" aria-label="カテゴリ">
-  <a href="{{ audience.get_absolute_url }}"{% if not current_category %} aria-current="page"{% endif %}>すべて</a>
+<nav class="category-tabs" aria-label="{% translate "カテゴリ" %}">
+  <a href="{{ audience.get_absolute_url }}"{% if not current_category %} aria-current="page"{% endif %}>{% translate "すべて" %}</a>
   {% for c in CATEGORIES %}<a href="{{ audience.get_absolute_url }}c/{{ c.slug }}/"{% if current_category.pk == c.pk %} aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
 </nav>
 {% if page_obj.object_list %}
 <ul class="card-grid">{% for post in page_obj %}{% include "posts/_card.html" %}{% endfor %}</ul>
 {% include "posts/_pager.html" %}
 {% else %}
-<p class="empty">まだ記事がありません。<a href="{% url 'posts:list' %}">すべての記事を見る</a></p>
+<p class="empty">{% translate "まだ記事がありません。" %}<a href="{% url 'posts:list' %}">{% translate "すべての記事を見る" %}</a></p>
 {% endif %}
 {% endblock %}

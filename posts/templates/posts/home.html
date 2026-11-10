@@ -1,18 +1,22 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static i18n %}
 {% block content %}
 <section class="home-banner">
-  <h1 class="home-title">未定</h1>
+  <h1 class="home-title">{% translate "未定" %}</h1>
 </section>
 
 <a class="about-entry" href="{% url 'posts:about' %}">
-  <span class="about-entry-title">境界知能とは？
-  </span>
-  <span class="about-entry-links">ご挨拶<span aria-hidden="true">／</span>このサイトについて<span aria-hidden="true">／</span>運営者</span>
+  <span class="about-entry-title">{% translate "境界知能とは？" %}</span>
+  <span class="about-entry-links">{% translate "ご挨拶" %}<span aria-hidden="true">／</span>{% translate "このサイトについて" %}<span aria-hidden="true">／</span>{% translate "運営者" %}</span>
+</a>
+
+<a class="about-entry" href="{% url 'posts:support' %}">
+  <span class="about-entry-title">{% translate "各国の支援制度" %}</span>
+  <span class="about-entry-links">{% translate "台湾" %}<span aria-hidden="true">／</span>{% translate "韓国" %}<span aria-hidden="true">／</span>{% translate "日本" %}</span>
 </a>
 
 <section class="entry" aria-labelledby="entry-heading">
-  <h2 id="entry-heading" class="entry-heading">あなたはどの立場ですか？</h2>
+  <h2 id="entry-heading" class="entry-heading">{% translate "あなたはどの立場ですか？" %}</h2>
   <ul class="entry-grid">
     {% for a in audiences %}
     <li class="entry-tile" style="--i: {{ forloop.counter0 }}">
@@ -20,10 +24,19 @@
         {% if a.image %}<img class="entry-image" src="{% static 'posts/img/' %}{{ a.image }}" alt="" width="120" height="120" loading="lazy">{% endif %}
         <span class="entry-name">{{ a.name }}</span>
         {% if a.tagline %}<span class="entry-tagline">{{ a.tagline }}</span>{% endif %}
-        <span class="entry-count">記事 {{ a.published_count }}</span>
+        <span class="entry-count">{% blocktranslate with n=a.published_count %}記事 {{ n }}{% endblocktranslate %}</span>
       </a>
     </li>
     {% endfor %}
+    {# Not an Audience row: site staff go straight to the admin. #}
+    <li class="entry-tile" style="--i: {{ audiences|length }}">
+      <a class="entry-main" href="{% url 'admin:index' %}">
+        <img class="entry-image" src="{% static 'posts/img/boss.png' %}" alt="" width="120" height="120" loading="lazy">
+        <span class="entry-name">{% translate "管理者" %}</span>
+        <span class="entry-tagline">{% translate "記事を書く・管理する。" %}</span>
+        <span class="entry-count">{% translate "管理画面へ" %} →</span>
+      </a>
+    </li>
   </ul>
 </section>
 {% endblock %}

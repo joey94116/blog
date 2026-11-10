@@ -14,7 +14,10 @@ def audience(slug="self") -> Audience:
 
 
 def make_post(**kw) -> Post:
-    defaults = {"title": "t", "summary": "s", "body": "b"}
+    # A plain title= etc. fills the active language's column; skip that default
+    # when the test sets a specific language (title_zh_hant=...) itself.
+    defaults = {f: v for f, v in {"title": "t", "summary": "s", "body": "b"}.items()
+                if not any(k.startswith(f"{f}_") for k in kw)}
     defaults.update(kw)
     if "category" not in defaults:
         defaults["category"] = make_category()

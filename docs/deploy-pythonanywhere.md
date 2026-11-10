@@ -87,6 +87,19 @@ cd ~/blog && git pull && bash scripts/pythonanywhere_setup.sh
 
 只是寫文章的話不用做這些：直接在 `https://<帳號>.pythonanywhere.com/admin/` 寫，存檔就上線。
 
+## 開啟自動翻譯（Gemini）
+
+後台文章編輯頁的「Save & translate from …」按鈕需要 Gemini API key：
+
+1. 到 https://aistudio.google.com/apikey 建立 API key（免費方案即可）
+2. 在 PythonAnywhere 的 Bash（把 `<KEY>` 換成剛剛的 key）：
+   ```bash
+   echo 'GEMINI_API_KEY=<KEY>' >> ~/blog/.env.production
+   ```
+3. Web 分頁按 **Reload**
+
+想換模型時再加一行 `GEMINI_MODEL=...`（預設 `gemini-3.6-flash`）；主模型忙碌（503）時會自動重試，再改用 `GEMINI_FALLBACK_MODEL`（預設 `gemini-3.1-flash-lite`）。key 只放在伺服器的 `.env.production`，不要 commit。
+
 ## 免費方案的限制
 
 - 每 **3 個月**要登入 PythonAnywhere 按一次「延長」，不然網站會被停用（會寄信提醒）

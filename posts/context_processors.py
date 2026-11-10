@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db.models import Count, Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from posts.models import Category, Post
 
@@ -12,8 +13,41 @@ def site(request):
         "SITE_URL": settings.SITE_URL,
         "INSTAGRAM_URL": settings.INSTAGRAM_URL,
         "X_URL": settings.X_URL,
+        "JS_I18N": js_strings(),
+        "LANG_NEXT_URL": _without_lang_param(request),
         "CATEGORIES": Category.objects.order_by("order", "id").annotate(published_count=Count(
             "posts",
             filter=Q(posts__status=Post.Status.PUBLISHED, posts__published_at__lte=timezone.now()),
         )),
     }
+
+
+def js_strings() -> dict:
+    """UI text used by theme.js / search.js / quiz.js, in the active language.
+    %(name)s placeholders are filled in by window.siteT() in base.html."""
+    return {
+        "theme_to_light": _("昼間モードにする"),
+        "theme_to_dark": _("夜間モードにする"),
+        "search_empty_query": _("キーワードを入力してください。"),
+        "search_no_hits": _("「%(q)s」に一致する記事はありません。"),
+        "search_hits": _("「%(q)s」の検索結果：%(n)s件"),
+        "search_load_failed": _("検索データを読み込めませんでした。"),
+        "quiz_progress": _("第%(i)s問 / 全%(n)s問"),
+        "quiz_wrong": _("不正解。もう一度選んでください。"),
+        "quiz_correct_retry": _("正解（2回目以降）"),
+        "quiz_correct": _("正解"),
+        "quiz_see_result": _("結果を見る"),
+        "quiz_next": _("次の問題"),
+        "quiz_seal": _("読了"),
+        "quiz_score": _("%(n)s問中%(c)s問正解"),
+        "quiz_retry": _("もう一度"),
+    }
+
+
+def _without_lang_param(request) -> str:
+    """Where the language menu returns to: this page minus any ?lang=, which
+    would otherwise override the language just chosen."""
+    params = request.GET.copy()
+    params.pop("lang", None)
+    query = params.urlencode()
+    return request.path + (f"?{query}" if query else "")

@@ -270,7 +270,8 @@ class SearchTests(TestCase):
         html = self.client.get("/").content.decode()
         top = html[html.index('class="topbar"'):html.index('class="site-main"')]
         self.assertIn(f'<a class="topbar-group" href="/">{settings.GROUP_NAME}</a>', top)
-        self.assertLess(top.index("topbar-group"), top.index("data-theme-toggle"))
+        self.assertLess(top.index("topbar-group"), top.index("data-lang-toggle"))
+        self.assertLess(top.index("data-lang-toggle"), top.index("data-theme-toggle"))
 
     def test_topbar_has_toggle_left_of_search(self):
         html = self.client.get("/").content.decode()
@@ -356,8 +357,9 @@ class CategoryViewTests(TestCase):
     def test_sidebar_categories_query_is_explicitly_ordered(self):
         # Django drops Meta.ordering from GROUP BY queries, and SQLite's row
         # order then varies, so the annotated query must order explicitly.
+        from django.test import RequestFactory
         from posts.context_processors import site
-        sql = str(site(None)["CATEGORIES"].query)
+        sql = str(site(RequestFactory().get("/"))["CATEGORIES"].query)
         self.assertIn('ORDER BY "posts_category"."order"', sql)
 
     def test_card_and_article_show_category(self):
@@ -419,13 +421,14 @@ class HomeEntryTests(TestCase):
         p = published("a", category=make_category("life"))
         p.audiences.set([audience("self")])
         html = self.client.get("/").content.decode()
-        self.assertEqual(html.count('class="entry-tile"'), 4)
+        self.assertEqual(html.count('class="entry-tile"'), 5)   # 4 audiences + 管理者
         self.assertRegex(html, r'href="/for/self/"')
         self.assertIn('<span class="entry-count">記事 1</span>', html)
 
-    def test_tile_has_category_links(self):
-        make_category("life")
-        self.assertIn('href="/for/parents/c/life/"', self.client.get("/").content.decode())
+    def test_admin_tile_links_to_admin(self):
+        html = self.client.get("/").content.decode()
+        self.assertIn('href="/admin/"', html)
+        self.assertIn("posts/img/boss.png", html)
 
     def test_about_block_sits_between_banner_and_tiles(self):
         page = self.client.get("/").content.decode()
@@ -439,6 +442,25 @@ class AboutPageTests(TestCase):
         r = self.client.get("/about/")
         for heading in ("ご挨拶", "このサイトについて", "運営者"):
             self.assertContains(r, heading)
+
+    def test_support_page(self):
+        r = self.client.get("/support/")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, '<h1 class="article-title">各国の支援制度</h1>', html=True)
+        for anchor in ("taiwan", "korea", "japan"):
+            self.assertContains(r, f'id="{anchor}"')
+
+    def test_sidebar_nests_countries_under_support(self):
+        html = self.client.get("/").content.decode()
+        for anchor in ("taiwan", "korea", "japan"):
+            self.assertIn(f'href="/support/#{anchor}"', html)
+
+    def test_support_links_follow_about(self):
+        page = self.client.get("/").content.decode()
+        main = page[page.index('class="site-main"'):]
+        self.assertLess(main.index('href="/about/"'), main.index('href="/support/"'))
+        side = page[:page.index('class="site-main"')]
+        self.assertLess(side.index('href="/about/"'), side.index('href="/support/"'))
 
     def test_sidebar_links_to_about(self):
         self.assertRegex(self.client.get("/").content.decode(),

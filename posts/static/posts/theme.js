@@ -8,7 +8,7 @@
 
   function sync(btn) {
     btn.setAttribute("aria-pressed", isDark() ? "true" : "false");
-    btn.setAttribute("aria-label", isDark() ? "昼間モードにする" : "夜間モードにする");
+    btn.setAttribute("aria-label", siteT(isDark() ? "theme_to_light" : "theme_to_dark"));
   }
 
   function init() {

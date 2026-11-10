@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% load assets %}
-{% block title %}検索｜{{ SITE_NAME }}{% endblock %}
+{% load assets i18n %}
+{% block title %}{% translate "検索" %}｜{{ SITE_NAME }}{% endblock %}
 {% block head %}<script src="{% versioned 'posts/search.js' %}" defer></script>{% endblock %}
 {% block content %}
-<h1 class="audience-title">記事を検索</h1>
+<h1 class="audience-title">{% translate "記事を検索" %}</h1>
 <p class="search-summary" data-search-summary aria-live="polite"></p>
 <ul class="card-grid" data-search-results data-index-url="{% url 'posts:search_index' %}" data-site-name="{{ SITE_NAME }}"></ul>
-<noscript><p class="empty">検索には JavaScript が必要です。</p></noscript>
+<noscript><p class="empty">{% translate "検索には JavaScript が必要です。" %}</p></noscript>
 {% endblock %}

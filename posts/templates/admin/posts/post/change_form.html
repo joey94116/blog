@@ -1,20 +1,55 @@
 {% extends "admin/change_form.html" %}
 {% block after_field_sets %}
 {{ block.super }}
+<fieldset class="module aligned">
+  <h2>Translate (Gemini)</h2>
+  <div class="form-row">
+    {% if translate_enabled %}
+    <p>Write the post in one language, then save and translate it into the other two. The language you wrote in is detected automatically. Only empty fields are filled; text you wrote is never replaced. Questions and choices are translated too.</p>
+    <p><button type="submit" class="button" name="_translate" value="1" data-translate-button>Save &amp; translate</button></p>
+    <script>
+      // One click only: Gemini can take a while, and a second submit would
+      // start another save + translation. The button's own name/value is lost
+      // when it is disabled, so it is carried in a hidden field instead.
+      document.addEventListener("submit", function (e) {
+        var btn = e.submitter;
+        if (!btn || !btn.hasAttribute("data-translate-button")) return;
+        var flag = document.createElement("input");
+        flag.type = "hidden"; flag.name = "_translate"; flag.value = "1";
+        e.target.appendChild(flag);
+        setTimeout(function () {
+          e.target.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = true; });
+          btn.textContent = "Translating… (this can take up to a minute)";
+        }, 0);
+      });
+    </script>
+    <p class="help">Machine translation: read it through before publishing. Free-tier Gemini may use the text to improve Google's models.</p>
+    {% else %}
+    <p class="help">Translation is off: set <code>GEMINI_API_KEY</code> in the server's environment file and reload.</p>
+    {% endif %}
+  </div>
+  {% if original and preview_langs %}
+  <div class="form-row">
+    <label>Preview</label>
+    {% for code, name in preview_langs %}<a href="{{ original.get_absolute_url }}?lang={{ code }}" target="_blank" rel="noopener">{{ name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}
+    <p class="help">Opens the saved post in that language (drafts are visible to logged-in staff only).</p>
+  </div>
+  {% endif %}
+</fieldset>
 {% if original and share_url %}
 <fieldset class="module aligned">
-  <h2>共有</h2>
+  <h2>Share</h2>
   <div class="form-row">
-    <label for="share-url">記事の URL</label>
+    <label for="share-url">Post URL</label>
     <input id="share-url" type="text" value="{{ share_url }}" readonly size="60">
-    <button type="button" class="button" onclick="navigator.clipboard.writeText(document.getElementById('share-url').value).then(() => { this.textContent = 'コピーしました'; })">コピー</button>
+    <button type="button" class="button" onclick="navigator.clipboard.writeText(document.getElementById('share-url').value).then(() => { this.textContent = 'Copied'; })">Copy</button>
   </div>
   <div class="form-row">
-    <label>QR コード</label>
-    <img src="{% url 'posts:qr' original.slug %}" width="160" height="160" alt="記事の QR コード">
-    <p><a href="{% url 'posts:qr' original.slug %}?download=1">QRをダウンロード</a></p>
+    <label>QR code</label>
+    <img src="{% url 'posts:qr' original.slug %}" width="160" height="160" alt="QR code for this post">
+    <p><a href="{% url 'posts:qr' original.slug %}?download=1">Download QR</a></p>
   </div>
-  {% if original.status != "published" %}<p class="help">下書きの QR コードはログイン中のスタッフだけが開けます。公開後に共有してください。</p>{% endif %}
+  {% if original.status != "published" %}<p class="help">Draft QR codes only open for logged-in staff. Share it after publishing.</p>{% endif %}
 </fieldset>
 {% endif %}
 {% endblock %}

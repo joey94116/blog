@@ -26,6 +26,7 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", str(BASE_DIR)))
 DATABASE_PATH = DATA_DIR / "db.sqlite3"
 
 INSTALLED_APPS = [
+    "modeltranslation",  # must come before django.contrib.admin
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -38,6 +39,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "posts.middleware.CookieLanguageMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -55,6 +57,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "posts.context_processors.site",
@@ -69,6 +72,8 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": DATABASE_PATH,
+        # Wait this long for another write to finish before "database is locked".
+        "OPTIONS": {"timeout": 20},
     }
 }
 
@@ -80,6 +85,26 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "ja"
+# Order = order in the topbar language menu. Codes follow Django's own
+# (zh-hant), so the admin's built-in translations line up.
+LANGUAGES = [
+    ("ko", "한국어"),
+    ("ja", "日本語"),
+    ("zh-hant", "中文"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
+# Post/category/... fields get _ja, _ko, _zh_hant columns.
+MODELTRANSLATION_DEFAULT_LANGUAGE = "ja"
+MODELTRANSLATION_LANGUAGES = ("ja", "ko", "zh-hant")  # admin field order
+# A post may be written in any one language; an empty field shows the
+# first language (in this order) that has text.
+MODELTRANSLATION_FALLBACK_LANGUAGES = ("ja", "zh-hant", "ko")
+# Admin "Save & translate" buttons (posts/translate.py). Empty key = disabled.
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash")
+# Used when GEMINI_MODEL keeps answering "overloaded"; empty = no fallback.
+GEMINI_FALLBACK_MODEL = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.1-flash-lite")
 TIME_ZONE = "Asia/Taipei"
 USE_I18N = True
 USE_TZ = True

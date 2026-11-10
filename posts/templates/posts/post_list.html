@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{% if current_category %}{{ current_category.name }}｜{% endif %}ブログ｜{{ SITE_NAME }}{% endblock %}
+{% load i18n %}
+{% block title %}{% if current_category %}{{ current_category.name }}｜{% endif %}{% translate "ブログ" %}｜{{ SITE_NAME }}{% endblock %}
 {% block content %}
-<nav class="category-tabs" aria-label="カテゴリ">
-  <a href="{% url 'posts:list' %}"{% if not current_category %} aria-current="page"{% endif %}>すべて</a>
+<nav class="category-tabs" aria-label="{% translate "カテゴリ" %}">
+  <a href="{% url 'posts:list' %}"{% if not current_category %} aria-current="page"{% endif %}>{% translate "すべて" %}</a>
   {% for c in CATEGORIES %}<a href="{{ c.get_absolute_url }}"{% if current_category.pk == c.pk %} aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
 </nav>
 
@@ -11,19 +12,19 @@
   <section class="category-section" aria-labelledby="sec-{{ sec.category.slug }}">
     <div class="section-head">
       <h2 id="sec-{{ sec.category.slug }}" class="section-title">{{ sec.category.name }}</h2>
-      <a class="section-more" href="{{ sec.category.get_absolute_url }}">もっと見る（{{ sec.count }}）</a>
+      <a class="section-more" href="{{ sec.category.get_absolute_url }}">{% blocktranslate with n=sec.count %}もっと見る（{{ n }}）{% endblocktranslate %}</a>
     </div>
     <ul class="card-grid">{% for post in sec.posts %}{% include "posts/_card.html" %}{% endfor %}</ul>
   </section>
   {% empty %}
-  <p class="empty">まだ記事がありません。</p>
+  <p class="empty">{% translate "まだ記事がありません。" %}</p>
   {% endfor %}
 {% else %}
   {% if page_obj.object_list %}
   <ul class="card-grid">{% for post in page_obj %}{% include "posts/_card.html" %}{% endfor %}</ul>
   {% include "posts/_pager.html" %}
   {% else %}
-  <p class="empty">このカテゴリにはまだ記事がありません。</p>
+  <p class="empty">{% translate "このカテゴリにはまだ記事がありません。" %}</p>
   {% endif %}
 {% endif %}
 {% endblock %}

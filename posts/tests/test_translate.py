@@ -1,0 +1,233 @@
+import io
+import json
+from unittest import mock
+
+from django.contrib.auth import get_user_model
+from django.contrib.messages import get_messages
+from django.test import TestCase, TransactionTestCase, override_settings
+
+from posts.models import Choice, Post, Question
+from posts.tests.factories import make_category, make_post
+from posts.translate import TranslationError, build_payload, call_gemini, translate_post
+
+
+def make_quiz(post):
+    q = Question.objects.create(post=post, text_zh_hant="問題", explanation_zh_hant="說明")
+    yes = Choice.objects.create(question=q, text_zh_hant="是", is_correct=True)
+    no = Choice.objects.create(question=q, text_zh_hant="否", is_correct=False)
+    return q, yes, no
+
+
+def fake_reply(post, q, yes, no):
+    def one(prefix):
+        return {"title": f"{prefix}題", "summary": f"{prefix}概", "body": f"# {prefix}",
+                "questions": [{"id": q.pk, "text": f"{prefix}Q", "explanation": f"{prefix}E",
+                               "choices": [{"id": yes.pk, "text": f"{prefix}Y"},
+                                           {"id": no.pk, "text": f"{prefix}N"}]}]}
+    return {"ja": one("ja"), "ko": one("ko")}
+
+
+@override_settings(GEMINI_API_KEY="test-key")
+class TranslatePostTests(TestCase):
+    def setUp(self):
+        # These tests must never reach the real API.
+        blocker = mock.patch("urllib.request.urlopen", side_effect=AssertionError("network call"))
+        blocker.start()
+        self.addCleanup(blocker.stop)
+        self.post = make_post(slug="zh", title_zh_hant="中文標題", summary_zh_hant="摘要", body_zh_hant="內文")
+        self.q, self.yes, self.no = make_quiz(self.post)
+
+    def test_payload_uses_source_language(self):
+        payload = build_payload(self.post, "zh-hant")
+        self.assertEqual(payload["title"], "中文標題")
+        self.assertEqual(payload["questions"][0]["choices"][0]["text"], "是")
+
+    def test_fills_other_languages_including_quiz(self):
+        reply = fake_reply(self.post, self.q, self.yes, self.no)
+        with mock.patch("posts.translate.call_gemini", return_value=reply) as call:
+            filled, targets = translate_post(self.post, "zh-hant")
+        self.assertEqual(targets, ["ja", "ko"])
+        self.assertEqual(call.call_args.args[1:], ("zh-hant", ["ja", "ko"]))
+        self.assertEqual(filled, 2 * (3 + 2 + 2))
+        post = Post.objects.get(pk=self.post.pk)
+        self.assertEqual((post.title_ja, post.title_ko, post.body_ko), ("ja題", "ko題", "# ko"))
+        self.assertEqual(Question.objects.get(pk=self.q.pk).explanation_ko, "koE")
+        self.assertEqual(Choice.objects.get(pk=self.no.pk).text_ja, "jaN")
+        self.assertEqual(Post.objects.get(pk=self.post.pk).title_zh_hant, "中文標題")
+
+    def test_never_overwrites_existing_text(self):
+        Post.objects.filter(pk=self.post.pk).update(title_ko="직접 쓴 제목")
+        self.post.refresh_from_db()
+        reply = fake_reply(self.post, self.q, self.yes, self.no)
+        with mock.patch("posts.translate.call_gemini", return_value=reply):
+            translate_post(self.post, "zh-hant")
+        self.assertEqual(Post.objects.get(pk=self.post.pk).title_ko, "직접 쓴 제목")
+
+    def test_empty_source_is_an_error(self):
+        with self.assertRaisesMessage(TranslationError, "Korean"):
+            translate_post(self.post, "ko")
+
+    def test_detects_the_written_language(self):
+        from posts.translate import detect_source
+        self.assertEqual(detect_source(self.post), "zh-hant")
+        empty = make_post(slug="empty", title_ko="", summary_ko="", body_ko="")
+        with self.assertRaises(TranslationError):
+            detect_source(empty)
+
+    @override_settings(GEMINI_API_KEY="")
+    def test_missing_key_is_an_error(self):
+        with self.assertRaisesMessage(TranslationError, "GEMINI_API_KEY"):
+            translate_post(self.post, "zh-hant")
+
+
+@override_settings(GEMINI_API_KEY="test-key", GEMINI_MODEL="gemini-test")
+class CallGeminiTests(TestCase):
+    def reply(self, parts):
+        body = json.dumps({"candidates": [{"content": {"parts": parts}}]}).encode()
+        return mock.MagicMock(__enter__=lambda s: io.BytesIO(body), __exit__=lambda *a: False)
+
+    def test_request_shape_and_reply_parsing(self):
+        parts = [{"text": "thinking...", "thought": True}, {"text": '{"ko": {"title": "제목"}}'}]
+        with mock.patch("urllib.request.urlopen", return_value=self.reply(parts)) as urlopen:
+            result = call_gemini({"title": "題"}, "ja", ["ko"])
+        self.assertEqual(result, {"ko": {"title": "제목"}})
+        req = urlopen.call_args.args[0]
+        self.assertTrue(req.full_url.endswith("/models/gemini-test:generateContent"))
+        self.assertEqual(req.get_header("X-goog-api-key"), "test-key")
+        sent = json.loads(req.data)
+        self.assertEqual(sent["generationConfig"]["responseMimeType"], "application/json")
+        self.assertIn('"題"', sent["contents"][0]["parts"][0]["text"])
+
+    def busy(self, code=503):
+        import urllib.error
+        return urllib.error.HTTPError("u", code, "busy", {}, io.BytesIO(b"{}"))
+
+    @override_settings(GEMINI_FALLBACK_MODEL="gemini-lite")
+    def test_retries_then_falls_back_when_overloaded(self):
+        ok = self.reply([{"text": '{"ko": {}}'}])
+        # main model: 3 x 503, fallback: 429 then success
+        effects = [self.busy(), self.busy(), self.busy(), self.busy(429), ok]
+        with mock.patch("urllib.request.urlopen", side_effect=effects) as urlopen, \
+                mock.patch("posts.translate.time.sleep") as sleep:
+            self.assertEqual(call_gemini({}, "ja", ["ko"]), {"ko": {}})
+        urls = [c.args[0].full_url for c in urlopen.call_args_list]
+        self.assertEqual([u.split("/models/")[1].split(":")[0] for u in urls],
+                         ["gemini-test"] * 3 + ["gemini-lite"] * 2)
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [0, 3, 8, 0, 3])
+
+    @override_settings(GEMINI_FALLBACK_MODEL="gemini-lite")
+    def test_gives_a_friendly_error_when_still_busy(self):
+        with mock.patch("urllib.request.urlopen", side_effect=lambda *a, **k: (_ for _ in ()).throw(self.busy())), \
+                mock.patch("posts.translate.time.sleep"):
+            with self.assertRaisesMessage(TranslationError, "Your post is saved"):
+                call_gemini({}, "ja", ["ko"])
+
+    def test_other_http_errors_are_not_retried(self):
+        with mock.patch("urllib.request.urlopen", side_effect=[self.busy(400)]) as urlopen, \
+                mock.patch("posts.translate.time.sleep"):
+            with self.assertRaisesMessage(TranslationError, "HTTP 400"):
+                call_gemini({}, "ja", ["ko"])
+        self.assertEqual(urlopen.call_count, 1)
+
+    def test_non_json_reply_is_an_error(self):
+        with mock.patch("urllib.request.urlopen", return_value=self.reply([{"text": "sorry"}])):
+            with self.assertRaises(TranslationError):
+                call_gemini({}, "ja", ["ko"])
+
+
+class AnyLanguagePostTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+        self.category = make_category()
+
+    def form_data(self, **fields):
+        data = {
+            "slug": "new", "category": self.category.pk, "status": "draft",
+            "questions-TOTAL_FORMS": "0", "questions-INITIAL_FORMS": "0",
+            "questions-MIN_NUM_FORMS": "0", "questions-MAX_NUM_FORMS": "1000",
+        }
+        data.update(fields)
+        return data
+
+    def test_post_written_only_in_chinese_saves(self):
+        r = self.client.post("/admin/posts/post/add/", self.form_data(
+            title_zh_hant="標題", summary_zh_hant="摘要", body_zh_hant="內文"))
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(Post.objects.get(slug="new").title_zh_hant, "標題")
+
+    def test_post_with_no_language_is_rejected(self):
+        r = self.client.post("/admin/posts/post/add/", self.form_data())
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Fill this in for at least one language.")
+        self.assertFalse(Post.objects.filter(slug="new").exists())
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    def test_save_and_translate_button(self):
+        with mock.patch("posts.admin.translate_post", return_value=(6, ["ja", "ko"])) as tr:
+            r = self.client.post("/admin/posts/post/add/", self.form_data(
+                title_zh_hant="標題", summary_zh_hant="摘要", body_zh_hant="內文", _translate="1"))
+        post = Post.objects.get(slug="new")
+        self.assertRedirects(r, f"/admin/posts/post/{post.pk}/change/", fetch_redirect_response=False)
+        self.assertEqual(tr.call_args.args, (post, "zh-hant"))
+        self.assertIn("Saved and translated from 中文", [str(m) for m in get_messages(r.wsgi_request)][0])
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    def test_translation_failure_still_saves(self):
+        with mock.patch("posts.admin.translate_post", side_effect=TranslationError("boom")):
+            r = self.client.post("/admin/posts/post/add/", self.form_data(
+                title_zh_hant="標題", summary_zh_hant="摘要", body_zh_hant="內文", _translate="1"))
+        self.assertTrue(Post.objects.filter(slug="new").exists())
+        self.assertIn("translation failed: boom", [str(m) for m in get_messages(r.wsgi_request)][0])
+
+    @override_settings(GEMINI_API_KEY="")
+    def test_buttons_hidden_without_key(self):
+        r = self.client.get("/admin/posts/post/add/")
+        self.assertContains(r, "Translation is off")
+        self.assertNotContains(r, 'name="_translate"')
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    def test_change_page_has_buttons_and_preview_links(self):
+        post = make_post(slug="p")
+        r = self.client.get(f"/admin/posts/post/{post.pk}/change/")
+        self.assertContains(r, 'name="_translate" value="1"')
+        self.assertContains(r, 'href="/p/p/?lang=ko"')
+
+
+class FallbackAndPreviewTests(TestCase):
+    def test_chinese_only_post_shows_chinese_to_japanese_readers(self):
+        make_post(slug="zh", status="published", title_zh_hant="只有中文")
+        self.assertContains(self.client.get("/p/zh/"), "只有中文")
+
+    def test_lang_param_previews_without_changing_cookie(self):
+        make_post(slug="p", status="published", title_ja="和題", title_ko="한국어")
+        r = self.client.get("/p/p/?lang=ko")
+        self.assertContains(r, '<html lang="ko">')
+        self.assertContains(r, "한국어")
+        self.assertNotIn("django_language", r.cookies)
+        # Picking a language from the menu must not land back on ?lang=ko.
+        self.assertContains(r, '<input type="hidden" name="next" value="/p/p/">', html=True)
+
+
+@override_settings(GEMINI_API_KEY="test-key")
+class TranslateOutsideTransactionTests(TransactionTestCase):
+    """Gemini is slow; calling it inside the admin's save transaction kept
+    SQLite write-locked and made other saves fail with 'database is locked'."""
+
+    def test_translation_runs_after_the_save_commits(self):
+        from django.db import connection
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+        seen = {}
+
+        def fake_translate(post, source):
+            seen["in_transaction"] = connection.in_atomic_block
+            seen["committed"] = Post.objects.filter(pk=post.pk).exists()
+            return 3, ["ja", "ko"]
+
+        with mock.patch("posts.admin.translate_post", side_effect=fake_translate):
+            self.client.post("/admin/posts/post/add/", {
+                "slug": "new", "category": make_category().pk, "status": "draft",
+                "title_zh_hant": "標題", "summary_zh_hant": "摘要", "body_zh_hant": "內文",
+                "questions-TOTAL_FORMS": "0", "questions-INITIAL_FORMS": "0",
+                "questions-MIN_NUM_FORMS": "0", "questions-MAX_NUM_FORMS": "1000",
+                "_translate": "1"})
+        self.assertEqual(seen, {"in_transaction": False, "committed": True})

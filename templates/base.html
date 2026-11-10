@@ -1,5 +1,5 @@
-{% load static assets %}<!doctype html>
-<html lang="ja">
+{% load static assets i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,11 +15,22 @@
   <meta name="twitter:card" content="summary_large_image">
   {% endblock %}
   <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+  {# Arrived from the language menu (lang.js sets the flag): text starts invisible, then fades in. #}
+  <script>try{if(sessionStorage.getItem("langFade")){sessionStorage.removeItem("langFade");var r=document.documentElement;r.classList.add("lang-text-hidden","lang-text-in");document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){requestAnimationFrame(function(){r.classList.remove("lang-text-hidden");setTimeout(function(){r.classList.remove("lang-text-in")},300)})})})}}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700{% if LANGUAGE_CODE == "ko" %}&family=Noto+Sans+KR:wght@400;700{% elif LANGUAGE_CODE == "zh-hant" %}&family=Noto+Sans+TC:wght@400;700{% endif %}&display=swap">
   <link rel="stylesheet" href="{% versioned 'posts/style.css' %}">
+  {{ JS_I18N|json_script:"js-i18n" }}
+  <script>
+    // siteT("key", {n: 3}) -> translated string with %(n)s filled in.
+    window.siteT = function (key, vars) {
+      var all = JSON.parse(document.getElementById("js-i18n").textContent);
+      return (all[key] || key).replace(/%\((\w+)\)s/g, function (_, k) { return vars && k in vars ? vars[k] : ""; });
+    };
+  </script>
   <script src="{% versioned 'posts/theme.js' %}" defer></script>
+  <script src="{% versioned 'posts/lang.js' %}" defer></script>
   {% block head %}{% endblock %}
 </head>
 <body id="top">
@@ -27,17 +38,28 @@
     <aside class="sidebar">
       <div class="sidebar-inner">
         <a class="site-name" href="{% url 'posts:home' %}">{{ SITE_NAME }}</a>
-        <nav class="sidebar-nav" aria-label="メインメニュー">
+        <nav class="sidebar-nav" aria-label="{% translate "メインメニュー" %}">
           <ul>
             {% with current=request.resolver_match.url_name %}
-            <li><a href="{% url 'posts:home' %}"{% if current == "home" %} aria-current="page"{% endif %}>ホーム</a></li>
-            <li><a href="{% url 'posts:list' %}"{% if current == "list" or current == "detail" or current == "category" %} aria-current="page"{% endif %}>ブログ</a>
-              <ul class="sidebar-sub">
-                {% for c in CATEGORIES %}<li><a href="{{ c.get_absolute_url }}"{% if current_category.pk == c.pk %} aria-current="page"{% endif %}>{{ c.name }}<span class="count">{{ c.published_count }}</span></a></li>
-                {% endfor %}
-              </ul>
+            <li><a href="{% url 'posts:home' %}"{% if current == "home" %} aria-current="page"{% endif %}>{% translate "ホーム" %}</a></li>
+            <li class="has-sub"><a href="{% url 'posts:list' %}"{% if current == "list" or current == "detail" or current == "category" %} aria-current="page"{% endif %}>{% translate "ブログ" %}</a>
+              <div class="sidebar-sub-wrap">
+                <ul class="sidebar-sub">
+                  {% for c in CATEGORIES %}<li><a href="{{ c.get_absolute_url }}"{% if current_category.pk == c.pk %} aria-current="page"{% endif %}>{{ c.name }}<span class="count">{{ c.published_count }}</span></a></li>
+                  {% endfor %}
+                </ul>
+              </div>
             </li>
-            <li><a href="{% url 'posts:about' %}"{% if current == "about" %} aria-current="page"{% endif %}>境界知能とは？</a></li>
+            <li><a href="{% url 'posts:about' %}"{% if current == "about" %} aria-current="page"{% endif %}>{% translate "境界知能とは？" %}</a></li>
+            <li class="has-sub"><a href="{% url 'posts:support' %}"{% if current == "support" %} aria-current="page"{% endif %}>{% translate "各国の支援制度" %}</a>
+              <div class="sidebar-sub-wrap">
+                <ul class="sidebar-sub">
+                  <li><a href="{% url 'posts:support' %}#taiwan">{% translate "台湾" %}</a></li>
+                  <li><a href="{% url 'posts:support' %}#korea">{% translate "韓国" %}</a></li>
+                  <li><a href="{% url 'posts:support' %}#japan">{% translate "日本" %}</a></li>
+                </ul>
+              </div>
+            </li>
             {% endwith %}
           </ul>
         </nav>
@@ -60,13 +82,27 @@
     <div class="site-content">
       <div class="topbar">
           <a class="topbar-group" href="{% url 'posts:home' %}">{{ GROUP_NAME }}</a>
-          <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="夜間モードにする" hidden>
+          <div class="lang" data-lang>
+            <button type="button" class="theme-toggle" data-lang-toggle aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="{% translate "言語を選ぶ" %}">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h7.5L16 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M13.5 7H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l3-4"/><path d="M5.6 13 8 6l2.4 7M6.4 10.8h3.2"/><path d="M16.4 11.5h4.2M18.5 10v1.5M17.1 13.5l2.9 4M20 13.5l-2.9 4"/></svg>
+            </button>
+            <form class="lang-menu" id="lang-menu" action="{% url 'set_language' %}" method="post" hidden>
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ LANG_NEXT_URL }}">
+              <ul>
+                {% for code, name in LANGUAGES %}
+                <li><button type="submit" name="language" value="{{ code }}" lang="{{ code }}" data-lang-option aria-pressed="{% if code == LANGUAGE_CODE %}true{% else %}false{% endif %}">{{ name }}</button></li>
+                {% endfor %}
+              </ul>
+            </form>
+          </div>
+          <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="{% translate "夜間モードにする" %}" hidden>
             <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8 8.5 8.5 0 1 0 20.2 14.6Z"/></svg>
             <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
           </button>
           <form class="search" role="search" action="{% url 'posts:search' %}" method="get">
             <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-            <input class="search-input" type="search" name="q" placeholder="記事を検索" aria-label="記事を検索">
+            <input class="search-input" type="search" name="q" placeholder="{% translate "記事を検索" %}" aria-label="{% translate "記事を検索" %}">
           </form>
       </div>
       <main class="site-main">
@@ -75,9 +111,9 @@
       <footer class="site-footer">
         <p class="footer-meta">
           <span>© {% now "Y" %} {{ SITE_NAME }}</span>
-          <span>イラスト：<a href="https://www.irasutoya.com/" target="_blank" rel="noopener">いらすとや</a></span>
+          <span>{% translate "イラスト：" %}<a href="https://www.irasutoya.com/" target="_blank" rel="noopener">{% translate "いらすとや" %}</a></span>
         </p>
-        <a class="footer-top" href="#top">ページの先頭へ ↑</a>
+        <a class="footer-top" href="#top">{% translate "ページの先頭へ" %} ↑</a>
       </footer>
     </div>
   </div>

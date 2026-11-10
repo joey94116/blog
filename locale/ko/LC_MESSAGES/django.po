@@ -1,0 +1,228 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-09 22:56+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "昼間モードにする"
+msgstr "라이트 모드로 전환"
+
+msgid "夜間モードにする"
+msgstr "다크 모드로 전환"
+
+msgid "キーワードを入力してください。"
+msgstr "검색어를 입력하세요."
+
+#, python-format
+msgid "「%(q)s」に一致する記事はありません。"
+msgstr "‘%(q)s’에 해당하는 글이 없습니다."
+
+#, python-format
+msgid "「%(q)s」の検索結果：%(n)s件"
+msgstr "‘%(q)s’ 검색 결과: %(n)s건"
+
+msgid "検索データを読み込めませんでした。"
+msgstr "검색 데이터를 불러오지 못했습니다."
+
+#, python-format
+msgid "第%(i)s問 / 全%(n)s問"
+msgstr "%(i)s번 / 총 %(n)s문제"
+
+msgid "不正解。もう一度選んでください。"
+msgstr "오답입니다. 다시 골라 보세요."
+
+msgid "正解（2回目以降）"
+msgstr "정답 (두 번째 이후)"
+
+msgid "正解"
+msgstr "정답"
+
+msgid "結果を見る"
+msgstr "결과 보기"
+
+msgid "次の問題"
+msgstr "다음 문제"
+
+msgid "読了"
+msgstr "완독"
+
+#, python-format
+msgid "%(n)s問中%(c)s問正解"
+msgstr "%(n)s문제 중 %(c)s문제 정답"
+
+msgid "もう一度"
+msgstr "다시 하기"
+
+msgid "ページ送り"
+msgstr "페이지 이동"
+
+msgid "前へ"
+msgstr "이전"
+
+msgid "次へ"
+msgstr "다음"
+
+msgid "理解度チェック"
+msgstr "이해도 체크"
+
+#, python-format
+msgid "全%(n)s問。読んだ内容を確かめてみましょう。"
+msgstr "총 %(n)s문제. 읽은 내용을 확인해 보세요."
+
+msgid "はじめる"
+msgstr "시작하기"
+
+msgid "閉じる"
+msgstr "닫기"
+
+msgid "境界知能とは？"
+msgstr "경계선 지능이란?"
+
+msgid "ご挨拶"
+msgstr "인사말"
+
+msgid ""
+"はじめまして。このサイトを見つけてくださり、ありがとうございます。毎日の暮らしの中には、人に相談するほどではないけれど、ひとりで抱えるには少し重い悩みがたくさんあります。そんな悩みに、小さな処方箋を届けられたらと思っています。"
+msgstr ""
+"처음 뵙겠습니다. 이 사이트를 찾아 주셔서 감사합니다. 매일의 생활 속에는 누군가에게 상담할 정도는 아니지만, 혼자 안고 있기에는 조금 "
+"무거운 고민이 많이 있습니다. 그런 고민에 작은 처방전을 전해 드릴 수 있기를 바랍니다."
+
+msgid "このサイトについて"
+msgstr "이 사이트에 대하여"
+
+msgid "暮らしの処方箋は、学業・人間関係・生活の中で起こる困りごとと、その解決のヒントをまとめたサイトです。"
+msgstr "‘생활의 처방전’은 학업・인간관계・생활 속에서 생기는 어려움과 그 해결의 힌트를 모은 사이트입니다."
+
+msgid "立場から選べます。"
+msgstr "입장별로 고를 수 있습니다."
+
+msgid "悩んでいる本人だけでなく、保護者・友だち・先生など、そばで支える人に向けた記事もあります。"
+msgstr "고민하는 당사자뿐 아니라 보호자・친구・선생님 등 곁에서 돕는 사람을 위한 글도 있습니다."
+
+msgid "理解度チェックがあります。"
+msgstr "이해도 체크가 있습니다."
+
+msgid "記事の最後にある小さなテストで、読んだ内容を確かめられます。結果はどこにも保存されません。"
+msgstr "글 마지막에 있는 작은 테스트로 읽은 내용을 확인할 수 있습니다. 결과는 어디에도 저장되지 않습니다."
+
+msgid "運営者"
+msgstr "운영자"
+
+msgid ""
+"このサイトは個人で運営しています。記事の内容は個人の経験と調べたことにもとづくもので、専門家による診断や治療に代わるものではありません。つらい状態が続くときは、身近な人や専門の窓口に相談してください。"
+msgstr ""
+"이 사이트는 개인이 운영합니다. 글의 내용은 개인의 경험과 조사한 내용을 바탕으로 한 것으로, 전문가의 진단이나 치료를 대신하지 "
+"않습니다. 힘든 상태가 계속될 때는 가까운 사람이나 전문 상담 창구에 상담해 주세요."
+
+#, python-format
+msgid "%(name)sの方へ"
+msgstr "%(name)s 분들께"
+
+msgid "カテゴリ"
+msgstr "카테고리"
+
+msgid "すべて"
+msgstr "전체"
+
+msgid "まだ記事がありません。"
+msgstr "아직 글이 없습니다."
+
+msgid "すべての記事を見る"
+msgstr "모든 글 보기"
+
+msgid "未定"
+msgstr "미정"
+
+msgid "各国の支援制度"
+msgstr "각국의 지원 제도"
+
+msgid "台湾"
+msgstr "대만"
+
+msgid "韓国"
+msgstr "한국"
+
+msgid "日本"
+msgstr "일본"
+
+msgid "あなたはどの立場ですか？"
+msgstr "당신은 어떤 입장인가요?"
+
+#, python-format
+msgid "記事 %(n)s"
+msgstr "글 %(n)s"
+
+msgid "管理者"
+msgstr "관리자"
+
+msgid "記事を書く・管理する。"
+msgstr "글을 쓰고 관리합니다."
+
+msgid "管理画面へ"
+msgstr "관리 화면으로"
+
+msgid "下書きプレビュー（公開されていません）"
+msgstr "임시저장 미리보기 (공개되지 않음)"
+
+msgid "ブログ"
+msgstr "블로그"
+
+#, python-format
+msgid "もっと見る（%(n)s）"
+msgstr "더 보기 (%(n)s)"
+
+msgid "このカテゴリにはまだ記事がありません。"
+msgstr "이 카테고리에는 아직 글이 없습니다."
+
+msgid "検索"
+msgstr "검색"
+
+msgid "記事を検索"
+msgstr "글 검색"
+
+msgid "検索には JavaScript が必要です。"
+msgstr "검색하려면 JavaScript가 필요합니다."
+
+msgid "準備中です。"
+msgstr "준비 중입니다."
+
+msgid "ページが見つかりません"
+msgstr "페이지를 찾을 수 없습니다"
+
+msgid "URL が間違っているか、記事が削除された可能性があります。"
+msgstr "URL이 잘못되었거나 글이 삭제되었을 수 있습니다."
+
+msgid "トップへ戻る"
+msgstr "홈으로 돌아가기"
+
+msgid "メインメニュー"
+msgstr "메인 메뉴"
+
+msgid "ホーム"
+msgstr "홈"
+
+msgid "言語を選ぶ"
+msgstr "언어 선택"
+
+msgid "イラスト："
+msgstr "일러스트: "
+
+msgid "いらすとや"
+msgstr "이라스토야"
+
+msgid "ページの先頭へ"
+msgstr "맨 위로"
