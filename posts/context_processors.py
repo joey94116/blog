@@ -5,9 +5,13 @@ from django.utils.translation import gettext as _
 
 from posts.models import Category, Post
 
+# Themes drawn with the magazine layout (they differ only in palette).
+MAGAZINE_THEMES = ("magazine", "sunny", "twilight")
+
 
 def site(request):
     theme = getattr(request, "site_theme", settings.SITE_THEME)
+    magazine = theme in MAGAZINE_THEMES
     return {
         "SITE_NAME": settings.SITE_NAME,
         "GROUP_NAME": settings.GROUP_NAME,
@@ -17,11 +21,11 @@ def site(request):
         "JS_I18N": js_strings(),
         "LANG_NEXT_URL": _without_lang_param(request),
         "SITE_THEME": theme,
-        "BASE_TEMPLATE": "magazine/base.html" if theme == "magazine" else "base.html",
-        "CARD_TEMPLATE": "posts/magazine/_card.html" if theme == "magazine" else "posts/_card.html",
+        "BASE_TEMPLATE": "magazine/base.html" if magazine else "base.html",
+        "CARD_TEMPLATE": "posts/magazine/_card.html" if magazine else "posts/_card.html",
         # Headline ticker at the top of the magazine design (lazy: queried only when drawn).
         "TICKER_POSTS": Post.objects.published().only("slug", "title", "title_ja", "title_ko", "title_zh_hant")[:8]
-        if theme == "magazine" else None,
+        if magazine else None,
         "CATEGORIES": Category.objects.order_by("order", "id").annotate(published_count=Count(
             "posts",
             filter=Q(posts__status=Post.Status.PUBLISHED, posts__published_at__lte=timezone.now()),

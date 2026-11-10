@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils.html import strip_tags
 from django.utils.http import content_disposition_header
 
+from posts.context_processors import MAGAZINE_THEMES
 from posts.models import Audience, Category, Post
 from posts.qr import qr_png, share_url
 from posts.quiz import quiz_payload
@@ -39,7 +40,7 @@ def home(request):
         "posts", filter=Q(posts__in=Post.objects.published().values("pk")))))
     for a in audiences:
         a.image = AUDIENCE_IMAGES.get(a.slug)
-    if getattr(request, "site_theme", None) == "magazine":
+    if getattr(request, "site_theme", None) in MAGAZINE_THEMES:
         return render(request, "posts/magazine/home.html", {
             "audiences": audiences,
             "latest_posts": list(_published_for_listing()[:9]),

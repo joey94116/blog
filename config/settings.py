@@ -1,6 +1,7 @@
 """Django settings. All deploy-specific values come from environment variables."""
 
 import os
+import sys
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -96,8 +97,12 @@ LANGUAGES = [
 LOCALE_PATHS = [BASE_DIR / "locale"]
 # Front-end designs. A visitor can switch with ?theme=<name> (remembered in a
 # cookie); SITE_THEME is what everyone else sees.
-SITE_THEMES = ("classic", "magazine")
-SITE_THEME = os.environ.get("SITE_THEME", "classic")
+SITE_THEMES = ("classic", "magazine", "sunny", "twilight")  # sunny/twilight = magazine layout, other palettes
+SITE_THEME = os.environ.get("SITE_THEME", "twilight")
+# The view tests were written against the classic layout; test_theme.py
+# switches theme per test with override_settings.
+if sys.argv[1:2] == ["test"]:
+    SITE_THEME = "classic"
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
 # Post/category/... fields get _ja, _ko, _zh_hant columns.
 MODELTRANSLATION_DEFAULT_LANGUAGE = "ja"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-10 16:45+0800\n"
+"POT-Creation-Date: 2026-11-10 17:26+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -175,18 +175,17 @@ msgstr "글을 쓰고 관리합니다."
 msgid "管理画面へ"
 msgstr "관리 화면으로"
 
-msgid "新着記事"
-msgstr "새 글"
-
 msgid "ゆっくりでも、いっしょに。"
 msgstr "천천히라도, 함께."
 
 msgid "暮らしの困りごとと、その小さな処方箋。悩んでいる本人にも、そばで支える人にも。"
 msgstr "생활 속 어려움과 작은 처방전. 고민하는 당사자에게도, 곁에서 돕는 사람에게도."
 
-#| msgid "立場から選べます。"
 msgid "立場から選ぶ"
 msgstr "입장별로 고르기"
+
+msgid "新着記事"
+msgstr "새 글"
 
 msgid "下書きプレビュー（公開されていません）"
 msgstr "임시저장 미리보기 (공개되지 않음)"
@@ -230,6 +229,12 @@ msgstr "클래식"
 
 msgid "マガジン"
 msgstr "매거진"
+
+msgid "サニー"
+msgstr "써니"
+
+msgid "トワイライト"
+msgstr "트와일라잇"
 
 msgid "言語を選ぶ"
 msgstr "언어 선택"

@@ -24,11 +24,21 @@
   --shu: #C9572A;
   --font: "Zen Maru Gothic", "Zen Kaku Gothic New", sans-serif;
   --display: "Mochiy Pop One", var(--font);
+  /* Four soft tints for the audience tiles and cover-less cards. */
+  --tint-a: color-mix(in srgb, #9BCB7E 30%, var(--paper));
+  --tint-b: color-mix(in srgb, var(--shell) 22%, var(--paper));
+  --tint-c: color-mix(in srgb, #7FB7E0 30%, var(--paper));
+  --tint-d: color-mix(in srgb, var(--sun) 32%, var(--paper));
   --radius: 12px;
   --card-radius: 22px;
 }
 
 :root[data-theme="dark"] {
+  /* style.css's dark block sets these to its own browns; point them back. */
+  --kinari: var(--paper);
+  --shiracha: var(--paper);
+  --kogecha: var(--ink);
+  --karecha: var(--ink-soft);
   --sky: #10243A;
   --sun-glow: #1E2A2A;
   --meadow: #15291C;
@@ -38,6 +48,81 @@
   --pond: #1D3A4A;
   --suna: #3F6650;
   --shu: #F09A6E;
+}
+
+/* "sunny" palette — tomato red ink on warm white and butter yellow, from the
+   illustration's flags, hat and sun. Same layout; only the tokens change.
+   (Two attribute selectors so these beat the green dark block above.) */
+:root[data-palette="sunny"] {
+  --sky: #FFFBF2;
+  --sun-glow: #FFFFFF;
+  --meadow: #FFF1C2;
+  --ink: #B3261E;
+  --ink-soft: #8F4A3A;
+  --paper: #FFFFFF;
+  --sun: #FFC93C;
+  --shell: #F28B6B;
+  --pond: #FFE7D6;
+  --suna: #E9B8A6;
+  --shu: #B3261E;
+  --aka: #7A1F3D;          /* quiz "wrong" stays distinct from the red ink */
+  --aka-tint: #F7E3EA;
+  --tint-a: color-mix(in srgb, #FFC93C 30%, var(--paper));
+  --tint-b: color-mix(in srgb, #F28B6B 24%, var(--paper));
+  --tint-c: color-mix(in srgb, #FFB59A 26%, var(--paper));
+  --tint-d: color-mix(in srgb, #F6E27F 40%, var(--paper));
+}
+:root[data-palette="sunny"][data-theme="dark"] {
+  --sky: #2A1512;
+  --sun-glow: #3A2416;
+  --meadow: #33240F;
+  --ink: #FFE2D4;
+  --ink-soft: #E5B9A8;
+  --paper: #3A1F1A;
+  --pond: #4A2A20;
+  --suna: #6E3E33;
+  --shu: #FF9A85;
+  --aka: #F28BA8;
+  --aka-tint: #4A2230;
+  --tint-a: color-mix(in srgb, #FFC93C 16%, var(--paper));
+  --tint-b: color-mix(in srgb, #F28B6B 16%, var(--paper));
+  --tint-c: color-mix(in srgb, #FFB59A 14%, var(--paper));
+  --tint-d: color-mix(in srgb, #F6E27F 14%, var(--paper));
+}
+
+/* "twilight" palette — indigo ink on a lavender-to-sky evening wash, with the
+   illustration's sun yellow left as the one bright accent. */
+:root[data-palette="twilight"] {
+  --sky: #EEF0FA;
+  --sun-glow: #FFF8E1;
+  --meadow: #E3ECF7;
+  --ink: #2B3A67;
+  --ink-soft: #5A6690;
+  --paper: #FFFFFF;
+  --sun: #F6C945;
+  --shell: #E99A6B;
+  --pond: #DDE3F5;
+  --suna: #B7BFDB;
+  --shu: #C9572A;
+  --tint-a: color-mix(in srgb, #A9B6E8 30%, var(--paper));
+  --tint-b: color-mix(in srgb, #F6C945 28%, var(--paper));
+  --tint-c: color-mix(in srgb, #9FD0E8 30%, var(--paper));
+  --tint-d: color-mix(in srgb, #C9B6E4 32%, var(--paper));
+}
+:root[data-palette="twilight"][data-theme="dark"] {
+  --sky: #141A33;
+  --sun-glow: #2A2840;
+  --meadow: #1B2342;
+  --ink: #E6E9FA;
+  --ink-soft: #B4BBDC;
+  --paper: #1F2747;
+  --pond: #26305A;
+  --suna: #48517E;
+  --shu: #F09A6E;
+  --tint-a: color-mix(in srgb, #A9B6E8 16%, var(--paper));
+  --tint-b: color-mix(in srgb, #F6C945 14%, var(--paper));
+  --tint-c: color-mix(in srgb, #9FD0E8 14%, var(--paper));
+  --tint-d: color-mix(in srgb, #C9B6E4 16%, var(--paper));
 }
 
 /* ---------- page ---------- */
@@ -319,10 +404,10 @@ body.mag {
 .mag-tile-line { font-size: 13px; color: var(--ink-soft); line-height: 1.7; }
 .mag-tile .mlabel { margin-top: 6px; border-radius: 999px; }
 /* Each reader's tile carries one colour from the illustration. */
-.mag-tile.is-self { background: color-mix(in srgb, #9BCB7E 30%, var(--paper)); }
-.mag-tile.is-parents { background: color-mix(in srgb, var(--shell) 22%, var(--paper)); }
-.mag-tile.is-friends { background: color-mix(in srgb, #7FB7E0 30%, var(--paper)); }
-.mag-tile.is-teachers { background: color-mix(in srgb, var(--sun) 32%, var(--paper)); }
+.mag-tile.is-self { background: var(--tint-a); }
+.mag-tile.is-parents { background: var(--tint-b); }
+.mag-tile.is-friends { background: var(--tint-c); }
+.mag-tile.is-teachers { background: var(--tint-d); }
 
 /* magazine cards */
 .mcard-grid {
@@ -360,9 +445,9 @@ body.mag {
   line-height: 1.5;
   text-align: center;
 }
-.mcard-pic.is-study { background: color-mix(in srgb, #7FB7E0 28%, var(--paper)); }
-.mcard-pic.is-relationships { background: color-mix(in srgb, var(--shell) 20%, var(--paper)); }
-.mcard-pic.is-life { background: color-mix(in srgb, #9BCB7E 30%, var(--paper)); }
+.mcard-pic.is-study { background: var(--tint-c); }
+.mcard-pic.is-relationships { background: var(--tint-b); }
+.mcard-pic.is-life { background: var(--tint-a); }
 .mcard-labels {
   display: grid;
   justify-items: start;
