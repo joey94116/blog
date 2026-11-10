@@ -5,21 +5,6 @@
 <h1 class="mag-wordmark"><span>{{ GROUP_NAME }}</span></h1>
 
 <div class="mag-front">
-  {% if latest_posts %}
-  <nav class="mag-rail" aria-label="{% translate "新着記事" %}">
-    <ul>
-      {% for post in latest_posts|slice:":3" %}
-      <li>
-        <a href="{{ post.get_absolute_url }}">
-          {% if post.cover %}<img src="{{ post.cover.url }}" alt="" width="160" height="160" loading="lazy">
-          <span class="mag-rail-title">{{ post.title }}</span>
-          {% else %}<span class="mag-rail-empty is-{{ post.category.slug }}">{{ post.title }}</span>{% endif %}
-        </a>
-      </li>
-      {% endfor %}
-    </ul>
-  </nav>
-  {% endif %}
 
   <section class="mag-feature" aria-labelledby="mag-feature-title">
     <img class="mag-feature-art" src="{% static 'posts/img/hero.webp' %}" alt="" width="788" height="806">

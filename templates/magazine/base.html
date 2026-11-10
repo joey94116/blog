@@ -28,8 +28,6 @@
   <nav class="mag-ticker" aria-label="{% translate "新着記事" %}">
     <div class="mag-ticker-track">
       <ul>{% for p in TICKER_POSTS %}<li><a href="{{ p.get_absolute_url }}">{{ p.title }}</a></li>{% endfor %}</ul>
-      {# Second copy makes the loop seamless; hidden from assistive tech and the tab order. #}
-      <ul aria-hidden="true">{% for p in TICKER_POSTS %}<li><a href="{{ p.get_absolute_url }}" tabindex="-1">{{ p.title }}</a></li>{% endfor %}</ul>
     </div>
   </nav>
   {% endif %}
