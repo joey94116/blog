@@ -1,0 +1,69 @@
+{% load static assets i18n %}<!doctype html>
+{# "Magazine" front-end: same pages and blocks as base.html, drawn as a pastel picture-book magazine. #}
+<html lang="{{ LANGUAGE_CODE }}" data-site-theme="magazine">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+  {% block meta %}
+  <meta name="description" content="{{ SITE_NAME }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ SITE_NAME }}">
+  <meta property="og:title" content="{{ SITE_NAME }}">
+  <meta property="og:url" content="{{ SITE_URL }}/">
+  <meta property="og:image" content="{{ SITE_URL }}{% static 'posts/og-default.png' %}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% endblock %}
+  {% include "_head_scripts.html" %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;700{% if LANGUAGE_CODE == "ko" %}&family=Noto+Sans+KR:wght@400;700{% elif LANGUAGE_CODE == "zh-hant" %}&family=Noto+Sans+TC:wght@400;700{% endif %}&display=swap">
+  <link rel="stylesheet" href="{% versioned 'posts/style.css' %}">
+  <link rel="stylesheet" href="{% versioned 'posts/magazine.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body id="top" class="mag {% block bodyclass %}{% endblock %}">
+  {% if TICKER_POSTS %}
+  <nav class="mag-ticker" aria-label="{% translate "新着記事" %}">
+    <div class="mag-ticker-track">
+      <ul>{% for p in TICKER_POSTS %}<li><a href="{{ p.get_absolute_url }}">{{ p.title }}</a></li>{% endfor %}</ul>
+      {# Second copy makes the loop seamless; hidden from assistive tech and the tab order. #}
+      <ul aria-hidden="true">{% for p in TICKER_POSTS %}<li><a href="{{ p.get_absolute_url }}" tabindex="-1">{{ p.title }}</a></li>{% endfor %}</ul>
+    </div>
+  </nav>
+  {% endif %}
+
+  <header class="mag-bar">
+    <a class="mag-bar-mark" href="{% url 'posts:home' %}">{{ GROUP_NAME }}</a>
+    <nav class="mag-nav" aria-label="{% translate "メインメニュー" %}">
+      {% with current=request.resolver_match.url_name %}
+      <a href="{% url 'posts:home' %}"{% if current == "home" %} aria-current="page"{% endif %}>{% translate "ホーム" %}</a>
+      <a href="{% url 'posts:list' %}"{% if current == "list" or current == "detail" or current == "category" %} aria-current="page"{% endif %}>{% translate "ブログ" %}</a>
+      <a href="{% url 'posts:about' %}"{% if current == "about" %} aria-current="page"{% endif %}>{% translate "境界知能とは？" %}</a>
+      <a href="{% url 'posts:support' %}"{% if current == "support" %} aria-current="page"{% endif %}>{% translate "各国の支援制度" %}</a>
+      {% endwith %}
+    </nav>
+    <div class="mag-controls topbar">
+      {% include "_topbar_controls.html" %}
+    </div>
+  </header>
+
+  <main class="mag-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mag-footer">
+    <div class="mag-footer-brand">
+      <a class="mag-footer-mark" href="{% url 'posts:home' %}">{{ GROUP_NAME }}</a>
+      <p>{{ SITE_NAME }}</p>
+    </div>
+    {% include "_social.html" %}
+    <div class="mag-footer-meta">
+      <p>© {% now "Y" %} {{ SITE_NAME }}　{% translate "イラスト：" %}<a href="https://www.irasutoya.com/" target="_blank" rel="noopener">{% translate "いらすとや" %}</a></p>
+      {% include "_theme_switch.html" %}
+      <a class="mag-pill is-small" href="#top">{% translate "ページの先頭へ" %} ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

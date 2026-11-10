@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends BASE_TEMPLATE %}
 {% load i18n %}
 {% block title %}{% blocktranslate with name=audience.name %}{{ name }}の方へ{% endblocktranslate %}｜{{ SITE_NAME }}{% endblock %}
 {% block content %}
@@ -11,7 +11,7 @@
   {% for c in CATEGORIES %}<a href="{{ audience.get_absolute_url }}c/{{ c.slug }}/"{% if current_category.pk == c.pk %} aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
 </nav>
 {% if page_obj.object_list %}
-<ul class="card-grid">{% for post in page_obj %}{% include "posts/_card.html" %}{% endfor %}</ul>
+<ul class="card-grid">{% for post in page_obj %}{% include CARD_TEMPLATE %}{% endfor %}</ul>
 {% include "posts/_pager.html" %}
 {% else %}
 <p class="empty">{% translate "まだ記事がありません。" %}<a href="{% url 'posts:list' %}">{% translate "すべての記事を見る" %}</a></p>

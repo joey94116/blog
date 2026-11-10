@@ -1,0 +1,22 @@
+{% load i18n %}          <div class="lang" data-lang>
+            <button type="button" class="theme-toggle" data-lang-toggle aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="{% translate "言語を選ぶ" %}">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h7.5L16 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M13.5 7H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l3-4"/><path d="M5.6 13 8 6l2.4 7M6.4 10.8h3.2"/><path d="M16.4 11.5h4.2M18.5 10v1.5M17.1 13.5l2.9 4M20 13.5l-2.9 4"/></svg>
+            </button>
+            <form class="lang-menu" id="lang-menu" action="{% url 'set_language' %}" method="post" hidden>
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ LANG_NEXT_URL }}">
+              <ul>
+                {% for code, name in LANGUAGES %}
+                <li><button type="submit" name="language" value="{{ code }}" lang="{{ code }}" data-lang-option aria-pressed="{% if code == LANGUAGE_CODE %}true{% else %}false{% endif %}">{{ name }}</button></li>
+                {% endfor %}
+              </ul>
+            </form>
+          </div>
+          <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="{% translate "夜間モードにする" %}" hidden>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8 8.5 8.5 0 1 0 20.2 14.6Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+          </button>
+          <form class="search" role="search" action="{% url 'posts:search' %}" method="get">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input class="search-input" type="search" name="q" placeholder="{% translate "記事を検索" %}" aria-label="{% translate "記事を検索" %}">
+          </form>

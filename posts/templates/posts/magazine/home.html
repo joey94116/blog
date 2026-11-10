@@ -1,0 +1,95 @@
+{% extends BASE_TEMPLATE %}
+{% load static i18n %}
+{% block bodyclass %}is-home{% endblock %}
+{% block content %}
+<h1 class="mag-wordmark"><span>{{ GROUP_NAME }}</span></h1>
+
+<div class="mag-front">
+  {% if latest_posts %}
+  <nav class="mag-rail" aria-label="{% translate "新着記事" %}">
+    <ul>
+      {% for post in latest_posts|slice:":3" %}
+      <li>
+        <a href="{{ post.get_absolute_url }}">
+          {% if post.cover %}<img src="{{ post.cover.url }}" alt="" width="160" height="160" loading="lazy">
+          <span class="mag-rail-title">{{ post.title }}</span>
+          {% else %}<span class="mag-rail-empty is-{{ post.category.slug }}">{{ post.title }}</span>{% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  <section class="mag-feature" aria-labelledby="mag-feature-title">
+    <img class="mag-feature-art" src="{% static 'posts/img/hero.webp' %}" alt="" width="788" height="806">
+    <div class="mag-feature-copy">
+      <h2 id="mag-feature-title" class="mag-feature-title">{% translate "ゆっくりでも、いっしょに。" %}</h2>
+      <p>{% translate "暮らしの困りごとと、その小さな処方箋。悩んでいる本人にも、そばで支える人にも。" %}</p>
+      <p class="mag-feature-actions">
+        <a class="mag-pill" href="#entry">{% translate "立場から選ぶ" %}</a>
+        <a class="mag-pill is-ghost" href="{% url 'posts:about' %}">{% translate "境界知能とは？" %}</a>
+      </p>
+    </div>
+  </section>
+
+  <aside class="mag-side">
+    <p class="mag-today"><time datetime="{% now 'Y-m-d' %}">{% now "DATE_FORMAT" %}<br>{% now "l" %}</time></p>
+    <h2 class="mag-side-head">{% translate "カテゴリ" %}</h2>
+    <ul class="mag-pointers">
+      {% for c in CATEGORIES %}<li><a href="{{ c.get_absolute_url }}">{{ c.name }}<span class="count">{{ c.published_count }}</span></a></li>{% endfor %}
+    </ul>
+    <h2 class="mag-side-head">{% translate "各国の支援制度" %}</h2>
+    <ul class="mag-pointers">
+      <li><a href="{% url 'posts:support' %}#taiwan">{% translate "台湾" %}</a></li>
+      <li><a href="{% url 'posts:support' %}#korea">{% translate "韓国" %}</a></li>
+      <li><a href="{% url 'posts:support' %}#japan">{% translate "日本" %}</a></li>
+    </ul>
+  </aside>
+</div>
+
+<section id="entry" class="mag-section" aria-labelledby="entry-heading">
+  <h2 id="entry-heading" class="mag-section-head">{% translate "あなたはどの立場ですか？" %}</h2>
+  <ul class="mag-tiles">
+    {% for a in audiences %}
+    <li>
+      <a class="mag-tile is-{{ a.slug }}" href="{{ a.get_absolute_url }}">
+        {% if a.image %}<img src="{% static 'posts/img/' %}{{ a.image }}" alt="" width="120" height="120" loading="lazy">{% endif %}
+        <span class="mag-tile-name">{{ a.name }}</span>
+        {% if a.tagline %}<span class="mag-tile-line">{{ a.tagline }}</span>{% endif %}
+        <span class="mlabel">{% blocktranslate with n=a.published_count %}記事 {{ n }}{% endblocktranslate %}</span>
+      </a>
+    </li>
+    {% endfor %}
+    <li>
+      <a class="mag-tile is-staff" href="{% url 'admin:index' %}">
+        <img src="{% static 'posts/img/boss.png' %}" alt="" width="120" height="120" loading="lazy">
+        <span class="mag-tile-name">{% translate "管理者" %}</span>
+        <span class="mag-tile-line">{% translate "記事を書く・管理する。" %}</span>
+        <span class="mlabel">{% translate "管理画面へ" %}</span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+{% if latest_posts %}
+<section class="mag-section" aria-labelledby="latest-heading">
+  <div class="mag-section-row">
+    <h2 id="latest-heading" class="mag-section-head">{% translate "新着記事" %}</h2>
+    <a class="mag-pill is-ghost" href="{% url 'posts:list' %}">{% translate "すべての記事を見る" %}</a>
+  </div>
+  <ul class="mcard-grid">{% for post in latest_posts|slice:":6" %}{% include CARD_TEMPLATE %}{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section class="mag-panels">
+  <a class="mag-panel" href="{% url 'posts:about' %}">
+    <span class="mag-panel-title">{% translate "境界知能とは？" %}</span>
+    <span class="mag-pointers-inline">{% translate "ご挨拶" %}<span aria-hidden="true">／</span>{% translate "このサイトについて" %}<span aria-hidden="true">／</span>{% translate "運営者" %}</span>
+  </a>
+  <a class="mag-panel" href="{% url 'posts:support' %}">
+    <span class="mag-panel-title">{% translate "各国の支援制度" %}</span>
+    <span class="mag-pointers-inline">{% translate "台湾" %}<span aria-hidden="true">／</span>{% translate "韓国" %}<span aria-hidden="true">／</span>{% translate "日本" %}</span>
+  </a>
+</section>
+{% endblock %}

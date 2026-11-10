@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends BASE_TEMPLATE %}
 {% load assets i18n %}
 {% block title %}{% translate "検索" %}｜{{ SITE_NAME }}{% endblock %}
 {% block head %}<script src="{% versioned 'posts/search.js' %}" defer></script>{% endblock %}

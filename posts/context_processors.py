@@ -7,6 +7,7 @@ from posts.models import Category, Post
 
 
 def site(request):
+    theme = getattr(request, "site_theme", settings.SITE_THEME)
     return {
         "SITE_NAME": settings.SITE_NAME,
         "GROUP_NAME": settings.GROUP_NAME,
@@ -15,6 +16,12 @@ def site(request):
         "X_URL": settings.X_URL,
         "JS_I18N": js_strings(),
         "LANG_NEXT_URL": _without_lang_param(request),
+        "SITE_THEME": theme,
+        "BASE_TEMPLATE": "magazine/base.html" if theme == "magazine" else "base.html",
+        "CARD_TEMPLATE": "posts/magazine/_card.html" if theme == "magazine" else "posts/_card.html",
+        # Headline ticker at the top of the magazine design (lazy: queried only when drawn).
+        "TICKER_POSTS": Post.objects.published().only("slug", "title", "title_ja", "title_ko", "title_zh_hant")[:8]
+        if theme == "magazine" else None,
         "CATEGORIES": Category.objects.order_by("order", "id").annotate(published_count=Count(
             "posts",
             filter=Q(posts__status=Post.Status.PUBLISHED, posts__published_at__lte=timezone.now()),
@@ -49,5 +56,6 @@ def _without_lang_param(request) -> str:
     would otherwise override the language just chosen."""
     params = request.GET.copy()
     params.pop("lang", None)
+    params.pop("theme", None)
     query = params.urlencode()
     return request.path + (f"?{query}" if query else "")

@@ -1,0 +1,17 @@
+{% comment %}Magazine card: big rounded picture, then a stack of outlined labels that
+overlaps its bottom edge (category / title / date).{% endcomment %}
+<li class="mcard-item" style="--i: {{ forloop.counter0 }}">
+  <a class="mcard" href="{{ post.get_absolute_url }}">
+    {% if post.cover %}
+    <img class="mcard-pic" src="{{ post.cover.url }}" alt="" width="640" height="480" loading="lazy">
+    {% else %}
+    <div class="mcard-pic is-empty is-{{ post.category.slug }}" aria-hidden="true"><span>{{ post.summary|truncatechars:40 }}</span></div>
+    {% endif %}
+    <div class="mcard-labels">
+      <span class="mlabel">{{ post.category.name }}</span>
+      <span class="mlabel is-title">{{ post.title }}</span>
+      <span class="mlabel"><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"Y.m.d" }}</time></span>
+    </div>
+    {% if post.audiences.all %}<p class="mcard-for">{% for a in post.audiences.all %}<span>{{ a.name }}</span>{% endfor %}</p>{% endif %}
+  </a>
+</li>

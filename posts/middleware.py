@@ -33,3 +33,26 @@ class CookieLanguageMiddleware:
         response.headers.setdefault("Content-Language", lang)
         patch_vary_headers(response, ("Cookie",))
         return response
+
+
+THEME_COOKIE = "site_theme"
+
+
+class ThemeMiddleware:
+    """Which front-end design to draw: ?theme=magazine switches and remembers
+    it in a cookie; otherwise the cookie, otherwise settings.SITE_THEME."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        asked = request.GET.get("theme")
+        theme = asked if asked in settings.SITE_THEMES else request.COOKIES.get(THEME_COOKIE)
+        if theme not in settings.SITE_THEMES:
+            theme = settings.SITE_THEME
+        request.site_theme = theme
+        response = self.get_response(request)
+        if asked in settings.SITE_THEMES:
+            response.set_cookie(THEME_COOKIE, asked, max_age=60 * 60 * 24 * 365, samesite="Lax")
+        patch_vary_headers(response, ("Cookie",))
+        return response

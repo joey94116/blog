@@ -40,6 +40,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "posts.middleware.CookieLanguageMiddleware",
+    "posts.middleware.ThemeMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -93,6 +94,10 @@ LANGUAGES = [
     ("zh-hant", "中文"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
+# Front-end designs. A visitor can switch with ?theme=<name> (remembered in a
+# cookie); SITE_THEME is what everyone else sees.
+SITE_THEMES = ("classic", "magazine")
+SITE_THEME = os.environ.get("SITE_THEME", "classic")
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
 # Post/category/... fields get _ja, _ko, _zh_hant columns.
 MODELTRANSLATION_DEFAULT_LANGUAGE = "ja"

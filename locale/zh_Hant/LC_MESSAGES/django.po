@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 22:56+0800\n"
+"POT-Creation-Date: 2026-11-10 16:45+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -172,6 +172,19 @@ msgstr "撰寫與管理文章。"
 msgid "管理画面へ"
 msgstr "前往管理介面"
 
+msgid "新着記事"
+msgstr "最新文章"
+
+msgid "ゆっくりでも、いっしょに。"
+msgstr "慢慢來，一起走。"
+
+msgid "暮らしの困りごとと、その小さな処方箋。悩んでいる本人にも、そばで支える人にも。"
+msgstr "生活中的困擾，和一帖小小的處方箋。給正在煩惱的你，也給在身邊支持的人。"
+
+#| msgid "立場から選べます。"
+msgid "立場から選ぶ"
+msgstr "依身分選擇"
+
 msgid "下書きプレビュー（公開されていません）"
 msgstr "草稿預覽（尚未公開）"
 
@@ -206,14 +219,23 @@ msgstr "網址可能有誤，或文章已被刪除。"
 msgid "トップへ戻る"
 msgstr "回到首頁"
 
+msgid "デザイン："
+msgstr "設計："
+
+msgid "クラシック"
+msgstr "經典"
+
+msgid "マガジン"
+msgstr "雜誌"
+
+msgid "言語を選ぶ"
+msgstr "選擇語言"
+
 msgid "メインメニュー"
 msgstr "主選單"
 
 msgid "ホーム"
 msgstr "首頁"
-
-msgid "言語を選ぶ"
-msgstr "選擇語言"
 
 msgid "イラスト："
 msgstr "插圖："
