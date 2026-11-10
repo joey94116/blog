@@ -61,6 +61,9 @@ body.mag {
 
 .mag-main { max-width: 1240px; margin: 0 auto; padding: 24px 40px 96px; }
 
+/* In-page jumps (#entry, #taiwan, ...) stop below the sticky top bar instead of under it. */
+.mag [id] { scroll-margin-top: 96px; }
+
 /* ---------- headline ticker ---------- */
 
 .mag-ticker {
@@ -170,7 +173,7 @@ body.mag {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 290px;
   gap: 28px;
-  align-items: start;
+  align-items: stretch;   /* both frames share one height, so their bottom edges line up */
 }
 
 .mag-feature {
@@ -179,8 +182,7 @@ body.mag {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   align-items: center;
   gap: 8px 28px;
-  min-height: 540px;
-  padding: 96px 56px 48px;
+  padding: 84px 48px 32px;
   background: color-mix(in srgb, var(--paper) 55%, transparent);
   border: var(--rule);
   border-radius: 36px;
@@ -194,6 +196,8 @@ body.mag {
 }
 .mag-feature-art {
   width: 100%;
+  max-width: 300px;
+  justify-self: center;
   height: auto;
   animation: mag-drift 900ms cubic-bezier(.2, .7, .3, 1) 420ms both;
 }
@@ -257,11 +261,12 @@ body.mag {
   color: var(--paper) !important;
   font-weight: 700;
   text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
-.mag-pill:hover { background: var(--paper); color: var(--ink) !important; }
+/* The filled pill stays filled on hover (so it never looks like the outlined one beside it). */
+.mag-pill:hover { background: color-mix(in srgb, var(--ink) 82%, var(--paper)); transform: translateY(-2px); }
 .mag-pill.is-ghost { background: var(--paper); color: var(--ink) !important; }
-.mag-pill.is-ghost:hover { background: var(--ink); color: var(--paper) !important; }
+.mag-pill.is-ghost:hover { background: var(--pond); color: var(--ink) !important; }
 .mag-pill.is-small { padding: 4px 16px; font-size: 13px; }
 
 /* An outlined label box, POPEYE-style; stacks of them hang off pictures. */
@@ -466,7 +471,7 @@ body.mag {
 
 @media (max-width: 1080px) {
   .mag-front { grid-template-columns: minmax(0, 1fr) 260px; }
-  .mag-feature { padding: 88px 32px 36px; }
+  .mag-feature { padding: 80px 32px 32px; }
   .mag-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
@@ -490,4 +495,5 @@ body.mag {
   .mag-wordmark span, .mag-feature-art, .mag-feature, .mag-side { animation: none; }
   .mcard, .mcard:hover { transition: none; transform: none; }
   .mag-tile, .mag-tile:hover { transition: none; transform: none; }
+  .mag-pill:hover { transform: none; }
 }
