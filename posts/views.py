@@ -40,7 +40,13 @@ def home(request):
         "posts", filter=Q(posts__in=Post.objects.published().values("pk")))))
     for a in audiences:
         a.image = AUDIENCE_IMAGES.get(a.slug)
-    if getattr(request, "site_theme", None) in MAGAZINE_THEMES:
+    theme = getattr(request, "site_theme", None)
+    if theme == "zine":
+        return render(request, "posts/zine/home.html", {
+            "audiences": audiences,
+            "latest_posts": list(_published_for_listing()[:5]),
+        })
+    if theme in MAGAZINE_THEMES:
         return render(request, "posts/magazine/home.html", {
             "audiences": audiences,
             "latest_posts": list(_published_for_listing()[:9]),

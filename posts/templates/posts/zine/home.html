@@ -1,0 +1,75 @@
+{% extends BASE_TEMPLATE %}
+{% load static i18n %}
+{% block bodyclass %}is-home{% endblock %}
+{% block content %}
+{% comment %}Reading path: masthead → one line about the site → "who are you?" →
+new posts → where to learn more. Each part is drawn differently on purpose.{% endcomment %}
+<section class="z-cover" aria-labelledby="z-cover-title">
+  <h1 class="z-wordmark"><span>{{ GROUP_NAME }}</span> <small>{{ SITE_NAME }}</small></h1>
+  <img class="z-cover-art" src="{% static 'posts/img/hero.webp' %}" alt="" width="788" height="806">
+  <div class="z-cover-copy">
+    <h2 id="z-cover-title" class="z-cover-title">{% translate "ゆっくりでも、いっしょに。" %}</h2>
+    <p class="z-lead">{% translate "暮らしの困りごとと、その小さな処方箋。悩んでいる本人にも、そばで支える人にも。" %}</p>
+  </div>
+</section>
+
+<section id="entry" class="z-part z-entry" aria-labelledby="entry-heading">
+  <h2 id="entry-heading" class="z-part-head">{% translate "あなたはどの立場ですか？" %}</h2>
+  <ul class="z-people">
+    {% for a in audiences %}
+    <li>
+      <a class="z-person" href="{{ a.get_absolute_url }}">
+        <span class="z-stamp">{% if a.image %}<img src="{% static 'posts/img/' %}{{ a.image }}" alt="" width="120" height="120" loading="lazy">{% endif %}</span>
+        <span class="z-person-name">{{ a.name }}</span>
+        {% if a.tagline %}<span class="z-person-line">{{ a.tagline }}</span>{% endif %}
+        <span class="z-person-count">{% blocktranslate with n=a.published_count %}記事 {{ n }}{% endblocktranslate %}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if latest_posts %}
+<section class="z-part z-latest" aria-labelledby="latest-heading">
+  <div class="z-part-side">
+    <h2 id="latest-heading" class="z-part-head">{% translate "新着記事" %}</h2>
+    <a class="z-more" href="{% url 'posts:list' %}">{% translate "すべての記事を見る" %}</a>
+  </div>
+  <div class="z-latest-body">
+    {% with lead=latest_posts.0 %}
+    <a class="z-lead-post{% if not lead.cover %} is-text{% endif %}" href="{{ lead.get_absolute_url }}">
+      {% if lead.cover %}<img class="z-lead-pic" src="{{ lead.cover.url }}" alt="" width="960" height="600">{% endif %}
+      <span class="z-labels">
+        <span class="mlabel">{{ lead.category.name }}</span>
+        <span class="mlabel is-title">{{ lead.title }}</span>
+        <span class="mlabel"><time datetime="{{ lead.published_at|date:'c' }}">{{ lead.published_at|date:"Y.m.d" }}</time></span>
+      </span>
+      {% if lead.summary %}<span class="z-lead-summary">{{ lead.summary }}</span>{% endif %}
+    </a>
+    {% endwith %}
+    {% if latest_posts|length > 1 %}
+    <ul class="z-index">
+      {% for post in latest_posts|slice:"1:" %}
+      <li><a href="{{ post.get_absolute_url }}">
+        <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"Y.m.d" }}</time>
+        <span class="z-index-title">{{ post.title }}</span>
+        <span class="z-index-cat">{{ post.category.name }}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<section class="z-part z-colophon" aria-label="{% translate "境界知能とは？" %}／{% translate "各国の支援制度" %}">
+  <div>
+    <h2 class="z-colophon-head"><a href="{% url 'posts:about' %}">{% translate "境界知能とは？" %}</a></h2>
+    <p class="z-colophon-links"><a href="{% url 'posts:about' %}#greeting">{% translate "ご挨拶" %}</a><span aria-hidden="true">／</span><a href="{% url 'posts:about' %}#about-site">{% translate "このサイトについて" %}</a><span aria-hidden="true">／</span><a href="{% url 'posts:about' %}#operator">{% translate "運営者" %}</a></p>
+  </div>
+  <div>
+    <h2 class="z-colophon-head"><a href="{% url 'posts:support' %}">{% translate "各国の支援制度" %}</a></h2>
+    <p class="z-colophon-links"><a href="{% url 'posts:support' %}#taiwan">{% translate "台湾" %}</a><span aria-hidden="true">／</span><a href="{% url 'posts:support' %}#korea">{% translate "韓国" %}</a><span aria-hidden="true">／</span><a href="{% url 'posts:support' %}#japan">{% translate "日本" %}</a></p>
+  </div>
+</section>
+{% endblock %}

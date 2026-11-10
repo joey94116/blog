@@ -1,0 +1,61 @@
+{% load static assets i18n %}<!doctype html>
+{% comment %}"藍" (zine) front-end: same pages and blocks as base.html, set like a small
+two-colour risograph zine — indigo ink and mustard on warabanshi paper.{% endcomment %}
+<html lang="{{ LANGUAGE_CODE }}" data-site-theme="zine">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+  {% block meta %}
+  <meta name="description" content="{{ SITE_NAME }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ SITE_NAME }}">
+  <meta property="og:title" content="{{ SITE_NAME }}">
+  <meta property="og:url" content="{{ SITE_URL }}/">
+  <meta property="og:image" content="{{ SITE_URL }}{% static 'posts/og-default.png' %}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% endblock %}
+  {% include "_head_scripts.html" %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Old+Mincho:wght@700{% if LANGUAGE_CODE == "ko" %}&family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;700{% elif LANGUAGE_CODE == "zh-hant" %}&family=Noto+Serif+TC:wght@700&family=Noto+Sans+TC:wght@400;700{% endif %}&display=swap">
+  <link rel="stylesheet" href="{% versioned 'posts/style.css' %}">
+  <link rel="stylesheet" href="{% versioned 'posts/zine.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body id="top" class="zine {% block bodyclass %}{% endblock %}">
+  <header class="z-bar">
+    <a class="z-bar-mark" href="{% url 'posts:home' %}">{{ GROUP_NAME }}</a>
+    <nav class="z-nav" aria-label="{% translate "メインメニュー" %}">
+      {% with current=request.resolver_match.url_name %}
+      <a href="{% url 'posts:home' %}"{% if current == "home" %} aria-current="page"{% endif %}>{% translate "ホーム" %}</a>
+      <a href="{% url 'posts:list' %}"{% if current == "list" or current == "detail" or current == "category" %} aria-current="page"{% endif %}>{% translate "ブログ" %}</a>
+      <a href="{% url 'posts:about' %}"{% if current == "about" %} aria-current="page"{% endif %}>{% translate "境界知能とは？" %}</a>
+      <a href="{% url 'posts:support' %}"{% if current == "support" %} aria-current="page"{% endif %}>{% translate "各国の支援制度" %}</a>
+      {% endwith %}
+    </nav>
+    <div class="z-controls topbar">
+      {% include "_topbar_controls.html" %}
+    </div>
+  </header>
+
+  <main class="z-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="z-footer">
+    <div class="z-footer-brand">
+      <a class="z-footer-mark" href="{% url 'posts:home' %}">{{ GROUP_NAME }}</a>
+      <p>{{ SITE_NAME }}</p>
+    </div>
+    {% include "_social.html" %}
+    <div class="z-footer-meta">
+      <p>© {% now "Y" %} {{ SITE_NAME }}　{% translate "イラスト：" %}<a href="https://www.irasutoya.com/" target="_blank" rel="noopener">{% translate "いらすとや" %}</a></p>
+      <p><a href="{% url 'admin:index' %}">{% translate "管理画面へ" %}</a>　<a href="#top">{% translate "ページの先頭へ" %} ↑</a></p>
+      {# The design switch is a tool for the team, so visitors don't see it. #}
+      {% if request.user.is_staff %}{% include "_theme_switch.html" %}{% endif %}
+    </div>
+  </footer>
+</body>
+</html>

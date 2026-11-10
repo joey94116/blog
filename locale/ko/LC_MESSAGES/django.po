@@ -236,6 +236,9 @@ msgstr "써니"
 msgid "トワイライト"
 msgstr "트와일라잇"
 
+msgid "藍"
+msgstr "쪽빛"
+
 msgid "言語を選ぶ"
 msgstr "언어 선택"
 

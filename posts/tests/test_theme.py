@@ -52,3 +52,40 @@ class ThemeSwitchTests(TestCase):
     def test_footer_offers_the_switch(self):
         html = self.client.get("/").content.decode()
         self.assertIn('href="?theme=magazine"', html)
+
+
+class ZineThemeTests(TestCase):
+    """藍 (zine): its own frame, cards and home page."""
+
+    def setUp(self):
+        self.client.cookies["site_theme"] = "zine"
+
+    def test_every_page_renders(self):
+        make_post(slug="p", status="published", title_ja="記事")
+        for url in ("/", "/blog/", "/blog/c/life/", "/p/p/", "/about/", "/support/", "/search/", "/for/self/"):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, url)
+            html = r.content.decode()
+            self.assertIn('class="z-bar"', html, url)
+            self.assertIn("zine.css", html, url)
+            self.assertNotIn("magazine.css", html, url)
+        self.assertContains(self.client.get("/nope/"), 'class="z-bar"', status_code=404)
+
+    def test_home_has_entry_latest_and_no_ticker(self):
+        make_post(slug="p", status="published", title_ja="新しい記事")
+        html = self.client.get("/").content.decode()
+        self.assertIn('class="z-people"', html)
+        self.assertIn("新しい記事", html)
+        self.assertNotIn("mag-ticker", html)
+        self.assertIn('href="/admin/"', html)  # 管理者 moved to the footer
+
+    def test_lists_use_rows(self):
+        make_post(slug="p", status="published", title_ja="一覧の記事")
+        self.assertIn('class="z-row', self.client.get("/blog/").content.decode())
+
+    def test_theme_switch_is_hidden_from_visitors(self):
+        self.assertNotIn('href="?theme=', self.client.get("/").content.decode())
+
+    def test_twilight_still_available(self):
+        html = self.client.get("/?theme=twilight").content.decode()
+        self.assertIn('data-palette="twilight"', html)

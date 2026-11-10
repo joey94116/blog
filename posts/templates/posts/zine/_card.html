@@ -1,0 +1,13 @@
+{% comment %}藍 list entry: a row, not a box. Small picture when the post has one;
+otherwise the text takes the whole row (no stand-in picture).{% endcomment %}
+<li class="z-row-item">
+  <a class="z-row{% if not post.cover %} is-text{% endif %}" href="{{ post.get_absolute_url }}">
+    {% if post.cover %}<img class="z-row-pic" src="{{ post.cover.url }}" alt="" width="320" height="320" loading="lazy">{% endif %}
+    <span class="z-row-text">
+      <span class="z-row-meta">{{ post.category.name }}<span aria-hidden="true">／</span><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"Y.m.d" }}</time></span>
+      <span class="z-row-title">{{ post.title }}</span>
+      {% if post.summary %}<span class="z-row-summary">{{ post.summary }}</span>{% endif %}
+      {% if post.audiences.all %}<span class="z-row-for">{% for a in post.audiences.all %}<span>{{ a.name }}</span>{% endfor %}</span>{% endif %}
+    </span>
+  </a>
+</li>

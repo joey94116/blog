@@ -233,6 +233,9 @@ msgstr "陽光"
 msgid "トワイライト"
 msgstr "暮色"
 
+msgid "藍"
+msgstr "藍"
+
 msgid "言語を選ぶ"
 msgstr "選擇語言"
 
