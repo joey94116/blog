@@ -1,10 +1,14 @@
 import io
 import json
+import tempfile
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, TransactionTestCase, override_settings
+
+from PIL import Image
 
 from posts.models import Choice, Post, Question
 from posts.tests.factories import make_category, make_post
@@ -291,3 +295,38 @@ class OtherModelTranslationTests(TestCase):
         cat = Category.objects.get(slug="money")
         self.assertRedirects(r, f"/admin/posts/category/{cat.pk}/change/", fetch_redirect_response=False)
         self.assertEqual(tr.call_args.args, (cat, "zh-hant"))
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class CoverRequiredToPublishTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+        self.category = make_category()
+
+    def data(self, **extra):
+        return {
+            "slug": "new", "category": self.category.pk, "title_ja": "題", "summary_ja": "概", "body_ja": "本文",
+            "questions-TOTAL_FORMS": "0", "questions-INITIAL_FORMS": "0",
+            "questions-MIN_NUM_FORMS": "0", "questions-MAX_NUM_FORMS": "1000", **extra,
+        }
+
+    @staticmethod
+    def png():
+        buf = io.BytesIO()
+        Image.new("RGB", (4, 4), "white").save(buf, "PNG")
+        return SimpleUploadedFile("c.png", buf.getvalue(), content_type="image/png")
+
+    def test_publishing_without_cover_is_rejected(self):
+        r = self.client.post("/admin/posts/post/add/", self.data(status="published"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Add a cover image before publishing")
+        self.assertFalse(Post.objects.filter(slug="new").exists())
+
+    def test_draft_without_cover_saves(self):
+        r = self.client.post("/admin/posts/post/add/", self.data(status="draft"))
+        self.assertEqual(r.status_code, 302)
+
+    def test_publishing_with_cover_saves(self):
+        r = self.client.post("/admin/posts/post/add/", self.data(status="published", cover=self.png()))
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(Post.objects.get(slug="new").cover)
