@@ -1,6 +1,6 @@
 """Machine translation into the other site languages via Gemini.
 
-The admin's "Save & translate" button (posts, questions, categories,
+The admin's "Translate" button (posts, questions, categories,
 audiences) calls translate_object(). It sends the object's text in the
 language it was written in and fills only the *empty* fields of the other
 languages, so anything a person already wrote is never overwritten.
@@ -124,7 +124,7 @@ def call_gemini(payload: dict, source: str, targets: list[str], what: str = DESC
     if data is None:
         raise TranslationError(
             "Gemini is overloaded right now (it said: busy / try again later). "
-            "Your changes are saved; click Save & translate again in a minute.")
+            "Your changes are saved; click Translate again in a minute.")
 
     try:
         parts = data["candidates"][0]["content"]["parts"]

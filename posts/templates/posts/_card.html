@@ -9,7 +9,6 @@
       <p class="card-meta"><span class="card-category">{{ post.category.name }}</span><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"Y.m.d" }}</time></p>
       {% if post.audiences.all %}<p class="audience-tags">{% for a in post.audiences.all %}<span class="audience-tag">{{ a.name }}</span>{% endfor %}</p>{% endif %}
       <h2 class="card-title">{{ post.title }}</h2>
-      <p class="card-summary">{{ post.summary }}</p>
     </div>
   </a>
 </li>

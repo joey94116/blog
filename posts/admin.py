@@ -63,7 +63,7 @@ class AnyLanguageAdminMixin:
 
 
 class TranslateAdminMixin:
-    """Adds the "Save & translate" button (see admin/posts/_translate_block.html).
+    """Adds the "Translate" button (see admin/posts/_translate_block.html).
 
     The admin saves inside a database transaction; calling Gemini (tens of
     seconds) inside it would keep SQLite write-locked and make any other save

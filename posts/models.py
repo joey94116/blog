@@ -63,7 +63,9 @@ class Post(models.Model):
     audiences = models.ManyToManyField(
         Audience, blank=True, related_name="posts", verbose_name="audiences",
         help_text="Tick everyone this post is written for.")
-    summary = models.CharField("summary", max_length=200)
+    summary = models.CharField("summary", max_length=200, help_text=(
+        "One or two sentences. Shown only on the post page, under the title as its "
+        "lead paragraph (and in link previews)."))
     body = models.TextField("body", help_text="Written in Markdown.")
     cover = models.ImageField("cover image", upload_to="covers/", blank=True)
     status = models.CharField("status", max_length=10, choices=Status.choices, default=Status.DRAFT)

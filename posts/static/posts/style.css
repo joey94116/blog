@@ -423,17 +423,6 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   letter-spacing: 0.06em;
 }
 
-.card-summary {
-  margin: 0;
-  color: var(--karecha);
-  font-size: 14px;
-  line-height: 1.8;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
 
 .pager {
   display: flex;
@@ -479,6 +468,9 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 }
 
 .article-header { margin-bottom: 48px; }
+
+/* The post's summary, set under the title as its lead paragraph. */
+.article-lead { margin: 0 0 16px; font-size: 18px; line-height: 1.9; color: var(--karecha); }
 
 .article-title {
   margin: 0 0 12px;

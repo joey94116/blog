@@ -44,7 +44,6 @@ new posts → where to learn more. Each part is drawn differently on purpose.{% 
         <span class="mlabel is-title">{{ lead.title }}</span>
         <span class="mlabel"><time datetime="{{ lead.published_at|date:'c' }}">{{ lead.published_at|date:"Y.m.d" }}</time></span>
       </span>
-      {% if lead.summary %}<span class="z-lead-summary">{{ lead.summary }}</span>{% endif %}
     </a>
     {% endwith %}
     {% if latest_posts|length > 1 %}

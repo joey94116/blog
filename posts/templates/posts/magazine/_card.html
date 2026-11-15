@@ -5,7 +5,7 @@ overlaps its bottom edge (category / title / date).{% endcomment %}
     {% if post.cover %}
     <img class="mcard-pic" src="{{ post.cover.url }}" alt="" width="640" height="480" loading="lazy">
     {% else %}
-    <div class="mcard-pic is-empty is-{{ post.category.slug }}" aria-hidden="true"><span>{{ post.summary|truncatechars:40 }}</span></div>
+    <div class="mcard-pic is-empty is-{{ post.category.slug }}" aria-hidden="true"><span>{{ post.category.name }}</span></div>
     {% endif %}
     <div class="mcard-labels">
       <span class="mlabel">{{ post.category.name }}</span>

@@ -36,7 +36,6 @@
       body.appendChild(tags);
     }
     body.appendChild(el("h2", "card-title", post.title));
-    body.appendChild(el("p", "card-summary", post.summary));
     a.appendChild(body);
     li.appendChild(a);
     return li;

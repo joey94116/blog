@@ -110,7 +110,7 @@ MODELTRANSLATION_LANGUAGES = ("ja", "ko", "zh-hant")  # admin field order
 # A post may be written in any one language; an empty field shows the
 # first language (in this order) that has text.
 MODELTRANSLATION_FALLBACK_LANGUAGES = ("ja", "zh-hant", "ko")
-# Admin "Save & translate" buttons (posts/translate.py). Empty key = disabled.
+# Admin "Translate" buttons (posts/translate.py). Empty key = disabled.
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash")
 # Used when GEMINI_MODEL keeps answering "overloaded"; empty = no fallback.

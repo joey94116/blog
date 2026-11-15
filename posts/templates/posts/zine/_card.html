@@ -6,7 +6,6 @@ otherwise the text takes the whole row (no stand-in picture).{% endcomment %}
     <span class="z-row-text">
       <span class="z-row-meta">{{ post.category.name }}<span aria-hidden="true">／</span><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"Y.m.d" }}</time></span>
       <span class="z-row-title">{{ post.title }}</span>
-      {% if post.summary %}<span class="z-row-summary">{{ post.summary }}</span>{% endif %}
       {% if post.audiences.all %}<span class="z-row-for">{% for a in post.audiences.all %}<span>{{ a.name }}</span>{% endfor %}</span>{% endif %}
     </span>
   </a>

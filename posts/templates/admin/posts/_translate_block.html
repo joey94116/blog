@@ -1,10 +1,10 @@
-{# "Save & translate" button, shared by the post, question, category and audience pages. #}
+{# "Translate" button (it saves first), shared by the post, question, category and audience pages. #}
 <fieldset class="module aligned">
   <h2>Translate (Gemini)</h2>
   <div class="form-row">
     {% if translate_enabled %}
-    <p>Write it in one language, then save and translate it into the other two. The language you wrote in is detected automatically. Only empty fields are filled; text you wrote is never replaced.{% if translate_note %} {{ translate_note }}{% endif %}</p>
-    <p><button type="submit" class="button" name="_translate" value="1" data-translate-button>Save &amp; translate</button></p>
+    <p>Write it in one language, then click Translate: your changes are saved first, then translated into the other two languages. The language you wrote in is detected automatically. Only empty fields are filled; text you wrote is never replaced.{% if translate_note %} {{ translate_note }}{% endif %}</p>
+    <p><button type="submit" class="button" name="_translate" value="1" data-translate-button>Translate</button></p>
     <script>
       // One click only: Gemini can take a while, and a second submit would
       // start another save + translation. The button's own name/value is lost

@@ -18,6 +18,7 @@
   {% if post.cover %}<img class="article-cover" src="{{ post.cover.url }}" alt="" width="1200" height="675">{% endif %}
   <header class="article-header">
     <h1 class="article-title">{{ post.title }}</h1>
+    {% if post.summary %}<p class="article-lead">{{ post.summary }}</p>{% endif %}
     <p class="article-meta"><a class="article-category" href="{{ post.category.get_absolute_url }}">{{ post.category.name }}</a>{% if post.published_at %}<time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"Y.m.d" }}</time>{% endif %}</p>
     {% if post.audiences.all %}<p class="audience-tags">{% for a in post.audiences.all %}<a class="audience-tag" href="{{ a.get_absolute_url }}">{{ a.name }}</a>{% endfor %}</p>{% endif %}
   </header>
