@@ -37,8 +37,8 @@ new posts → where to learn more. Each part is drawn differently on purpose.{% 
   </div>
   <div class="z-latest-body">
     {% with lead=latest_posts.0 %}
-    <a class="z-lead-post{% if not lead.cover %} is-text{% endif %}" href="{{ lead.get_absolute_url }}">
-      {% if lead.cover %}<img class="z-lead-pic" src="{{ lead.cover.url }}" alt="" width="960" height="600">{% endif %}
+    <a class="z-lead-post" href="{{ lead.get_absolute_url }}">
+      {% if lead.cover %}<img class="z-lead-pic" src="{{ lead.cover.url }}" alt="" width="960" height="600">{% else %}<span class="z-lead-pic is-missing"><span>{% translate "画像が必要です" %}</span></span>{% endif %}
       <span class="z-labels">
         <span class="mlabel">{{ lead.category.name }}</span>
         <span class="mlabel is-title">{{ lead.title }}</span>

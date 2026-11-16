@@ -22,7 +22,7 @@
     } else {
       var empty = el("div", "card-cover is-empty");
       empty.setAttribute("aria-hidden", "true");
-      empty.appendChild(el("span", null, siteName));
+      empty.appendChild(el("span", null, siteT("cover_missing")));
       a.appendChild(empty);
     }
     var body = el("div", "card-body");

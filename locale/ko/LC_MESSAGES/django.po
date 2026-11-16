@@ -256,3 +256,6 @@ msgstr "이라스토야"
 
 msgid "ページの先頭へ"
 msgstr "맨 위로"
+
+msgid "画像が必要です"
+msgstr "이미지가 필요합니다"

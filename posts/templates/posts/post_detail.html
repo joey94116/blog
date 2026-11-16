@@ -15,7 +15,7 @@
 {% block content %}
 <article class="article">
   {% if is_preview %}<p class="preview-note">{% translate "下書きプレビュー（公開されていません）" %}</p>{% endif %}
-  {% if post.cover %}<img class="article-cover" src="{{ post.cover.url }}" alt="" width="1200" height="675">{% endif %}
+  {% if post.cover %}<img class="article-cover" src="{{ post.cover.url }}" alt="" width="1200" height="675">{% else %}<div class="article-cover is-missing"><span>{% translate "画像が必要です" %}</span></div>{% endif %}
   <header class="article-header">
     <h1 class="article-title">{{ post.title }}</h1>
     {% if post.summary %}<p class="article-lead">{{ post.summary }}</p>{% endif %}

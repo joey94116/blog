@@ -1,8 +1,8 @@
-{% comment %}藍 list entry: a row, not a box. Small picture when the post has one;
-otherwise the text takes the whole row (no stand-in picture).{% endcomment %}
+{% load i18n %}{% comment %}藍 list entry: a row, not a box. Small picture on the left; a post
+without a cover shows a "needs a picture" placeholder there instead.{% endcomment %}
 <li class="z-row-item">
-  <a class="z-row{% if not post.cover %} is-text{% endif %}" href="{{ post.get_absolute_url }}">
-    {% if post.cover %}<img class="z-row-pic" src="{{ post.cover.url }}" alt="" width="320" height="320" loading="lazy">{% endif %}
+  <a class="z-row" href="{{ post.get_absolute_url }}">
+    {% if post.cover %}<img class="z-row-pic" src="{{ post.cover.url }}" alt="" width="320" height="320" loading="lazy">{% else %}<span class="z-row-pic is-missing"><span>{% translate "画像が必要です" %}</span></span>{% endif %}
     <span class="z-row-text">
       <span class="z-row-meta">{{ post.category.name }}<span aria-hidden="true">／</span><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"Y.m.d" }}</time></span>
       <span class="z-row-title">{{ post.title }}</span>

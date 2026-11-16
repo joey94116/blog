@@ -269,7 +269,6 @@ body.zine {
   border-radius: var(--card-radius);
 }
 .z-labels { position: relative; display: grid; justify-items: start; margin: -28px 20px 0; }
-.z-lead-post.is-text .z-labels { margin: 0; }
 .z-labels .mlabel + .mlabel { margin-top: -1px; }
 .mlabel {
   display: inline-block;
@@ -291,12 +290,6 @@ body.zine {
 }
 .z-lead-post:hover .is-title { background: var(--ink); color: var(--paper); }
 /* No picture: the lead is set as a headline, not as a stack of label boxes. */
-.z-lead-post.is-text .z-labels { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
-.z-lead-post.is-text .mlabel.is-title { flex-basis: 100%; }
-.z-lead-post.is-text .mlabel { padding: 0; background: none; border: 0; font-size: 13px; color: var(--ink-soft); }
-.z-lead-post.is-text .mlabel.is-title { order: -1; padding: 0; font-size: clamp(26px, 3vw, 34px); color: var(--ink); text-underline-offset: 6px; }
-.z-lead-post.is-text:hover .is-title { background: none; color: var(--ink); text-decoration: underline; text-decoration-color: var(--mustard); text-decoration-thickness: 2px; }
-.z-lead-post.is-text { padding: 8px 0 0; }
 
 .z-index { margin: 0; padding: 0; list-style: none; border-top: var(--rule-soft); }
 .z-index li { border-bottom: var(--rule-soft); }
@@ -373,7 +366,6 @@ body.zine {
   text-decoration: none;
 }
 .category-section .z-row-item:first-child .z-row { padding-top: 4px; }
-.z-row.is-text { grid-template-columns: minmax(0, 1fr); }
 .z-row-pic {
   width: 112px;
   aspect-ratio: 1;
@@ -402,7 +394,20 @@ body.zine {
 .zine .card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 24px; padding: 20px 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
 .zine .card:hover { transform: none; box-shadow: none; }
 .zine .card-cover { width: 112px; height: auto; aspect-ratio: 1; object-fit: contain; border: 0; border-radius: 14px; background: #FFFDF7; }
-.zine .card-cover.is-empty { visibility: hidden; }
+/* No cover yet: a dashed frame that says so, in place of the picture. */
+.zine .is-missing,
+.zine .card-cover.is-empty {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  background: var(--ink-tint);
+  border: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.zine .article-cover.is-missing { aspect-ratio: 16 / 9; font-size: 15px; }
 .zine .card-body { padding: 0; }
 .zine .card-title { font-family: var(--serif); font-size: 20px; margin: 4px 0; }
 .zine .card-category { padding: 0; border: 0; background: none; color: var(--ink-soft); }

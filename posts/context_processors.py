@@ -59,6 +59,7 @@ def js_strings() -> dict:
         "quiz_seal": _("読了"),
         "quiz_score": _("%(n)s問中%(c)s問正解"),
         "quiz_retry": _("もう一度"),
+        "cover_missing": _("画像が必要です"),
     }
 
 

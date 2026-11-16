@@ -253,3 +253,6 @@ msgstr "いらすとや"
 
 msgid "ページの先頭へ"
 msgstr "回到頂端"
+
+msgid "画像が必要です"
+msgstr "需要圖片"

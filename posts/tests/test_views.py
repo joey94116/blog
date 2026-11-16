@@ -472,3 +472,22 @@ class EntryTileImageTests(TestCase):
         html = self.client.get("/").content.decode()
         for name in ("struggle-sample", "parent-sample", "student-sample", "teacher-sample"):
             self.assertRegex(html, rf'<img class="entry-image" src="/static/posts/img/{name}\.png"')
+
+
+class MissingCoverPlaceholderTests(TestCase):
+    """A post without a cover can be published; every place that would show the
+    picture says that one is needed instead."""
+
+    def setUp(self):
+        published("nocover", title="画像なし")
+
+    def test_post_page_says_a_picture_is_needed(self):
+        self.assertContains(self.client.get("/p/nocover/"), 'class="article-cover is-missing"')
+
+    def test_zine_lists_and_home_say_so_too(self):
+        self.client.cookies["site_theme"] = "zine"
+        for url in ("/", "/blog/"):
+            self.assertContains(self.client.get(url), "画像が必要です", msg_prefix=url)
+
+    def test_translated(self):
+        self.assertContains(self.client.get("/p/nocover/?lang=zh-hant"), "需要圖片")

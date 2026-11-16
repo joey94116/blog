@@ -38,20 +38,6 @@ class AnyLanguageForm(forms.ModelForm):
 class PostForm(AnyLanguageForm):
     any_language_fields = ("title", "summary", "body")
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if "cover" in self.fields:
-            self.fields["cover"].help_text = (
-                "Required to publish (drafts can be saved without one). "
-                "Shown above the post and in lists, and used for link previews.")
-
-    def clean(self):
-        cleaned = super().clean()
-        # Every published post has a picture; drafts may wait for one.
-        # cleaned["cover"] is the kept file, the new upload, or False if cleared.
-        if cleaned.get("status") == Post.Status.PUBLISHED and not cleaned.get("cover"):
-            self.add_error("cover", "Add a cover image before publishing, or save it as a draft.")
-        return cleaned
 
 
 class CategoryForm(AnyLanguageForm):

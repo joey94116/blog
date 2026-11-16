@@ -1,9 +1,9 @@
-<li style="--i: {{ forloop.counter0 }}">
+{% load i18n %}<li style="--i: {{ forloop.counter0 }}">
   <a class="card" href="{{ post.get_absolute_url }}">
     {% if post.cover %}
     <img class="card-cover" src="{{ post.cover.url }}" alt="" width="640" height="427" loading="lazy">
     {% else %}
-    <div class="card-cover is-empty" aria-hidden="true"><span>{{ SITE_NAME }}</span></div>
+    <div class="card-cover is-empty" aria-hidden="true"><span>{% translate "画像が必要です" %}</span></div>
     {% endif %}
     <div class="card-body">
       <p class="card-meta"><span class="card-category">{{ post.category.name }}</span><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"Y.m.d" }}</time></p>

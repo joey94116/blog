@@ -467,6 +467,15 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   .article-cover { width: 100%; margin-inline: 0; border-radius: 2px; }
 }
 
+/* No cover yet: a dashed frame that says so, in place of the picture. */
+.article-cover.is-missing {
+  display: grid;
+  place-items: center;
+  color: var(--karecha);
+  background: var(--shiracha);
+  border: 1px dashed var(--suna);
+}
+
 .article-header { margin-bottom: 48px; }
 
 /* The post's summary, set under the title as its lead paragraph. */
