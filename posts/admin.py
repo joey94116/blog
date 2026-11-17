@@ -127,9 +127,12 @@ class TranslateAdminMixin:
                     f"Repaired the Markdown of the {names[source]} body first (headings, bold, "
                     f"lists); your wording is unchanged. The translations use the repaired version."))
             elif fix == "rejected":
+                diff = getattr(obj, "markdown_fix_diff", "")
                 messages.warning(request, (
-                    f"Gemini's Markdown repair also changed some wording, so the {names[source]} "
-                    f"body was left exactly as you wrote it."))
+                    f"Gemini's Markdown repair also changed some wording (twice), so the "
+                    f"{names[source]} body was left exactly as you wrote it"
+                    + (f". It changed: {diff}" if diff else ".")
+                    + " The translations were still made."))
             if filled:
                 messages.success(request, (
                     f"Saved and translated from {names[source]}: replaced "

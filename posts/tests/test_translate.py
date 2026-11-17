@@ -348,11 +348,23 @@ class MarkdownRepairTests(TestCase):
         self.assertEqual(self.post.markdown_fix, "fixed")
         self.assertEqual(Post.objects.get(pk=self.post.pk).body_ko, self.FIXED)
 
-    def test_repair_that_changes_wording_is_rejected(self):
+    def test_repair_that_changes_wording_is_retried_alone(self):
         changed = self.FIXED.replace("하나", "셋")
-        with mock.patch("posts.translate.call_gemini", return_value=self.reply(changed)):
+        with mock.patch("posts.translate.call_gemini", return_value=self.reply(changed)), \
+             mock.patch("posts.translate.repair_markdown", return_value=self.FIXED) as retry:
+            translate_object(self.post, "ko")
+        retry.assert_called_once_with(self.SOURCE, "ko")
+        self.assertEqual(self.post.markdown_fix, "fixed")
+        self.assertEqual(Post.objects.get(pk=self.post.pk).body_ko, self.FIXED)
+
+    def test_repair_that_changes_wording_twice_is_rejected(self):
+        changed = self.FIXED.replace("하나", "셋")
+        with mock.patch("posts.translate.call_gemini", return_value=self.reply(changed)), \
+             mock.patch("posts.translate.repair_markdown", return_value=changed):
             translate_object(self.post, "ko")
         self.assertEqual(self.post.markdown_fix, "rejected")
+        self.assertIn("하나", self.post.markdown_fix_diff)
+        self.assertIn("셋", self.post.markdown_fix_diff)
         self.assertEqual(Post.objects.get(pk=self.post.pk).body_ko, self.SOURCE)
         self.assertEqual(Post.objects.get(pk=self.post.pk).body_ja, "## ja")   # still translated
 
@@ -368,6 +380,27 @@ class MarkdownRepairTests(TestCase):
         with mock.patch("posts.translate.call_gemini", return_value={"ja": {"name": "生活"}, "zh-hant": {"name": "生活"}}) as call:
             translate_object(cat, "ko")
         self.assertFalse(call.call_args.kwargs["fix_markdown"])
+
+    def test_quote_style_and_escapes_are_not_wording(self):
+        from posts.translate import _words_only
+        self.assertEqual(_words_only("'왜?' \"네\""), _words_only("‘왜?’ “네”"))
+        self.assertEqual(_words_only("a*b"), _words_only("a\\*b"))
+
+    def test_rejected_repair_message_quotes_the_change(self):
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+
+        def fake(post, source):
+            post.markdown_fix, post.markdown_fix_diff = "rejected", "“…하나…” → “…셋…”"
+            return 3, ["ja", "zh-hant"]
+        with mock.patch("posts.admin.translate_object", side_effect=fake):
+            r = self.client.post(f"/admin/posts/post/{self.post.pk}/change/", {
+                "slug": "ko", "category": self.post.category_id, "status": "draft",
+                "title_ko": "제목", "summary_ko": "요약", "body_ko": self.SOURCE,
+                "questions-TOTAL_FORMS": "0", "questions-INITIAL_FORMS": "0",
+                "questions-MIN_NUM_FORMS": "0", "questions-MAX_NUM_FORMS": "1000",
+                "_translate": "1", "_translate_source": "ko"})
+        text = " ".join(str(m) for m in get_messages(r.wsgi_request))
+        self.assertIn("It changed: “…하나…” → “…셋…”", text)
 
     def test_words_only_ignores_markdown(self):
         from posts.translate import _words_only

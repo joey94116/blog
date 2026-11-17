@@ -7,6 +7,7 @@ translation, so they always match the current source text.
 A post brings its questions and choices along; a question brings its choices.
 """
 
+import difflib
 import json
 import re
 import time
@@ -51,31 +52,60 @@ string translated. Rules:
 - Short labels stay short; match how such labels are normally written in the target language.
 - Do not add, drop or explain content. An empty string stays empty."""
 
-# Added for posts: repair the source body's Markdown first, translate the repaired text.
-FIX_PROMPT = """
-
-Before translating, repair the Markdown of the input "body" and translate the repaired \
-version. Also return the repaired body, in the original language, under the extra top-level \
-key "source_body". Repair only the Markdown; never change, add, remove or reorder any words or \
-punctuation. Fix things such as:
+# What a Markdown repair may and may not do (shared by both prompts below).
+MD_REPAIR_RULES = """Repair only the Markdown; never change, add, remove or reorder any words or \
+punctuation, and copy quote marks exactly (add no backslash escapes). Fix things such as:
 - unclosed or stray ** or * markers (close them where the emphasis clearly ends, otherwise remove them);
 - headings with no text (for example a line that is only "### "): remove them;
 - a short standalone line that clearly names the section or list after it: make it a "## " \
 heading ("### " if it sits under another heading);
-- missing blank lines around headings, lists and horizontal rules; one consistent list marker ("- ").
+- missing blank lines around headings, lists and horizontal rules; one consistent list marker ("- ")."""
+
+# Added to SYSTEM_PROMPT for posts: repair the source body first, translate the repaired text.
+FIX_PROMPT = """
+
+Before translating, repair the Markdown of the input "body" and translate the repaired \
+version. Also return the repaired body, in the original language, under the extra top-level \
+key "source_body". """ + MD_REPAIR_RULES + """
 If the body needs no repair, return it unchanged as "source_body"."""
+
+# Second try, repair alone, when the combined request's repair touched the wording.
+REPAIR_ONLY_PROMPT = """You repair Markdown for a small website. You receive JSON {{"body": ...}} \
+written in {source}. Return ONLY {{"body": ...}} with the Markdown repaired. """ + MD_REPAIR_RULES + """
+If it needs no repair, return it unchanged."""
 
 # What is left of a text once Markdown syntax is removed; a repair must not change it.
 _MD_LINE_MARKERS = re.compile(r"^\s*(?:#{1,6}\s*|[-*+]\s+|\d{1,3}[.)]\s+|>\s*)+", re.M)
 _MD_RULE_OR_ATTR = re.compile(r"^\s*(?:(?:[-*_]\s*){3,}|\{:[^}]*\})\s*$", re.M)
-_MD_INLINE = re.compile(r"[*_`~]")
+_MD_INLINE = re.compile(r"[*_`~\\]")   # also backslash escapes
+_QUOTES = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "„": '"', "＂": '"', "＇": "'"})
 
 
 def _words_only(text: str) -> str:
     text = _MD_RULE_OR_ATTR.sub("", text)
     text = _MD_LINE_MARKERS.sub("", text)
-    text = _MD_INLINE.sub("", text)
+    text = _MD_INLINE.sub("", text).translate(_QUOTES)
     return re.sub(r"\s+", "", text)
+
+
+def _first_difference(original: str, changed: str) -> str:
+    """A short "before → after" quote of where the wording differs."""
+    a, b = _words_only(original), _words_only(changed)
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op != "equal":
+            return f"“…{a[max(0, i1 - 10):i2 + 10]}…” → “…{b[max(0, j1 - 10):j2 + 10]}…”"
+    return ""
+
+
+def repair_markdown(text: str, source: str) -> str | None:
+    """Ask Gemini for the Markdown repair alone (used when the combined
+    request's repair touched the wording)."""
+    try:
+        result = _ask_gemini(REPAIR_ONLY_PROMPT.format(source=LANGS[source][1]), {"body": text})
+    except TranslationError:
+        return None
+    body = result.get("body")
+    return body if isinstance(body, str) else None
 
 
 class TranslationError(Exception):
@@ -130,6 +160,14 @@ def call_gemini(payload: dict, source: str, targets: list[str], what: str = DESC
         source=LANGS[source][1],
         targets=", ".join(f'"{t}" = {LANGS[t][1]}' for t in targets),
     ) + (FIX_PROMPT if fix_markdown else "")
+    return _ask_gemini(system, payload)
+
+
+def _ask_gemini(system: str, payload: dict) -> dict:
+    """One JSON-in, JSON-out request, with retries and the fallback model."""
+    key = settings.GEMINI_API_KEY
+    if not key:
+        raise TranslationError("GEMINI_API_KEY is not set, so translation is unavailable.")
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": json.dumps(payload, ensure_ascii=False)}]}],
@@ -267,16 +305,23 @@ def translate_object(obj, source: str) -> tuple[int, list[str]]:
 
 def _apply_markdown_fix(post, source: str, fixed) -> str | None:
     """Save Gemini's repaired source body if only Markdown changed.
-    Returns "fixed", "rejected" (the wording changed, so it was not used) or None."""
+    Returns "fixed", "rejected" (the wording changed, so it was not used) or None.
+    A rejected repair is asked for once more on its own before giving up; the
+    spot that changed is kept in post.markdown_fix_diff for the admin message."""
     name = f"body_{_suffix(source)}"
     original = getattr(post, name) or ""
+    post.markdown_fix_diff = ""
     if not isinstance(fixed, str) or not fixed.strip():
         return None
+    if _words_only(fixed) != _words_only(original):
+        retry = repair_markdown(original, source)
+        if retry is None or _words_only(retry) != _words_only(original):
+            post.markdown_fix_diff = _first_difference(original, retry if retry else fixed)
+            return "rejected"
+        fixed = retry
     fixed = fixed.strip()
     if fixed == original.strip().replace("\r\n", "\n"):
         return None
-    if _words_only(fixed) != _words_only(original):
-        return "rejected"
     setattr(post, name, fixed)
     post.save(update_fields=[name])
     return "fixed"
