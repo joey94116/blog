@@ -61,3 +61,16 @@ class RenderMarkdownTests(SimpleTestCase):
     def test_text_after_a_list_is_not_part_of_the_last_item(self):
         html = render_markdown("- a\n- b\nおわりに")
         self.assertIn("<li>b</li>\n</ul>\n<p>おわりに</p>", html)
+
+    def test_bold_with_spaces_inside_the_markers(self):
+        for text in ("** 굵게**", "**굵게 **", "** 굵게 **", "**　太字　**"):
+            self.assertIn("<strong>", render_markdown(text), text)
+        self.assertIn("<strong>굵게</strong>", render_markdown("** 굵게 **"))
+
+    def test_two_bold_runs_on_one_line_stay_separate(self):
+        html = render_markdown("**가** 그리고 ** 나 **")
+        self.assertIn("<strong>가</strong> 그리고 <strong>나</strong>", html)
+
+    def test_bold_fix_leaves_code_alone(self):
+        self.assertIn("<code>** x **</code>", render_markdown("`** x **`"))
+        self.assertIn("** y **", render_markdown("```\n** y **\n```"))

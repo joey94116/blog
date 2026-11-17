@@ -56,6 +56,7 @@ string translated. Rules:
 MD_REPAIR_RULES = """Repair only the Markdown; never change, add, remove or reorder any words or \
 punctuation, and copy quote marks exactly (add no backslash escapes). Fix things such as:
 - unclosed or stray ** or * markers (close them where the emphasis clearly ends, otherwise remove them);
+- spaces just inside emphasis markers ("** text**", "**text **" → "**text**");
 - headings with no text (for example a line that is only "### "): remove them;
 - a short standalone line that clearly names the section or list after it: make it a "## " \
 heading ("### " if it sits under another heading);

@@ -32,11 +32,18 @@ def _normalize_headings(html: str) -> str:
 # A list item line: "- x", "* x", "+ x", "1. x" or "1) x".
 _LIST_ITEM = re.compile(r"^ {0,3}(?:[-*+]|\d{1,3}[.)])\s+\S")
 _FENCE = re.compile(r"^ {0,3}(```|~~~)")
+# "** 太字**" / "**太字 **": Markdown ignores bold whose markers touch a space
+# on the inside, and writers (and Gemini) often leave one there.
+_LOOSE_BOLD = re.compile(r"\*\*[ \t\u3000]*([^*\n]+?)[ \t\u3000]*\*\*")
 _TRAILING_BR = re.compile(r"<br\s*/?>\s*(</(?:p|li|h2|h3)>)")
 
 
 def _lists_may_follow_text(text: str) -> str:
-    """Standard Markdown only starts a list after a blank line, so
+    """Line-by-line fixes for what writers expect (outside code blocks):
+    bold with a space just inside its markers ("** 太字**") is tightened, and
+    a list may start right after a line of text.
+
+    Standard Markdown only starts a list after a blank line, so
 
         気をつけること
         - 短く話す
@@ -49,6 +56,8 @@ def _lists_may_follow_text(text: str) -> str:
         if _FENCE.match(line):
             in_fence = not in_fence
         elif not in_fence:
+            if "**" in line and "`" not in line:   # leave code spans alone
+                line = _LOOSE_BOLD.sub(r"**\1**", line)
             if not line.strip():
                 in_list = False
             elif _LIST_ITEM.match(line):
