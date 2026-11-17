@@ -121,6 +121,15 @@ class TranslateAdminMixin:
         except TranslationError as e:
             messages.error(request, f"Saved, but translation failed: {e}")
         else:
+            fix = getattr(obj, "markdown_fix", None)
+            if fix == "fixed":
+                messages.info(request, (
+                    f"Repaired the Markdown of the {names[source]} body first (headings, bold, "
+                    f"lists); your wording is unchanged. The translations use the repaired version."))
+            elif fix == "rejected":
+                messages.warning(request, (
+                    f"Gemini's Markdown repair also changed some wording, so the {names[source]} "
+                    f"body was left exactly as you wrote it."))
             if filled:
                 messages.success(request, (
                     f"Saved and translated from {names[source]}: replaced "

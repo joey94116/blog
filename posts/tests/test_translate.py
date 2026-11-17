@@ -321,3 +321,56 @@ class OtherModelTranslationTests(TestCase):
         self.assertRedirects(r, f"/admin/posts/category/{cat.pk}/change/", fetch_redirect_response=False)
         self.assertEqual(tr.call_args.args, (cat, "zh-hant"))
 
+
+
+@override_settings(GEMINI_API_KEY="test-key")
+class MarkdownRepairTests(TestCase):
+    """For posts, Gemini repairs the source body's Markdown before translating;
+    the repair is saved only if the wording is unchanged."""
+
+    SOURCE = "### \n**대화의 속도\n\n마치며\n* 하나\n* 둘"
+    FIXED = "**대화의 속도**\n\n## 마치며\n\n- 하나\n- 둘"
+
+    def setUp(self):
+        blocker = mock.patch("urllib.request.urlopen", side_effect=AssertionError("network call"))
+        blocker.start()
+        self.addCleanup(blocker.stop)
+        self.post = make_post(slug="ko", title_ko="제목", summary_ko="요약", body_ko=self.SOURCE)
+
+    def reply(self, source_body):
+        one = lambda p: {"title": f"{p}題", "summary": f"{p}概", "body": f"## {p}", "questions": []}
+        return {"source_body": source_body, "ja": one("ja"), "zh-hant": one("zh")}
+
+    def test_repair_is_requested_and_saved(self):
+        with mock.patch("posts.translate.call_gemini", return_value=self.reply(self.FIXED)) as call:
+            translate_object(self.post, "ko")
+        self.assertTrue(call.call_args.kwargs["fix_markdown"])
+        self.assertEqual(self.post.markdown_fix, "fixed")
+        self.assertEqual(Post.objects.get(pk=self.post.pk).body_ko, self.FIXED)
+
+    def test_repair_that_changes_wording_is_rejected(self):
+        changed = self.FIXED.replace("하나", "셋")
+        with mock.patch("posts.translate.call_gemini", return_value=self.reply(changed)):
+            translate_object(self.post, "ko")
+        self.assertEqual(self.post.markdown_fix, "rejected")
+        self.assertEqual(Post.objects.get(pk=self.post.pk).body_ko, self.SOURCE)
+        self.assertEqual(Post.objects.get(pk=self.post.pk).body_ja, "## ja")   # still translated
+
+    def test_unchanged_body_is_not_rewritten(self):
+        with mock.patch("posts.translate.call_gemini", return_value=self.reply(self.SOURCE)):
+            translate_object(self.post, "ko")
+        self.assertIsNone(self.post.markdown_fix)
+
+    def test_other_models_are_not_repaired(self):
+        cat = make_category(slug="c2", name="생활")
+        cat.name_ko = "생활"
+        cat.save()
+        with mock.patch("posts.translate.call_gemini", return_value={"ja": {"name": "生活"}, "zh-hant": {"name": "生活"}}) as call:
+            translate_object(cat, "ko")
+        self.assertFalse(call.call_args.kwargs["fix_markdown"])
+
+    def test_words_only_ignores_markdown(self):
+        from posts.translate import _words_only
+        self.assertEqual(_words_only(self.SOURCE), _words_only(self.FIXED))
+        self.assertEqual(_words_only("1. a\n2) b\n> c\n---\n{: .large }"), "abc")
+        self.assertNotEqual(_words_only("**a**"), _words_only("**b**"))

@@ -8,6 +8,7 @@ A post brings its questions and choices along; a question brings its choices.
 """
 
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -49,6 +50,32 @@ string translated. Rules:
 (including attribute lines such as "{{: .large }}"); translate only the human-readable text.
 - Short labels stay short; match how such labels are normally written in the target language.
 - Do not add, drop or explain content. An empty string stays empty."""
+
+# Added for posts: repair the source body's Markdown first, translate the repaired text.
+FIX_PROMPT = """
+
+Before translating, repair the Markdown of the input "body" and translate the repaired \
+version. Also return the repaired body, in the original language, under the extra top-level \
+key "source_body". Repair only the Markdown; never change, add, remove or reorder any words or \
+punctuation. Fix things such as:
+- unclosed or stray ** or * markers (close them where the emphasis clearly ends, otherwise remove them);
+- headings with no text (for example a line that is only "### "): remove them;
+- a short standalone line that clearly names the section or list after it: make it a "## " \
+heading ("### " if it sits under another heading);
+- missing blank lines around headings, lists and horizontal rules; one consistent list marker ("- ").
+If the body needs no repair, return it unchanged as "source_body"."""
+
+# What is left of a text once Markdown syntax is removed; a repair must not change it.
+_MD_LINE_MARKERS = re.compile(r"^\s*(?:#{1,6}\s*|[-*+]\s+|\d{1,3}[.)]\s+|>\s*)+", re.M)
+_MD_RULE_OR_ATTR = re.compile(r"^\s*(?:(?:[-*_]\s*){3,}|\{:[^}]*\})\s*$", re.M)
+_MD_INLINE = re.compile(r"[*_`~]")
+
+
+def _words_only(text: str) -> str:
+    text = _MD_RULE_OR_ATTR.sub("", text)
+    text = _MD_LINE_MARKERS.sub("", text)
+    text = _MD_INLINE.sub("", text)
+    return re.sub(r"\s+", "", text)
 
 
 class TranslationError(Exception):
@@ -93,7 +120,8 @@ def build_payload(obj, source: str) -> dict:
     return payload
 
 
-def call_gemini(payload: dict, source: str, targets: list[str], what: str = DESCRIPTION[Post]) -> dict:
+def call_gemini(payload: dict, source: str, targets: list[str], what: str = DESCRIPTION[Post],
+                fix_markdown: bool = False) -> dict:
     key = settings.GEMINI_API_KEY
     if not key:
         raise TranslationError("GEMINI_API_KEY is not set, so translation is unavailable.")
@@ -101,7 +129,7 @@ def call_gemini(payload: dict, source: str, targets: list[str], what: str = DESC
         what=what,
         source=LANGS[source][1],
         targets=", ".join(f'"{t}" = {LANGS[t][1]}' for t in targets),
-    )
+    ) + (FIX_PROMPT if fix_markdown else "")
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": json.dumps(payload, ensure_ascii=False)}]}],
@@ -231,5 +259,24 @@ def translate_object(obj, source: str) -> tuple[int, list[str]]:
     if not any(payload[f] for f in FIELDS[type(obj)]):
         raise TranslationError(f"There is no {LANGS[source][1]} text to translate.")
     targets = [c for c in LANGS if c != source]
-    result = call_gemini(payload, source, targets, DESCRIPTION[type(obj)])
+    fix = isinstance(obj, Post) and bool(payload.get("body"))
+    result = call_gemini(payload, source, targets, DESCRIPTION[type(obj)], fix_markdown=fix)
+    obj.markdown_fix = _apply_markdown_fix(obj, source, result.get("source_body")) if fix else None
     return apply_translations(obj, result, targets), targets
+
+
+def _apply_markdown_fix(post, source: str, fixed) -> str | None:
+    """Save Gemini's repaired source body if only Markdown changed.
+    Returns "fixed", "rejected" (the wording changed, so it was not used) or None."""
+    name = f"body_{_suffix(source)}"
+    original = getattr(post, name) or ""
+    if not isinstance(fixed, str) or not fixed.strip():
+        return None
+    fixed = fixed.strip()
+    if fixed == original.strip().replace("\r\n", "\n"):
+        return None
+    if _words_only(fixed) != _words_only(original):
+        return "rejected"
+    setattr(post, name, fixed)
+    post.save(update_fields=[name])
+    return "fixed"
