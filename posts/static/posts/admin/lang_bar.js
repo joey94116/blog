@@ -23,6 +23,7 @@
       var b = document.createElement("button");
       b.type = "button";
       b.textContent = NAMES[opt.text.toLowerCase()] || opt.text;
+      b.dataset.lang = opt.text.toLowerCase();   // read by the Translate button
       b.addEventListener("click", function () { select(i); });
       bar.appendChild(b);
       return b;

@@ -2,8 +2,8 @@
 
 The admin's "Translate" button (posts, questions, categories,
 audiences) calls translate_object(). It sends the object's text in the
-language it was written in and fills only the *empty* fields of the other
-languages, so anything a person already wrote is never overwritten.
+language being edited and *replaces* the other two languages with the
+translation, so they always match the current source text.
 A post brings its questions and choices along; a question brings its choices.
 """
 
@@ -157,8 +157,10 @@ def _post(model: str, body: dict, key: str) -> dict:
 
 
 def _fill(obj, field: str, code: str, value, changed: set) -> int:
+    """Overwrite one target field. An empty or missing value from Gemini
+    leaves the field as it was rather than wiping it."""
     name = f"{field}_{_suffix(code)}"
-    if isinstance(value, str) and value.strip() and not getattr(obj, name):
+    if isinstance(value, str) and value.strip():
         setattr(obj, name, value.strip())
         changed.add(name)
         return 1
@@ -166,7 +168,7 @@ def _fill(obj, field: str, code: str, value, changed: set) -> int:
 
 
 def apply_translations(obj, result: dict, targets: list[str]) -> int:
-    """Write translated strings into empty fields only. Returns fields filled."""
+    """Write the translated strings over the target languages. Returns fields written."""
     filled = 0
     dirty: dict = {}  # model instance -> changed field names
 
@@ -214,6 +216,10 @@ def detect_source(obj) -> str:
     if score(best)[0] == 0:
         raise TranslationError("There is no text to translate in any language.")
     return best
+
+
+def has_text(obj, source: str) -> bool:
+    return source in LANGS and any(_text(obj, f, source) for f in FIELDS[type(obj)])
 
 
 def translate_object(obj, source: str) -> tuple[int, list[str]]:

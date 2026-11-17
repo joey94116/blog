@@ -16,7 +16,7 @@ from django.urls import path, reverse
 from posts.markdown import render_markdown
 from posts.models import Audience, Category, Choice, Post, Question
 from posts.qr import share_url
-from posts.translate import LANGS, TranslationError, detect_source, translate_object
+from posts.translate import LANGS, TranslationError, detect_source, has_text, translate_object
 
 LANG_SUFFIXES = [suffix for suffix, _ in LANGS.values()]
 
@@ -112,18 +112,22 @@ class TranslateAdminMixin:
     def _translate(self, request, obj):
         names = dict(settings.LANGUAGES)
         try:
-            source = detect_source(obj)
+            # The language selected in the admin's language bar is the source;
+            # without one (or if it is empty) fall back to the fullest language.
+            source = request.POST.get("_translate_source")
+            if not has_text(obj, source):
+                source = detect_source(obj)
             filled, targets = translate_object(obj, source)
         except TranslationError as e:
             messages.error(request, f"Saved, but translation failed: {e}")
         else:
             if filled:
                 messages.success(request, (
-                    f"Saved and translated from {names[source]} into "
+                    f"Saved and translated from {names[source]}: replaced "
                     f"{' / '.join(names[t] for t in targets)} ({filled} fields). "
                     f"Check the new text below.{self.translate_success_hint}"))
             else:
-                messages.info(request, "Saved. Nothing to translate: the other languages were already filled in.")
+                messages.warning(request, "Saved, but Gemini returned no text, so nothing was replaced. Try again.")
 
 
 class ChoiceInlineFormSet(BaseInlineFormSet):

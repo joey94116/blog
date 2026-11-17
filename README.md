@@ -77,7 +77,7 @@ python3 -m venv .venv
 3. 在文章編輯頁下方新增「問題」，再點各題的「変更」連結編輯選項（至少 2 個，正解剛好 1 個）
 4. 編輯頁最下方的「共有」區塊有網址和 QR code
 5. 多語言：每個文字欄位都有「[ja] / [ko] / [zh-hant]」三格，至少填一種語言即可。空著的語言會依 日文 → 中文 → 韓文 的順序顯示第一個有內容的版本
-6. 自動翻譯：用一種語言寫完後按「Translate」，會先存檔，再用 Gemini 把另外兩種語言的**空欄位**補上（已經寫的不會被覆蓋，測驗也會翻）。翻完用「Preview」的連結（`/p/<slug>/?lang=ko`）分別預覽，確認後再改成「Published」。需要在 `.env` 設定 `GEMINI_API_KEY`（Docker 改完要 `docker compose up -d --force-recreate`）
+6. 自動翻譯：用一種語言寫完後按「Translate」，會先存檔，再用 Gemini 翻譯（Translate saves first, then **replaces** the other two languages with a translation of the language selected in the admin language bar, quiz included）。翻完用「Preview」的連結（`/p/<slug>/?lang=ko`）分別預覽，確認後再改成「Published」。需要在 `.env` 設定 `GEMINI_API_KEY`（Docker 改完要 `docker compose up -d --force-recreate`）
 
 ## 多語言（介面文字）
 

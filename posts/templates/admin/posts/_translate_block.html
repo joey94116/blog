@@ -1,9 +1,9 @@
-{# "Translate" button (it saves first), shared by the post, question, category and audience pages. #}
+{# "Translate" button (it saves first, then replaces the other languages), shared by the post, question, category and audience pages. #}
 <fieldset class="module aligned">
   <h2>Translate (Gemini)</h2>
   <div class="form-row">
     {% if translate_enabled %}
-    <p>Write it in one language, then click Translate: your changes are saved first, then translated into the other two languages. The language you wrote in is detected automatically. Only empty fields are filled; text you wrote is never replaced.{% if translate_note %} {{ translate_note }}{% endif %}</p>
+    <p>Write it in one language, then click Translate with that language selected in the bar above. Your changes are saved first; then <strong>the other two languages are replaced</strong> with a fresh translation of it.{% if translate_note %} {{ translate_note }}{% endif %}</p>
     <p><button type="submit" class="button" name="_translate" value="1" data-translate-button>Translate</button></p>
     <script>
       // One click only: Gemini can take a while, and a second submit would
@@ -15,6 +15,13 @@
         var flag = document.createElement("input");
         flag.type = "hidden"; flag.name = "_translate"; flag.value = "1";
         e.target.appendChild(flag);
+        // Source = the language being edited (selected in the language bar).
+        var current = document.querySelector('.mt-lang-bar button[aria-pressed="true"]');
+        if (current && current.dataset.lang) {
+          var src = document.createElement("input");
+          src.type = "hidden"; src.name = "_translate_source"; src.value = current.dataset.lang;
+          e.target.appendChild(src);
+        }
         setTimeout(function () {
           e.target.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = true; });
           btn.textContent = "Translating… (this can take up to a minute)";

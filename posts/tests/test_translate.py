@@ -56,13 +56,24 @@ class TranslatePostTests(TestCase):
         self.assertEqual(Choice.objects.get(pk=self.no.pk).text_ja, "jaN")
         self.assertEqual(Post.objects.get(pk=self.post.pk).title_zh_hant, "中文標題")
 
-    def test_never_overwrites_existing_text(self):
-        Post.objects.filter(pk=self.post.pk).update(title_ko="직접 쓴 제목")
+    def test_replaces_existing_translations(self):
+        Post.objects.filter(pk=self.post.pk).update(title_ko="옛 제목", body_ko="옛 본문")
         self.post.refresh_from_db()
         reply = fake_reply(self.post, self.q, self.yes, self.no)
         with mock.patch("posts.translate.call_gemini", return_value=reply):
             translate_object(self.post, "zh-hant")
-        self.assertEqual(Post.objects.get(pk=self.post.pk).title_ko, "직접 쓴 제목")
+        post = Post.objects.get(pk=self.post.pk)
+        self.assertEqual((post.title_ko, post.body_ko), ("ko題", "# ko"))
+        self.assertEqual(post.title_zh_hant, "中文標題")   # the source is untouched
+
+    def test_empty_reply_does_not_wipe_a_field(self):
+        Post.objects.filter(pk=self.post.pk).update(title_ko="옛 제목")
+        self.post.refresh_from_db()
+        reply = fake_reply(self.post, self.q, self.yes, self.no)
+        reply["ko"]["title"] = ""
+        with mock.patch("posts.translate.call_gemini", return_value=reply):
+            translate_object(self.post, "zh-hant")
+        self.assertEqual(Post.objects.get(pk=self.post.pk).title_ko, "옛 제목")
 
     def test_empty_source_is_an_error(self):
         with self.assertRaisesMessage(TranslationError, "no Korean text"):
@@ -171,6 +182,24 @@ class AnyLanguagePostTests(TestCase):
         self.assertRedirects(r, f"/admin/posts/post/{post.pk}/change/", fetch_redirect_response=False)
         self.assertEqual(tr.call_args.args, (post, "zh-hant"))
         self.assertIn("Saved and translated from 中文", [str(m) for m in get_messages(r.wsgi_request)][0])
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    def test_source_is_the_language_being_edited(self):
+        # Every language has text; the one selected in the language bar wins.
+        with mock.patch("posts.admin.translate_object", return_value=(6, ["ja", "zh-hant"])) as tr:
+            self.client.post("/admin/posts/post/add/", self.form_data(
+                title_ja="和題", body_ja="長い日本語の本文です" * 5, summary_ja="概",
+                title_ko="제목", body_ko="짧음", summary_ko="요약",
+                _translate="1", _translate_source="ko"))
+        self.assertEqual(tr.call_args.args[1], "ko")
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    def test_empty_selected_language_falls_back_to_the_written_one(self):
+        with mock.patch("posts.admin.translate_object", return_value=(6, ["ja", "ko"])) as tr:
+            self.client.post("/admin/posts/post/add/", self.form_data(
+                title_zh_hant="標題", summary_zh_hant="摘要", body_zh_hant="內文",
+                _translate="1", _translate_source="ja"))
+        self.assertEqual(tr.call_args.args[1], "zh-hant")
 
     @override_settings(GEMINI_API_KEY="test-key")
     def test_translation_failure_still_saves(self):
