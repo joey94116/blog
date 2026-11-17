@@ -1,0 +1,43 @@
+/* EasyMDE inside the Django admin: follow the admin's light/dark colours. */
+.EasyMDEContainer { flex: 1; max-width: 860px; }
+.EasyMDEContainer .editor-toolbar,
+.EasyMDEContainer .CodeMirror,
+.EasyMDEContainer .editor-preview,
+.EasyMDEContainer .editor-preview-side {
+  border-color: var(--border-color);
+  background: var(--body-bg);
+  color: var(--body-fg);
+}
+.EasyMDEContainer .CodeMirror { font-size: 15px; line-height: 1.8; }
+.EasyMDEContainer .CodeMirror-cursor { border-left-color: var(--body-fg); }
+.EasyMDEContainer .editor-toolbar button { color: var(--body-fg); }
+.EasyMDEContainer .editor-toolbar button:hover,
+.EasyMDEContainer .editor-toolbar button.active { background: var(--darkened-bg); border-color: var(--border-color); }
+.EasyMDEContainer .editor-toolbar i.separator { border-left-color: var(--border-color); border-right-color: transparent; }
+
+/* Text buttons and the two heading levels (the site has only h2 and h3). */
+.EasyMDEContainer .editor-toolbar .md-size { width: auto; padding: 0 8px; font-weight: 700; }
+.EasyMDEContainer .editor-toolbar .md-size-small { font-size: 12px; }
+
+/* Preview: roughly how the post body looks on the site. */
+.md-preview { max-width: 36em; font-size: 16px; line-height: 1.9; }
+/* The admin styles every h2 as a blue section bar; undo that here. */
+.md-preview h2,
+.md-preview h3 {
+  padding: 0;
+  background: none;
+  color: var(--body-fg);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.md-preview h2 { font-size: 22px; margin: 1.6em 0 0.6em; }
+.md-preview h3 { font-size: 18px; margin: 1.4em 0 0.5em; }
+.md-preview p { margin: 0 0 1em; font-size: inherit; }
+.md-preview ul, .md-preview ol { margin: 0 0 1em; padding-left: 1.6em; }
+.md-preview ul li { list-style: disc; }
+.md-preview li { margin: 0 0 0.3em; padding: 0; font-size: inherit; line-height: inherit; }
+.md-preview blockquote { margin-left: 0; padding-left: 16px; border-left: 3px solid var(--border-color); color: var(--body-quiet-color); }
+.md-preview img { max-width: 100%; }
+.md-preview .large { font-size: 1.25em; line-height: 1.8; }
+.md-preview .small { font-size: 0.85em; color: var(--body-quiet-color); }

@@ -14,6 +14,9 @@ ALLOWED_ATTRIBUTES = {
     "img": {"src", "alt", "title"},
 }
 URL_SCHEMES = {"http", "https", "mailto"}
+# Paragraph sizes the admin editor's A+ / A− buttons write as `{: .large }`
+# (attr_list, part of "extra"). Any other class is removed.
+ALLOWED_CLASSES = {"p": {"large", "small"}}
 
 # The page title is the only h1 and the design has three heading levels,
 # so map Markdown's h1 → h2 and h4–h6 → h3 instead of letting the
@@ -33,4 +36,5 @@ def render_markdown(text: str) -> str:
         tags=ALLOWED_TAGS,
         attributes=ALLOWED_ATTRIBUTES,
         url_schemes=URL_SCHEMES,
+        allowed_classes=ALLOWED_CLASSES,
     )

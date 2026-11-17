@@ -9,9 +9,11 @@ from modeltranslation.admin import (
 )
 
 from django.conf import settings
-from django.http import HttpResponseRedirect
-from django.urls import reverse
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponseNotAllowed, HttpResponseRedirect, JsonResponse
+from django.urls import path, reverse
 
+from posts.markdown import render_markdown
 from posts.models import Audience, Category, Choice, Post, Question
 from posts.qr import share_url
 from posts.translate import LANGS, TranslationError, detect_source, translate_object
@@ -37,6 +39,15 @@ class AnyLanguageForm(forms.ModelForm):
 
 class PostForm(AnyLanguageForm):
     any_language_fields = ("title", "summary", "body")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in self.fields:
+            if name.startswith("body_"):
+                self.fields[name].help_text = (
+                    "Markdown. Use the toolbar for bold, italic, headings, lists and links. "
+                    "A+ / A− make the paragraph under the cursor large or small; "
+                    "the eye button previews it exactly as the site will show it.")
 
 
 
@@ -186,6 +197,19 @@ class PostAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin):
     inlines = [QuestionInline]
 
     translate_success_hint = " Use the preview links before publishing."
+
+    def get_urls(self):
+        preview = path("markdown-preview/", self.admin_site.admin_view(self.markdown_preview),
+                       name="posts_post_markdown_preview")
+        return [preview, *super().get_urls()]
+
+    def markdown_preview(self, request):
+        """The body editor's preview pane: the same renderer and sanitizer as the site."""
+        if request.method != "POST":
+            return HttpResponseNotAllowed(["POST"])
+        if not self.has_change_permission(request) and not self.has_add_permission(request):
+            raise PermissionDenied
+        return JsonResponse({"html": render_markdown(request.POST.get("text", ""))})
 
     def change_view(self, request, object_id, form_url="", extra_context=None):
         extra_context = dict(extra_context or {})

@@ -102,3 +102,28 @@ class AudienceAdminTests(TestCase):
 
     def test_audience_admin_lists_audiences(self):
         self.assertContains(self.client.get("/admin/posts/audience/"), "友だち・同級生")
+
+
+class MarkdownEditorTests(TestCase):
+    URL = "/admin/posts/post/markdown-preview/"
+
+    def test_change_form_loads_the_editor(self):
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+        html = self.client.get("/admin/posts/post/add/").content.decode()
+        self.assertIn("easymde.min.js", html)
+        self.assertIn(f'data-preview-url="{self.URL}"', html)
+
+    def test_preview_renders_like_the_site(self):
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+        r = self.client.post(self.URL, {"text": "**太字**\n{: .large }\n\n<script>x</script>"})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('<p class="large"><strong>太字</strong></p>', r.json()["html"])
+        self.assertNotIn("<script", r.json()["html"])
+
+    def test_preview_is_staff_only(self):
+        r = self.client.post(self.URL, {"text": "x"})
+        self.assertEqual(r.status_code, 302)  # sent to the admin login
+
+    def test_preview_rejects_get(self):
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+        self.assertEqual(self.client.get(self.URL).status_code, 405)

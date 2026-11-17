@@ -45,8 +45,8 @@ You receive JSON holding {what}, written in {source}. Return ONLY a JSON object 
 per target language ({targets}), each holding the same structure as the input with every \
 string translated. Rules:
 - Keep every "id" value and the structure exactly as given.
-- Text may be Markdown: keep all Markdown syntax, line breaks, URLs and image paths unchanged; \
-translate only the human-readable text.
+- Text may be Markdown: keep all Markdown syntax, line breaks, URLs and image paths unchanged \
+(including attribute lines such as "{{: .large }}"); translate only the human-readable text.
 - Short labels stay short; match how such labels are normally written in the target language.
 - Do not add, drop or explain content. An empty string stays empty."""
 

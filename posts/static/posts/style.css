@@ -467,6 +467,10 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   .article-cover { width: 100%; margin-inline: 0; border-radius: 2px; }
 }
 
+/* Paragraph sizes from the admin editor's A+ / A− buttons (`{: .large }`). */
+.article-body p.large { font-size: 1.25em; line-height: 1.8; }
+.article-body p.small { font-size: 0.85em; color: var(--karecha); }
+
 /* No cover yet: a dashed frame that says so, in place of the picture. */
 .article-cover.is-missing {
   display: grid;

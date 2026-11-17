@@ -26,3 +26,14 @@ class RenderMarkdownTests(SimpleTestCase):
     def test_deep_headings_are_capped_at_h3(self):
         html = render_markdown("#### 小見出し")
         self.assertIn("<h3>小見出し</h3>", html)
+
+    def test_paragraph_size_classes_are_kept(self):
+        html = render_markdown("大きい段落\n{: .large }\n\n小さい段落\n{: .small }")
+        self.assertIn('<p class="large">大きい段落</p>', html)
+        self.assertIn('<p class="small">小さい段落</p>', html)
+
+    def test_other_classes_and_attributes_are_removed(self):
+        html = render_markdown('段落\n{: .evil style="color:red" onclick="x()" }')
+        self.assertNotIn("evil", html)
+        self.assertNotIn("style", html)
+        self.assertNotIn("onclick", html)

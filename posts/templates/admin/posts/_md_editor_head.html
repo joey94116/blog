@@ -1,0 +1,6 @@
+{% load static %}{# EasyMDE toolbar editor for the post body (all three languages). #}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.css">
+<link rel="stylesheet" href="{% static 'posts/admin/md_editor.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.js" defer></script>
+<script src="{% static 'posts/admin/md_editor.js' %}" defer
+        data-preview-url="{% url 'admin:posts_post_markdown_preview' %}"></script>
