@@ -1101,7 +1101,7 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 
 /* ---------- 各国の支援制度: organisation table ---------- */
 
-.article.support { max-width: 1000px; }
+.article.support { max-width: 1160px; }
 .support .article-body { max-width: none; }
 .support-table-wrap { margin: 0 0 12px; }
 .support-table {
@@ -1126,6 +1126,8 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
   white-space: nowrap;
 }
 .support-table tbody th { font-weight: 700; white-space: nowrap; }
+/* A narrow region column; long names ("釜山・仁川・光州・大邱など") wrap. */
+.support-table tr > :first-child { width: 8.5em; padding-right: 24px; white-space: normal; word-break: auto-phrase; }
 .support-table td:nth-child(2) { width: 30%; }
 .support-table td:nth-child(3) { width: 24%; }
 .support-table a { font-weight: 700; text-underline-offset: 3px; }
@@ -1154,3 +1156,8 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
     color: var(--karecha);
   }
 }
+
+/* Links inside articles (and the support table) get the theme's accent
+   underline, so they stand out from body text. */
+.article-body a { text-decoration-color: var(--shu); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.article-body a:hover { color: var(--shu); }

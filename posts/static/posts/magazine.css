@@ -582,3 +582,12 @@ body.mag {
   .mag-tile, .mag-tile:hover { transition: none; transform: none; }
   .mag-pill:hover { transform: none; }
 }
+
+/* Article links: the palette's sun colour as a thick underline (like the 藍 theme's mustard). */
+.mag .article-body a { text-decoration-color: var(--sun); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.mag .article-body a:hover { text-decoration-thickness: 3px; }
+
+/* 各国の支援制度: the table needs more room than the 760px reading column. */
+.mag .article.support { max-width: 1160px; }
+.mag .support .article-body > p,
+.mag .support .article-body > h2 { max-width: 760px; }

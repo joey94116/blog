@@ -593,7 +593,7 @@ body.zine {
 }
 
 /* 各国の支援制度 table: wider than the reading column, ruled like the rest. */
-.zine .article.support { max-width: 1000px; }
+.zine .article.support { max-width: 1160px; }
 .zine .support .article-body { max-width: none; }
 .zine .support .article-body > p,
 .zine .support .article-body > h2 { max-width: 36em; }
