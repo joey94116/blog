@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{% translate "各国の支援制度" %}｜{{ SITE_NAME }}{% endblock %}
 {% block content %}
-<article class="article">
+<article class="article support">
   <header class="article-header">
     <h1 class="article-title">{% translate "各国の支援制度" %}</h1>
   </header>
@@ -11,7 +11,72 @@
     <p>{% translate "準備中です。" %}</p>
 
     <h2 id="korea">{% translate "韓国" %}</h2>
-    <p>{% translate "準備中です。" %}</p>
+    {% comment %}One row per organisation. "—" = the source gives no target group.
+    On phones each row is drawn as a card; data-label repeats the column name.{% endcomment %}
+    <div class="support-table-wrap">
+      <table class="support-table">
+        <thead>
+          <tr>
+            <th scope="col">{% translate "地域" %}</th>
+            <th scope="col">{% translate "機関・プログラム" %}</th>
+            <th scope="col">{% translate "対象" %}</th>
+            <th scope="col">{% translate "主な内容" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "ソウル特別市" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://www.mimcenter.or.kr/" target="_blank" rel="noopener">{% translate "境界知能人 生涯教育支援センター（ミムセンター）" %}</a>
+              <span class="support-url">mimcenter.or.kr</span>
+            </td>
+            <td data-label="{% translate "対象" %}">{% translate "ソウル市に住んでいる、または市内の学校・職場に通う境界知能人とその家族" %}</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "基礎・社会適応のための生涯教育、進路・就職スキルの強化、当事者の自助グループ、保護者・家族向け教育（常時運営）" %}</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "京畿道" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://oncenter.gill.or.kr/" target="_blank" rel="noopener">{% translate "境界知能人 生涯教育支援センター（京畿オンセンター）" %}</a>
+              <span class="support-url">oncenter.gill.or.kr（{% translate "京畿道生涯教育振興院" %}）</span>
+            </td>
+            <td data-label="{% translate "対象" %}">{% translate "京畿道内の境界知能人（成人向けスクリーニング検査は満19歳以上）" %}</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "無料のウェクスラー知能検査と心理カウンセリング、道内の市・郡の生涯教育プログラムとの連携" %}</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "忠清南道" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://www.cile.or.kr/" target="_blank" rel="noopener">{% translate "忠南生涯教育振興院" %}</a>
+              <span class="support-url">cile.or.kr</span>
+            </td>
+            <td data-label="{% translate "対象" %}">—</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "スクリーニング検査、個別対応型の教育" %}</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "大田広域市" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://daejeon.pass.or.kr/" target="_blank" rel="noopener">{% translate "大田広域市社会サービス院" %}</a>
+              <span class="support-url">daejeon.pass.or.kr</span>
+            </td>
+            <td data-label="{% translate "対象" %}">—</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "若者の自立・就労につなげるプログラムなど" %}</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "釜山・仁川・光州・大邱など" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <ul class="support-links">
+                <li><a href="https://www.busan.go.kr/edu/" target="_blank" rel="noopener">{% translate "釜山広域市 生涯学習ポータル" %}</a></li>
+                <li><a href="https://www.ilei.or.kr/" target="_blank" rel="noopener">{% translate "仁川広域市 生涯教育振興院" %}</a></li>
+                <li><a href="https://www.gie.kr/" target="_blank" rel="noopener">{% translate "光州広域市 生涯教育振興院" %}</a></li>
+                <li><a href="https://www.dgle.or.kr/" target="_blank" rel="noopener">{% translate "大邱広域市 生涯教育振興院" %}</a></li>
+              </ul>
+            </td>
+            <td data-label="{% translate "対象" %}">—</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "自治体の生涯学習館や社会サービス院を通じて、スクリーニング検査費用の支援やカスタマイズ型の生涯教育事業を、上半期・下半期ごとに定期的に運営" %}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="support-note">{% translate "内容や受付時期は変わることがあります。利用する前に、各機関の公式サイトで最新の情報を確認してください。" %}</p>
 
     <h2 id="japan">{% translate "日本" %}</h2>
     <p>{% translate "準備中です。" %}</p>

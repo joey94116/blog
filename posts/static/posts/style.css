@@ -1098,3 +1098,59 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 .lang-text-hidden body * { -webkit-text-fill-color: transparent; }
 .lang-fade-out body * { transition: -webkit-text-fill-color 180ms ease !important; }
 .lang-text-in body * { transition: -webkit-text-fill-color 250ms ease !important; }
+
+/* ---------- 各国の支援制度: organisation table ---------- */
+
+.article.support { max-width: 1000px; }
+.support .article-body { max-width: none; }
+.support-table-wrap { margin: 0 0 12px; }
+.support-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.75;
+  text-align: left;
+}
+.support-table th,
+.support-table td {
+  padding: 14px 16px 14px 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--suna);
+}
+.support-table thead th {
+  padding-top: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--karecha);
+  border-bottom: 1px solid var(--kogecha);
+  white-space: nowrap;
+}
+.support-table tbody th { font-weight: 700; white-space: nowrap; }
+.support-table td:nth-child(2) { width: 30%; }
+.support-table td:nth-child(3) { width: 24%; }
+.support-table a { font-weight: 700; text-underline-offset: 3px; }
+.support-url { display: block; font-size: 12px; color: var(--karecha); word-break: break-all; }
+.article-body .support-links { margin: 0; padding: 0; list-style: none; }
+.article-body .support-links li { margin: 0 0 4px; }
+.support-note { font-size: 13px; color: var(--karecha); }
+
+/* Phones: one card per organisation; each cell repeats its column name. */
+@media (max-width: 720px) {
+  .support-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .support-table,
+  .support-table tbody,
+  .support-table tr,
+  .support-table th,
+  .support-table td { display: block; width: auto !important; }
+  .support-table tr { padding: 16px 0; border-bottom: 1px solid var(--kogecha); }
+  .support-table th,
+  .support-table td { padding: 2px 0 8px; border: 0; white-space: normal; }
+  .support-table tbody th { font-size: 16px; }
+  .support-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--karecha);
+  }
+}
