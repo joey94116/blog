@@ -110,6 +110,13 @@ class Question(models.Model):
     def __str__(self) -> str:
         return self.text
 
+    def save(self, *args, **kwargs):
+        # Not edited in the admin: a new question goes after the post's existing ones.
+        if self._state.adding and not self.order and self.post_id:
+            last = Question.objects.filter(post_id=self.post_id).aggregate(m=models.Max("order"))["m"]
+            self.order = (last or 0) + 1
+        super().save(*args, **kwargs)
+
 
 class Choice(models.Model):
     question = models.ForeignKey(Question, related_name="choices", on_delete=models.CASCADE, verbose_name="question")

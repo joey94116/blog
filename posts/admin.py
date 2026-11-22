@@ -185,15 +185,16 @@ class AudienceAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin
 @admin.register(Question)
 class QuestionAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin):
     form = QuestionForm
-    list_display = ("text", "post", "order")
+    list_display = ("text", "post")
     list_filter = ("post",)
+    exclude = ("order",)   # set automatically: new questions go last
     inlines = [ChoiceInline]
 
 
 class QuestionInline(AnyLanguageAdminMixin, TranslationStackedInline):
     model = Question
     form = QuestionForm
-    fields = ("text", "explanation", "order")
+    fields = ("text", "explanation")   # order is automatic (see Question.save)
     extra = 0
     show_change_link = True  # choices are edited on the question's own page
 

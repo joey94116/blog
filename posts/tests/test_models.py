@@ -68,3 +68,21 @@ class AudienceModelTests(TestCase):
     def test_audience_absolute_url(self):
         from posts.models import Audience
         self.assertEqual(Audience.objects.get(slug="parents").get_absolute_url(), "/for/parents/")
+
+
+class QuestionOrderTests(TestCase):
+    def test_new_questions_are_numbered_after_existing_ones(self):
+        from posts.models import Question
+        from posts.tests.factories import make_post
+        post = make_post(slug="q")
+        a = Question.objects.create(post=post, text="一問目")
+        b = Question.objects.create(post=post, text="二問目")
+        c = Question.objects.create(post=post, text="三問目")
+        self.assertEqual([a.order, b.order, c.order], [1, 2, 3])
+        self.assertEqual(list(post.questions.values_list("text", flat=True)), ["一問目", "二問目", "三問目"])
+
+    def test_each_post_counts_separately(self):
+        from posts.models import Question
+        from posts.tests.factories import make_post
+        Question.objects.create(post=make_post(slug="a"), text="x")
+        self.assertEqual(Question.objects.create(post=make_post(slug="b"), text="y").order, 1)
