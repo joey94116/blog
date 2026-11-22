@@ -234,3 +234,11 @@ class AddQuestionFromPostTests(TestCase):
     def test_share_comes_after_translate(self):
         html = self.client.get(f"/admin/posts/post/{self.post.pk}/change/").content.decode()
         self.assertLess(html.index("data-translate-button"), html.index("<h2>Share</h2>"))
+
+    def test_no_save_and_continue_button(self):
+        for url in (f"/admin/posts/post/{self.post.pk}/change/", "/admin/posts/post/add/",
+                    f"/admin/posts/question/add/?post={self.post.pk}", "/admin/posts/category/add/",
+                    "/admin/posts/audience/add/"):
+            html = self.client.get(url).content.decode()
+            self.assertIn('name="_save"', html, url)
+            self.assertNotIn('name="_continue"', html, url)

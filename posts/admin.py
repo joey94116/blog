@@ -103,7 +103,11 @@ class TranslateAdminMixin:
         return super().response_change(request, obj)
 
     def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
-        extra_context = {**(extra_context or {}), "translate_enabled": bool(settings.GEMINI_API_KEY)}
+        extra_context = {
+            **(extra_context or {}),
+            "translate_enabled": bool(settings.GEMINI_API_KEY),
+            "show_save_and_continue": False,   # just Save / Save and add another
+        }
         response = super().changeform_view(request, object_id, form_url, extra_context)
         obj = getattr(request, "_translate_obj", None)
         if obj is not None:  # saved and committed; now it is safe to wait on Gemini
