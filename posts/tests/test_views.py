@@ -440,7 +440,7 @@ class HomeEntryTests(TestCase):
 class AboutPageTests(TestCase):
     def test_about_page_sections(self):
         r = self.client.get("/about/")
-        for heading in ("ご挨拶", "このサイトについて", "運営者"):
+        for heading in ("境界知能の主な特徴", "このサイトについて", "運営者"):
             self.assertContains(r, heading)
 
     def test_support_page(self):

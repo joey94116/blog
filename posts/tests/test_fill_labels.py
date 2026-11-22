@@ -31,3 +31,10 @@ class FillLabelTranslationsTests(TestCase):
     def test_unknown_rows_are_skipped(self):
         Audience.objects.create(slug="other", name_ja="その他")
         self.assertIn("skipped Audience 'other'", self.run_command())
+
+    def test_economy_category_matched_by_japanese_name(self):
+        from posts.models import Category
+        c = Category.objects.create(slug="keizai", name_ja="経済")
+        self.run_command()
+        c.refresh_from_db()
+        self.assertEqual((c.name_ko, c.name_zh_hant), ("경제", "經濟"))

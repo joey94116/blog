@@ -5,12 +5,59 @@
 <article class="article about">
   <header class="article-header">
     <h1 class="article-title">{% translate "境界知能とは？" %}</h1>
+    <p class="article-lead">{% translate "「少しゆっくりなだけ。一緒に歩めば、十分に前へ進めます。」" %}</p>
   </header>
   <div class="article-body">
-    <h2 id="greeting">{% translate "ご挨拶" %}</h2>
-    <p>{% blocktranslate trimmed %}
-      はじめまして。このサイトを見つけてくださり、ありがとうございます。毎日の暮らしの中には、人に相談するほどではないけれど、ひとりで抱えるには少し重い悩みがたくさんあります。そんな悩みに、小さな処方箋を届けられたらと思っています。
-    {% endblocktranslate %}</p>
+    <p>{% translate "境界知能（Borderline Intellectual Functioning）とは、標準化された知能検査（ウェクスラー知能検査など）において、知能指数（IQ）71〜84に該当する認知的特性を指します。" %}</p>
+    <p>{% translate "法的な知的障害の基準（IQ70以下）には該当しないものの、平均的な知能（IQ85〜115）よりはやや低いため、学びや社会適応にもう少し時間とサポートを必要とする状態です。そのため、韓国や英語圏などでは「スローラーナー（Slow Learner / ゆっくり学ぶ人）」とも呼ばれています。" %}</p>
+
+    <h2 id="distribution">{% translate "一目でわかる知能分布の基準" %}</h2>
+    <p>{% translate "統計上、全人口の約13.6％（およそ7人に1人）が境界知能の領域に属すると推定されています。私たちの身近な学校や職場など、どこにでも自然にいる隣人のような存在です。" %}</p>
+    <div class="support-table-wrap">
+      <table class="support-table">
+        <thead>
+          <tr>
+            <th scope="col">{% translate "区分" %}</th>
+            <th scope="col">{% translate "知能指数（IQ）" %}</th>
+            <th scope="col">{% translate "主な特徴" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-label="{% translate "区分" %}">{% translate "知的障害" %}</th>
+            <td data-label="{% translate "知能指数（IQ）" %}">{% translate "70以下" %}</td>
+            <td data-label="{% translate "主な特徴" %}">{% translate "療育手帳などの交付対象、日常生活全般における継続的な支援が必要" %}</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="{% translate "区分" %}">{% translate "境界知能" %}</th>
+            <td data-label="{% translate "知能指数（IQ）" %}">71〜84</td>
+            <td data-label="{% translate "主な特徴" %}">{% translate "定型発達と知的障害の境界領域、学習や社会適応に個別対応型の支援が必要" %}</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="{% translate "区分" %}">{% translate "平均知能" %}</th>
+            <td data-label="{% translate "知能指数（IQ）" %}">85〜115</td>
+            <td data-label="{% translate "主な特徴" %}">{% translate "一般的なスピードでの学習や社会生活の遂行が可能" %}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="features">{% translate "境界知能の主な特徴" %}</h2>
+    <p>{% translate "外見や日常的な会話だけでは周囲と変わらないように見えることが多いですが、細かな認知・社会的領域において次のような特徴が見られます。" %}</p>
+
+    <h3>{% translate "少しゆっくりな学びと理解（学習・認知）" %}</h3>
+    <p>{% translate "抽象的な概念を理解したり、複数の情報を同時に処理したりするのに時間がかかります。繰り返し練習すれば十分に身につけることができますが、進度の速い授業や応用中心の学習環境ではつまずきやすくなります。" %}</p>
+
+    <h3>{% translate "状況の把握とコミュニケーションの難しさ（社会性）" %}</h3>
+    <p>{% translate "言葉の裏にある意図や比喩、冗談を即座に理解することが難しく、友人関係や職場でのやり取りにおいて、本意ではなく誤解を招いてしまうことがあります。" %}</p>
+
+    <h3>{% translate "傷つきやすく萎縮しやすい心（情緒・自己肯定感）" %}</h3>
+    <p>{% translate "「努力が足りない」という周囲からの誤解や、度重なる失敗体験によって自己肯定感が低くなり、不安感や抑うつ傾向を抱えてしまうケースが少なくありません。" %}</p>
+
+    <h2 id="why-support">{% translate "なぜ私たちの関心と支援が必要なのでしょうか？" %}</h2>
+    <p>{% translate "境界知能のある人々は、現行法上の「障害者」として認定されないため、従来の障害者福祉や特別支援教育の対象から外れてしまうことが多くあります。一方で、一般の学校や職場では周囲と同じ基準やスピードを求められるため、制度と支援の狭間（グレーゾーン）に置かれやすい現状があります。" %}</p>
+    <p><strong>{% translate "しかし、境界知能は決して固定された限界ではありません。" %}</strong></p>
+    <p>{% translate "一人ひとりのペースを尊重する反復学習、目線を合わせたソーシャルスキルトレーニング（社会性訓練）、体系的な就労支援があれば、誰よりも誠実に自立し、社会の立派な一員として活躍することができます。" %}</p>
 
     <h2 id="about-site">{% translate "このサイトについて" %}</h2>
     <p>{% blocktranslate trimmed %}

@@ -18,6 +18,7 @@ CATEGORIES = {
     "study": ("学業", {"name": ("학업", "學業")}),
     "relationships": ("人間関係", {"name": ("인간관계", "人際關係")}),
     "life": ("生活", {"name": ("생활", "生活")}),
+    "economy": ("経済", {"name": ("경제", "經濟")}),   # added in the admin later; matched by name
 }
 AUDIENCES = {
     "self": ("本人", {"name": ("당사자", "本人"),
