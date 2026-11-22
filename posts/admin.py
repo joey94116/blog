@@ -12,6 +12,7 @@ from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseNotAllowed, HttpResponseRedirect, JsonResponse
 from django.urls import path, reverse
+from django.utils.html import format_html
 
 from posts.markdown import render_markdown
 from posts.models import Audience, Category, Choice, Post, Question
@@ -216,6 +217,17 @@ class QuestionAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin
         response = super().response_change(request, obj)
         return self._redirect_to_post(request, obj, response)
 
+    def delete_model(self, request, obj):
+        request._question_post_id = obj.post_id   # remembered for response_delete
+        super().delete_model(request, obj)
+
+    def response_delete(self, request, obj_display, obj_id):
+        response = super().response_delete(request, obj_display, obj_id)
+        post_id = getattr(request, "_question_post_id", None)
+        if post_id and response.status_code == 302:
+            return HttpResponseRedirect(reverse("admin:posts_post_change", args=[post_id]) + "#questions-group")
+        return response
+
     def _redirect_to_post(self, request, obj, response):
         if "_translate" in request.POST or "_continue" in request.POST or response.status_code != 302:
             return response
@@ -230,10 +242,18 @@ class QuestionInline(AnyLanguageAdminMixin, TranslationStackedInline):
     nested here)."""
     model = Question
     form = QuestionForm
-    fields = ("text", "choices_summary")   # order is automatic (see Question.save)
-    readonly_fields = ("choices_summary",)
+    fields = ("text", "choices_summary", "delete_button")   # order is automatic (see Question.save)
+    readonly_fields = ("choices_summary", "delete_button")
     extra = 0
     show_change_link = True  # choices are edited on the question's own page
+    can_delete = False       # the Delete button below replaces the "Delete?" checkbox
+
+    @admin.display(description="")
+    def delete_button(self, question):
+        if not question.pk:
+            return ""
+        url = reverse("admin:posts_question_delete", args=[question.pk])
+        return format_html('<a class="deletelink" href="{}">Delete this question</a>', url)
 
     def has_add_permission(self, request, obj=None):
         return False

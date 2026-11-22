@@ -218,3 +218,14 @@ class AddQuestionFromPostTests(TestCase):
     def test_post_translate_block_comes_after_the_questions(self):
         html = self.client.get(f"/admin/posts/post/{self.post.pk}/change/").content.decode()
         self.assertLess(html.index('id="questions-group"'), html.index("data-translate-button"))
+
+    def test_delete_button_removes_the_question_and_returns_to_the_post(self):
+        self.client.post(f"/admin/posts/question/add/?post={self.post.pk}", self.data(_save="Save"))
+        q = self.post.questions.get()
+        html = self.client.get(f"/admin/posts/post/{self.post.pk}/change/").content.decode()
+        self.assertIn(f'href="/admin/posts/question/{q.pk}/delete/">Delete this question</a>', html)
+        self.assertNotIn('name="questions-0-DELETE"', html)   # no checkbox any more
+        r = self.client.post(f"/admin/posts/question/{q.pk}/delete/", {"post": "yes"})
+        self.assertRedirects(r, f"/admin/posts/post/{self.post.pk}/change/#questions-group",
+                             fetch_redirect_response=False)
+        self.assertFalse(self.post.questions.exists())
