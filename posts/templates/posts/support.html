@@ -76,10 +76,50 @@
         </tbody>
       </table>
     </div>
-    <p class="support-note">{% translate "内容や受付時期は変わることがあります。利用する前に、各機関の公式サイトで最新の情報を確認してください。" %}</p>
 
     <h2 id="japan">{% translate "日本" %}</h2>
-    <p>{% translate "準備中です。" %}</p>
+    <div class="support-table-wrap">
+      <table class="support-table">
+        <thead>
+          <tr>
+            <th scope="col">{% translate "地域" %}</th>
+            <th scope="col">{% translate "機関・プログラム" %}</th>
+            <th scope="col">{% translate "対象" %}</th>
+            <th scope="col">{% translate "主な内容" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "全国" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://snabi.jp/ikou/13" target="_blank" rel="noopener">{% translate "就労移行支援" %}</a>
+              <span class="support-url">snabi.jp（{% translate "LITALICO仕事ナビ：東京都の事業所一覧" %}）</span>
+            </td>
+            <td data-label="{% translate "対象" %}">{% translate "一般企業への就職をめざす、障害のある方" %}</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "事業所に通いながら、働くための知識・スキルの訓練、職場実習、就職活動、就職後の定着までをサポート（利用は原則2年まで）" %}</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "全国" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://www.hellowork.mhlw.go.jp/" target="_blank" rel="noopener">{% translate "ハローワーク" %}</a>
+              <span class="support-url">hellowork.mhlw.go.jp（{% translate "厚生労働省" %}）</span>
+            </td>
+            <td data-label="{% translate "対象" %}">{% translate "仕事を探しているすべての方（障害のある方向けの専門窓口あり）" %}</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "職業相談、求人の紹介、障害者雇用枠の求人探しや応募の相談" %}</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "各都道府県" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://www.jeed.go.jp/location/chiiki/" target="_blank" rel="noopener">{% translate "地域障害者職業センター" %}</a>
+              <span class="support-url">jeed.go.jp（{% translate "高齢・障害・求職者雇用支援機構" %}）</span>
+            </td>
+            <td data-label="{% translate "対象" %}">{% translate "障害のある方と、その方を雇う（雇おうとする）事業主" %}</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "職業評価、就職に向けた準備支援、ジョブコーチによる職場での支援" %}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="support-note">{% translate "内容や受付時期は変わることがあります。利用する前に、各機関の公式サイトで最新の情報を確認してください。" %}</p>
   </div>
 </article>
 {% endblock %}
