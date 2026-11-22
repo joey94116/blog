@@ -608,3 +608,6 @@ body.zine {
   .zine .support-table th,
   .zine .support-table td { border-bottom: 0; }
 }
+/* Taiwan's first column is a heading (mincho); its links and notes stay in the body font. */
+.zine .support-table.is-programs .support-orig,
+.zine .support-table.is-programs .support-links { font-family: var(--sans); font-feature-settings: normal; }
