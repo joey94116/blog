@@ -578,7 +578,7 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 .quiz-progress { margin: 0 0 4px; color: var(--karecha); font-size: 13px; }
 
 .quiz-question {
-  margin: 0 0 20px;
+  margin: 0 0 4px;
   font-size: 17px;
   line-height: 1.8;
   font-feature-settings: "palt";
@@ -1162,3 +1162,6 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 .article-body a { text-decoration-color: var(--shu); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .article-body a:hover { color: var(--shu); }
 
+
+/* Fixed instruction under each quiz question. */
+.quiz-hint { margin: 0 0 20px; font-size: 13.5px; color: var(--karecha); }

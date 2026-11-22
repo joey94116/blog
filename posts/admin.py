@@ -187,16 +187,63 @@ class QuestionAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin
     form = QuestionForm
     list_display = ("text", "post")
     list_filter = ("post",)
-    exclude = ("order",)   # set automatically: new questions go last
+    # order is set automatically (new questions go last); the quiz shows a fixed
+    # "pick the right answer" line, so authors no longer write an explanation.
+    exclude = ("order", "explanation")
     inlines = [ChoiceInline]
+
+    # Questions are added from their post's page ("Add a question", which passes
+    # ?post=<id>), so the post is fixed here and saving goes back to that post.
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        field = form.base_fields["post"]
+        if obj is None and request.GET.get("post"):
+            # A disabled field takes its value from `initial`, also on submit.
+            field.initial = request.GET["post"]
+        if obj is not None or request.GET.get("post"):
+            field.disabled = True   # shown, but not changeable
+        return form
+
+    def _post_page(self, obj):
+        return reverse("admin:posts_post_change", args=[obj.post_id]) + "#questions-group"
+
+    def response_add(self, request, obj, post_url_continue=None):
+        response = super().response_add(request, obj, post_url_continue)
+        return self._redirect_to_post(request, obj, response)
+
+    def response_change(self, request, obj):
+        response = super().response_change(request, obj)
+        return self._redirect_to_post(request, obj, response)
+
+    def _redirect_to_post(self, request, obj, response):
+        if "_translate" in request.POST or "_continue" in request.POST or response.status_code != 302:
+            return response
+        if "_addanother" in request.POST:
+            return HttpResponseRedirect(reverse("admin:posts_question_add") + f"?post={obj.post_id}")
+        return HttpResponseRedirect(self._post_page(obj))
 
 
 class QuestionInline(AnyLanguageAdminMixin, TranslationStackedInline):
+    """The post page lists its questions with their choices; new questions are
+    added with the "Add a question" button (they need choices, which can't be
+    nested here)."""
     model = Question
     form = QuestionForm
-    fields = ("text", "explanation")   # order is automatic (see Question.save)
+    fields = ("text", "choices_summary")   # order is automatic (see Question.save)
+    readonly_fields = ("choices_summary",)
     extra = 0
     show_change_link = True  # choices are edited on the question's own page
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="Choices")
+    def choices_summary(self, question):
+        choices = list(question.choices.all())
+        if not choices:
+            return "No choices yet: open “Change” to add them (hidden from readers until then)."
+        return " / ".join(("✔ " if c.is_correct else "") + c.text for c in choices)
 
 
 @admin.register(Post)

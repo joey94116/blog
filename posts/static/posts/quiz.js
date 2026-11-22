@@ -45,6 +45,8 @@
       var heading = el("h3", "quiz-question", q.text);
       heading.tabIndex = -1;
       body.appendChild(heading);
+      // The same short instruction under every question (authors don't write one).
+      body.appendChild(el("p", "quiz-hint", siteT("quiz_pick")));
 
       var list = el("ul", "quiz-choices");
       var buttons = q.choices.map(function (choice) {

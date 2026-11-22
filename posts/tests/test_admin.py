@@ -127,3 +127,84 @@ class MarkdownEditorTests(TestCase):
     def test_preview_rejects_get(self):
         self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
         self.assertEqual(self.client.get(self.URL).status_code, 405)
+
+
+class QuestionFormFieldsTests(TestCase):
+    """Authors write only the question and its choices: no order, no explanation."""
+
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+
+    def test_question_page_has_no_order_or_explanation(self):
+        html = self.client.get("/admin/posts/question/add/").content.decode()
+        self.assertIn('name="text_ja"', html)
+        self.assertNotIn('name="explanation_', html)
+        self.assertNotIn('name="order"', html)
+
+    def test_post_page_question_rows_have_no_explanation(self):
+        html = self.client.get("/admin/posts/post/add/").content.decode()
+        self.assertNotIn("-explanation_", html)
+        self.assertNotIn('-order"', html)
+
+    def test_quiz_hint_text_is_provided(self):
+        import json, re
+        make_post(slug="h", status="published")
+        html = self.client.get("/p/h/?lang=zh-hant").content.decode()
+        strings = json.loads(re.search(r'<script id="js-i18n" type="application/json">(.*?)</script>', html).group(1))
+        self.assertEqual(strings["quiz_pick"], "選出正確的選項吧！")
+
+
+class AddQuestionFromPostTests(TestCase):
+    """Questions are added from their post: the post is filled in and locked,
+    and saving returns to the post."""
+
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
+        self.post = make_post(slug="quiz")
+
+    def data(self, **extra):
+        return {"text_ja": "どれが正しい？",
+                "choices-TOTAL_FORMS": "2", "choices-INITIAL_FORMS": "0",
+                "choices-MIN_NUM_FORMS": "0", "choices-MAX_NUM_FORMS": "1000",
+                "choices-0-text_ja": "正解", "choices-0-is_correct": "on",
+                "choices-1-text_ja": "不正解", **extra}
+
+    def test_post_page_has_the_add_button_and_no_empty_rows(self):
+        html = self.client.get(f"/admin/posts/post/{self.post.pk}/change/").content.decode()
+        self.assertIn(f'/admin/posts/question/add/?post={self.post.pk}', html)
+        # No blank inline rows: questions need choices, which only the question page has.
+        self.assertIn('name="questions-MAX_NUM_FORMS" value="0"', html)
+
+    def test_post_is_prefilled_and_locked(self):
+        html = self.client.get(f"/admin/posts/question/add/?post={self.post.pk}").content.decode()
+        self.assertRegex(html, r'<select name="post"[^>]*disabled')
+        self.assertIn(f'<option value="{self.post.pk}" selected>', html)
+
+    def test_save_returns_to_the_post(self):
+        r = self.client.post(f"/admin/posts/question/add/?post={self.post.pk}", self.data(_save="Save"))
+        self.assertRedirects(r, f"/admin/posts/post/{self.post.pk}/change/#questions-group",
+                             fetch_redirect_response=False)
+        self.assertEqual(self.post.questions.get().choices.count(), 2)
+
+    def test_save_and_add_another_keeps_the_post(self):
+        r = self.client.post(f"/admin/posts/question/add/?post={self.post.pk}", self.data(_addanother="1"))
+        self.assertRedirects(r, f"/admin/posts/question/add/?post={self.post.pk}", fetch_redirect_response=False)
+
+    def test_post_page_lists_choices_with_the_answer(self):
+        self.client.post(f"/admin/posts/question/add/?post={self.post.pk}", self.data(_save="Save"))
+        html = self.client.get(f"/admin/posts/post/{self.post.pk}/change/").content.decode()
+        self.assertIn("✔ 正解 / 不正解", html)
+
+    def test_post_with_existing_questions_still_saves(self):
+        self.client.post(f"/admin/posts/question/add/?post={self.post.pk}", self.data(_save="Save"))
+        q = self.post.questions.get()
+        r = self.client.post(f"/admin/posts/post/{self.post.pk}/change/", {
+            "slug": "quiz", "category": self.post.category_id, "status": "draft",
+            "title_ja": "題", "summary_ja": "概", "body_ja": "本文",
+            "questions-TOTAL_FORMS": "1", "questions-INITIAL_FORMS": "1",
+            "questions-MIN_NUM_FORMS": "0", "questions-MAX_NUM_FORMS": "0",
+            "questions-0-id": str(q.pk), "questions-0-post": str(self.post.pk),
+            "questions-0-text_ja": "書き直した問題", "_save": "Save"})
+        self.assertEqual(r.status_code, 302, r.content.decode()[:300])
+        q.refresh_from_db()
+        self.assertEqual(q.text_ja, "書き直した問題")
