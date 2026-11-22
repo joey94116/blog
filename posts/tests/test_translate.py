@@ -115,17 +115,37 @@ class CallGeminiTests(TestCase):
         return urllib.error.HTTPError("u", code, "busy", {}, io.BytesIO(b"{}"))
 
     @override_settings(GEMINI_FALLBACK_MODEL="gemini-lite")
-    def test_retries_then_falls_back_when_overloaded(self):
+    def test_busy_main_model_goes_straight_to_the_fallback(self):
         ok = self.reply([{"text": '{"ko": {}}'}])
-        # main model: 3 x 503, fallback: 429 then success
-        effects = [self.busy(), self.busy(), self.busy(), self.busy(429), ok]
+        # main model: one 503 only; fallback: 429, then success
+        effects = [self.busy(), self.busy(429), ok]
         with mock.patch("urllib.request.urlopen", side_effect=effects) as urlopen, \
                 mock.patch("posts.translate.time.sleep") as sleep:
             self.assertEqual(call_gemini({}, "ja", ["ko"]), {"ko": {}})
         urls = [c.args[0].full_url for c in urlopen.call_args_list]
         self.assertEqual([u.split("/models/")[1].split(":")[0] for u in urls],
-                         ["gemini-test"] * 3 + ["gemini-lite"] * 2)
-        self.assertEqual([c.args[0] for c in sleep.call_args_list], [0, 3, 8, 0, 3])
+                         ["gemini-test", "gemini-lite", "gemini-lite"])
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [0, 0, 2])
+        self.assertEqual(urlopen.call_args_list[0].kwargs["timeout"], 20)   # short leash on the main model
+
+    @override_settings(GEMINI_FALLBACK_MODEL="gemini-lite")
+    def test_a_hanging_main_model_counts_as_busy(self):
+        ok = self.reply([{"text": '{"ko": {}}'}])
+        with mock.patch("urllib.request.urlopen", side_effect=[TimeoutError("timed out"), ok]) as urlopen, \
+                mock.patch("posts.translate.time.sleep"):
+            self.assertEqual(call_gemini({}, "ja", ["ko"]), {"ko": {}})
+        self.assertEqual(urlopen.call_count, 2)
+
+    @override_settings(GEMINI_FALLBACK_MODEL="gemini-lite")
+    def test_stops_at_the_deadline(self):
+        import itertools
+        clock = itertools.count(0, 40)   # each attempt "takes" 40 s
+        with mock.patch("urllib.request.urlopen", side_effect=lambda *a, **k: (_ for _ in ()).throw(self.busy())) as urlopen, \
+                mock.patch("posts.translate.time.sleep"), \
+                mock.patch("posts.translate.time.monotonic", side_effect=lambda: next(clock)):
+            with self.assertRaisesMessage(TranslationError, "Your changes are saved"):
+                call_gemini({}, "ja", ["ko"])
+        self.assertLess(urlopen.call_count, 3)
 
     @override_settings(GEMINI_FALLBACK_MODEL="gemini-lite")
     def test_gives_a_friendly_error_when_still_busy(self):

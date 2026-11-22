@@ -2,7 +2,6 @@
 {% block extrahead %}{{ block.super }}{% include "admin/posts/_lang_bar_head.html" %}{% include "admin/posts/_md_editor_head.html" %}{% endblock %}
 {% block after_field_sets %}
 {{ block.super }}
-{% include "admin/posts/_translate_block.html" with translate_note="Questions and choices are translated too." %}
 {% if original and preview_langs %}
 <fieldset class="module aligned">
   <h2>Preview</h2>
@@ -39,4 +38,6 @@
 {% else %}
 <p class="help">Save the post first; then you can add quiz questions to it.</p>
 {% endif %}
+{# Translate comes after the questions and their choices: it translates them too. #}
+{% include "admin/posts/_translate_block.html" with translate_note="Questions and choices are translated too." %}
 {% endblock %}

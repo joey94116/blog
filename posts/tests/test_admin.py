@@ -208,3 +208,13 @@ class AddQuestionFromPostTests(TestCase):
         self.assertEqual(r.status_code, 302, r.content.decode()[:300])
         q.refresh_from_db()
         self.assertEqual(q.text_ja, "書き直した問題")
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    def test_translate_block_comes_after_the_choices(self):
+        html = self.client.get(f"/admin/posts/question/add/?post={self.post.pk}").content.decode()
+        self.assertLess(html.index('id="choices-group"'), html.index("data-translate-button"))
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    def test_post_translate_block_comes_after_the_questions(self):
+        html = self.client.get(f"/admin/posts/post/{self.post.pk}/change/").content.decode()
+        self.assertLess(html.index('id="questions-group"'), html.index("data-translate-button"))

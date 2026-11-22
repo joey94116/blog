@@ -10,6 +10,7 @@ A post brings its questions and choices along; a question brings its choices.
 import difflib
 import json
 import re
+import socket
 import time
 import urllib.error
 import urllib.request
@@ -116,7 +117,13 @@ class TranslationError(Exception):
 # Gemini answers these when it is overloaded or rate-limiting; they usually
 # clear within seconds, so they are retried (and then tried on the fallback model).
 RETRYABLE = {429, 500, 503}
-RETRY_WAITS = (3, 8)  # seconds to wait before the 2nd and 3rd attempt on a model
+# When the main model is overloaded it can hang for ~60 s before saying 503, while
+# the fallback answers in ~5 s. So: one short try on the main model, then the
+# fallback (twice), all inside one deadline so the admin page never times out.
+#   (model, seconds to wait first, seconds to allow for the request)
+ATTEMPTS = (("main", 0, 20), ("fallback", 0, 30), ("fallback", 2, 30))
+ATTEMPTS_WITHOUT_FALLBACK = (("main", 0, 25), ("main", 2, 30))
+DEADLINE = 75  # seconds for the whole translation, retries included
 
 
 class _Busy(Exception):
@@ -174,20 +181,23 @@ def _ask_gemini(system: str, payload: dict) -> dict:
         "contents": [{"role": "user", "parts": [{"text": json.dumps(payload, ensure_ascii=False)}]}],
         "generationConfig": {"responseMimeType": "application/json"},
     }
-    models = [settings.GEMINI_MODEL]
-    if settings.GEMINI_FALLBACK_MODEL and settings.GEMINI_FALLBACK_MODEL not in models:
-        models.append(settings.GEMINI_FALLBACK_MODEL)
+    fallback = settings.GEMINI_FALLBACK_MODEL
+    if fallback and fallback != settings.GEMINI_MODEL:
+        names, attempts = {"main": settings.GEMINI_MODEL, "fallback": fallback}, ATTEMPTS
+    else:
+        names, attempts = {"main": settings.GEMINI_MODEL}, ATTEMPTS_WITHOUT_FALLBACK
     data = None
-    for model in models:
-        for wait in (0, *RETRY_WAITS):
-            time.sleep(wait)
-            try:
-                data = _post(model, body, key)
-                break
-            except _Busy:
-                continue
-        if data is not None:
+    start = time.monotonic()
+    for role, wait, allowed in attempts:
+        left = DEADLINE - (time.monotonic() - start) - wait
+        if left < 5:
             break
+        time.sleep(wait)
+        try:
+            data = _post(names[role], body, key, timeout=min(allowed, left))
+            break
+        except _Busy:
+            continue
     if data is None:
         raise TranslationError(
             "Gemini is overloaded right now (it said: busy / try again later). "
@@ -204,7 +214,7 @@ def _ask_gemini(system: str, payload: dict) -> dict:
     return result
 
 
-def _post(model: str, body: dict, key: str) -> dict:
+def _post(model: str, body: dict, key: str, timeout: float = 30) -> dict:
     req = urllib.request.Request(
         ENDPOINT.format(model=model),
         data=json.dumps(body).encode(),
@@ -212,14 +222,18 @@ def _post(model: str, body: dict, key: str) -> dict:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.load(resp)
+    except (TimeoutError, socket.timeout) as e:
+        raise _Busy("timeout") from e      # too slow: move on to the next attempt
     except urllib.error.HTTPError as e:
         if e.code in RETRYABLE:
             raise _Busy(e.code) from e
         detail = e.read().decode(errors="replace")[:300]
         raise TranslationError(f"Gemini returned HTTP {e.code}: {detail}") from e
-    except (urllib.error.URLError, TimeoutError) as e:
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, (TimeoutError, socket.timeout)):
+            raise _Busy("timeout") from e
         raise TranslationError(f"Could not reach Gemini: {e}") from e
 
 
