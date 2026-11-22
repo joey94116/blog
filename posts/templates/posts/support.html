@@ -8,93 +8,74 @@
   </header>
   <div class="article-body">
     <h2 id="taiwan">{% translate "台湾" %}</h2>
-    <p>{% translate "台湾には、境界知能（IQ70〜85程度）に特化した全国共通の支援制度は、現時点ではありません。ただし、教育部・衛生福利部・労働部などが行う教育支援、心理相談、就労支援、福祉制度を利用できる場合があります。" %}</p>
-    {% comment %}Taiwan: one row per programme (all nationwide), so the first column is the
-    programme instead of a region. The last column says how it applies to borderline
-    intellectual functioning. The original Chinese name is shown to non-Chinese readers.{% endcomment %}
+    {% comment %}Same layout as Korea and Japan. The original Chinese name is shown
+    next to the address for readers of the Japanese and Korean pages.{% endcomment %}
     <div class="support-table-wrap">
-      <table class="support-table is-programs">
+      <table class="support-table">
         <thead>
           <tr>
-            <th scope="col">{% translate "制度" %}</th>
+            <th scope="col">{% translate "地域" %}</th>
+            <th scope="col">{% translate "機関・プログラム" %}</th>
             <th scope="col">{% translate "対象" %}</th>
             <th scope="col">{% translate "主な内容" %}</th>
-            <th scope="col">{% translate "境界知能の人の場合" %}</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row" data-label="{% translate "制度" %}">
-              {% translate "国民小・中学校の学習支援" %}
-              {% if LANGUAGE_CODE != "zh-hant" %}<span class="support-orig" lang="zh-Hant">國民小學及國民中學學生學習扶助</span>{% endif %}
-              <ul class="support-links">
-                <li><a href="https://exam.k12ea.gov.tw/tbt_html/" target="_blank" rel="noopener">{% translate "学習支援の評価プラットフォーム（教育部）" %}</a><span class="support-url">exam.k12ea.gov.tw</span></li>
-              </ul>
-            </th>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "全国" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://exam.k12ea.gov.tw/tbt_html/" target="_blank" rel="noopener">{% translate "国民小・中学校の学習支援" %}</a>
+              <span class="support-url">exam.k12ea.gov.tw{% if LANGUAGE_CODE != "zh-hant" %}（<span lang="zh-Hant">國民小學及國民中學學生學習扶助</span>）{% endif %}</span>
+            </td>
             <td data-label="{% translate "対象" %}">{% translate "学習につまずきがあり、選定基準を満たす小・中学生" %}</td>
-            <td data-label="{% translate "主な内容" %}"><ul class="support-points"><li>{% translate "国語（中国語）・数学・英語などの補習" %}</li><li>{% translate "学習到達度の評価" %}</li><li>{% translate "学習状況に合わせた少人数指導・補充学習" %}</li></ul></td>
-            <td data-label="{% translate "境界知能の人の場合" %}">{% translate "障害の認定を受けていなくても、対象になる可能性があります。" %}</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "国語・数学・英語などの補習と、学習到達度の評価" %}</td>
           </tr>
           <tr>
-            <th scope="row" data-label="{% translate "制度" %}">
-              {% translate "特別支援教育" %}
-              {% if LANGUAGE_CODE != "zh-hant" %}<span class="support-orig" lang="zh-Hant">特殊教育</span>{% endif %}
-              <ul class="support-links">
-                <li><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0080065" target="_blank" rel="noopener">{% translate "特別支援教育の鑑定規則（全國法規資料庫）" %}</a><span class="support-url">law.moj.gov.tw</span></li>
-              </ul>
-            </th>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "全国" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0080065" target="_blank" rel="noopener">{% translate "特別支援教育" %}</a>
+              <span class="support-url">law.moj.gov.tw{% if LANGUAGE_CODE != "zh-hant" %}（<span lang="zh-Hant">特殊教育</span>）{% endif %}</span>
+            </td>
             <td data-label="{% translate "対象" %}">{% translate "特別支援教育の鑑定で認定された児童・生徒" %}</td>
-            <td data-label="{% translate "主な内容" %}"><ul class="support-points"><li>{% translate "資源班での個別・少人数指導" %}</li><li>{% translate "個別教育計画（IEP）の作成" %}</li><li>{% translate "学習内容・教材・授業方法の調整" %}</li><li>{% translate "学校生活や人間関係への適応支援" %}</li></ul></td>
-            <td data-label="{% translate "境界知能の人の場合" %}">{% translate "境界知能だけでは対象になりません。知的機能・適応行動・学習の困難などを総合的に評価し、認定基準を満たす必要があります。" %}</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "資源班での個別指導、個別教育計画（IEP）、学習・学校生活の支援" %}</td>
           </tr>
           <tr>
-            <th scope="row" data-label="{% translate "制度" %}">
-              {% translate "青壮年世代のメンタルヘルス支援" %}
-              {% if LANGUAGE_CODE != "zh-hant" %}<span class="support-orig" lang="zh-Hant">15-45歲青壯世代心理健康支持方案</span>{% endif %}
-              <ul class="support-links">
-                <li><a href="https://sps.mohw.gov.tw/mhs" target="_blank" rel="noopener">{% translate "青壮年世代メンタルヘルス支援（衛生福利部）" %}</a><span class="support-url">sps.mohw.gov.tw/mhs</span></li>
-              </ul>
-            </th>
-            <td data-label="{% translate "対象" %}">{% translate "15〜45歳で心理相談を希望する人（健保カードを持つ外国籍の人も含む）" %}</td>
-            <td data-label="{% translate "主な内容" %}"><ul class="support-points"><li>{% translate "年3回までのカウンセリング費用を補助" %}</li><li>{% translate "臨床心理士・カウンセリング心理士による相談" %}</li><li>{% translate "学業・仕事・人間関係・家庭の悩みへの対応" %}</li><li>{% translate "必要に応じて医療機関を紹介" %}</li></ul></td>
-            <td data-label="{% translate "境界知能の人の場合" %}">{% translate "障害の認定がなくても利用できます。登録料などが別にかかる場合があります。" %}</td>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "全国" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://sps.mohw.gov.tw/mhs" target="_blank" rel="noopener">{% translate "青壮年世代のメンタルヘルス支援" %}</a>
+              <span class="support-url">sps.mohw.gov.tw/mhs{% if LANGUAGE_CODE != "zh-hant" %}（<span lang="zh-Hant">15-45歲青壯世代心理健康支持方案</span>）{% endif %}</span>
+            </td>
+            <td data-label="{% translate "対象" %}">{% translate "15〜45歳で心理相談を希望する人" %}</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "年3回までのカウンセリング費用を補助" %}</td>
           </tr>
           <tr>
-            <th scope="row" data-label="{% translate "制度" %}">
-              {% translate "公的な就労支援・職業訓練" %}
-              {% if LANGUAGE_CODE != "zh-hant" %}<span class="support-orig" lang="zh-Hant">台灣就業通</span>{% endif %}
-              <ul class="support-links">
-                <li><a href="https://www.taiwanjobs.gov.tw/" target="_blank" rel="noopener">{% translate "台灣就業通（労働部）" %}</a><span class="support-url">taiwanjobs.gov.tw</span></li>
-                <li><a href="https://course.taiwanjobs.gov.tw/" target="_blank" rel="noopener">{% translate "職業訓練コースを探す" %}</a><span class="support-url">course.taiwanjobs.gov.tw</span></li>
-              </ul>
-            </th>
-            <td data-label="{% translate "対象" %}">{% translate "仕事を探している人、失業中の人、転職したい人（サービスごとに条件があります）" %}</td>
-            <td data-label="{% translate "主な内容" %}"><ul class="support-points"><li>{% translate "就職相談と職業紹介" %}</li><li>{% translate "求職者と企業のマッチング" %}</li><li>{% translate "職業訓練コースの紹介" %}</li><li>{% translate "条件に応じた訓練費用の補助" %}</li></ul></td>
-            <td data-label="{% translate "境界知能の人の場合" %}">{% translate "障害の認定がなくても、一般の求職者として利用できます。ただし、境界知能の特性に合わせた個別支援があるとは限りません。" %}</td>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "全国" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://www.taiwanjobs.gov.tw/" target="_blank" rel="noopener">{% translate "公的な就労支援・職業訓練" %}</a>
+              <span class="support-url">taiwanjobs.gov.tw{% if LANGUAGE_CODE != "zh-hant" %}（<span lang="zh-Hant">台灣就業通</span>）{% endif %}</span>
+              <a href="https://course.taiwanjobs.gov.tw/" target="_blank" rel="noopener">{% translate "職業訓練コースを探す" %}</a>
+              <span class="support-url">course.taiwanjobs.gov.tw</span>
+            </td>
+            <td data-label="{% translate "対象" %}">{% translate "仕事を探している人、転職したい人" %}</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "就職相談、職業紹介、職業訓練コースの紹介" %}</td>
           </tr>
           <tr>
-            <th scope="row" data-label="{% translate "制度" %}">
-              {% translate "障害者の職業リハビリテーション" %}
-              {% if LANGUAGE_CODE != "zh-hant" %}<span class="support-orig" lang="zh-Hant">身心障礙者職業重建服務</span>{% endif %}
-              <ul class="support-links">
-                <li><a href="https://laws.mol.gov.tw/FLAW/FLAWDAT0202.aspx?id=FL082196" target="_blank" rel="noopener">{% translate "職業リハビリテーションの実施計画（労働部）" %}</a><span class="support-url">laws.mol.gov.tw</span></li>
-              </ul>
-            </th>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "全国" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://laws.mol.gov.tw/FLAW/FLAWDAT0202.aspx?id=FL082196" target="_blank" rel="noopener">{% translate "障害者の職業リハビリテーション" %}</a>
+              <span class="support-url">laws.mol.gov.tw{% if LANGUAGE_CODE != "zh-hant" %}（<span lang="zh-Hant">身心障礙者職業重建服務</span>）{% endif %}</span>
+            </td>
             <td data-label="{% translate "対象" %}">{% translate "身心障礙證明を持つ人など、制度の条件を満たす人" %}</td>
-            <td data-label="{% translate "主な内容" %}"><ul class="support-points"><li>{% translate "職業適性の評価（職業輔導評量）" %}</li><li>{% translate "能力や適性に合わせた職業訓練" %}</li><li>{% translate "支援付き就労（支持性就業）" %}</li><li>{% translate "職場環境・仕事内容の調整と、就職後の定着支援" %}</li></ul></td>
-            <td data-label="{% translate "境界知能の人の場合" %}">{% translate "原則として障害の認定など、各サービスの条件を満たす必要があります。境界知能だけで自動的に対象になるわけではありません。" %}</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "職業評価、職業訓練、支援付き就労（支持性就業）" %}</td>
           </tr>
           <tr>
-            <th scope="row" data-label="{% translate "制度" %}">
-              {% translate "障害者福祉・生活支援" %}
-              {% if LANGUAGE_CODE != "zh-hant" %}<span class="support-orig" lang="zh-Hant">身心障礙者福利與支持服務</span>{% endif %}
-              <ul class="support-links">
-                <li><a href="https://dpws.sfaa.gov.tw/" target="_blank" rel="noopener">{% translate "身心障礙服務入口網（衛生福利部社會及家庭署）" %}</a><span class="support-url">dpws.sfaa.gov.tw</span></li>
-              </ul>
-            </th>
-            <td data-label="{% translate "対象" %}">{% translate "身心障礙證明を持ち、各サービスの条件を満たす人" %}</td>
-            <td data-label="{% translate "主な内容" %}"><ul class="support-points"><li>{% translate "生活費の経済的支援" %}</li><li>{% translate "生活能力や社会参加を支えるサービス" %}</li><li>{% translate "福祉用具・補助機器の支援" %}</li><li>{% translate "地域での生活支援" %}</li></ul></td>
-            <td data-label="{% translate "境界知能の人の場合" %}">{% translate "障害者手帳にあたる「身心障礙證明」は、心身の機能・日常生活・社会参加の状況から判定されます。基準を満たさないと利用できない場合があります。" %}</td>
+            <th scope="row" data-label="{% translate "地域" %}">{% translate "全国" %}</th>
+            <td data-label="{% translate "機関・プログラム" %}">
+              <a href="https://dpws.sfaa.gov.tw/" target="_blank" rel="noopener">{% translate "障害者福祉・生活支援" %}</a>
+              <span class="support-url">dpws.sfaa.gov.tw{% if LANGUAGE_CODE != "zh-hant" %}（<span lang="zh-Hant">身心障礙者福利與支持服務</span>）{% endif %}</span>
+            </td>
+            <td data-label="{% translate "対象" %}">{% translate "身心障礙證明を持つ人" %}</td>
+            <td data-label="{% translate "主な内容" %}">{% translate "生活費の支援、福祉用具、地域での生活支援" %}</td>
           </tr>
         </tbody>
       </table>

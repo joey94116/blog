@@ -1162,11 +1162,3 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 .article-body a { text-decoration-color: var(--shu); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .article-body a:hover { color: var(--shu); }
 
-/* Taiwan: programmes instead of regions, so the first column is wider and holds links. */
-.support-table.is-programs tr > :first-child { width: 22%; }
-.support-table.is-programs tbody th { white-space: normal; }
-.support-orig { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--karecha); }
-.support-table.is-programs .support-links { margin-top: 8px; font-weight: 400; }
-.support-table.is-programs .support-links a { font-size: 13.5px; }
-.article-body .support-points { margin: 0; padding-left: 1.1em; }
-.article-body .support-points li { margin: 0 0 2px; }
