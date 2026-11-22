@@ -11,6 +11,20 @@
   </div>
 </fieldset>
 {% endif %}
+{% endblock %}
+{% block after_related_objects %}
+{{ block.super }}
+{% if original %}
+<p class="add-question-row">
+  <a class="button" href="{% url 'admin:posts_question_add' %}?post={{ original.pk }}">+ Add a question</a>
+  <span class="help">Opens a question form for this post, with its answer choices. Saving brings you back here.</span>
+</p>
+{% else %}
+<p class="help">Save the post first; then you can add quiz questions to it.</p>
+{% endif %}
+{# Translate comes after the questions and their choices: it translates them too. #}
+{% include "admin/posts/_translate_block.html" with translate_note="Questions and choices are translated too." %}
+{# Share comes last: the finished post's link and QR code. #}
 {% if original and share_url %}
 <fieldset class="module aligned">
   <h2>Share</h2>
@@ -27,17 +41,4 @@
   {% if original.status != "published" %}<p class="help">Draft QR codes only open for logged-in staff. Share it after publishing.</p>{% endif %}
 </fieldset>
 {% endif %}
-{% endblock %}
-{% block after_related_objects %}
-{{ block.super }}
-{% if original %}
-<p class="add-question-row">
-  <a class="button" href="{% url 'admin:posts_question_add' %}?post={{ original.pk }}">+ Add a question</a>
-  <span class="help">Opens a question form for this post, with its answer choices. Saving brings you back here.</span>
-</p>
-{% else %}
-<p class="help">Save the post first; then you can add quiz questions to it.</p>
-{% endif %}
-{# Translate comes after the questions and their choices: it translates them too. #}
-{% include "admin/posts/_translate_block.html" with translate_note="Questions and choices are translated too." %}
 {% endblock %}

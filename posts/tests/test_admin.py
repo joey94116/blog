@@ -229,3 +229,8 @@ class AddQuestionFromPostTests(TestCase):
         self.assertRedirects(r, f"/admin/posts/post/{self.post.pk}/change/#questions-group",
                              fetch_redirect_response=False)
         self.assertFalse(self.post.questions.exists())
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    def test_share_comes_after_translate(self):
+        html = self.client.get(f"/admin/posts/post/{self.post.pk}/change/").content.decode()
+        self.assertLess(html.index("data-translate-button"), html.index("<h2>Share</h2>"))
