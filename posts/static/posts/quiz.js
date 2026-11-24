@@ -1,4 +1,66 @@
 // 理解度チェック: client-side single-choice quiz shown in a modal dialog.
+
+// Confetti for a perfect score: a short burst of paper pieces on a canvas.
+// A modal <dialog> is drawn above the whole page, so the canvas is opened as a
+// popover, which goes on top of the dialog and covers the full screen.
+// (Browsers without popovers get it inside the dialog instead.)
+// Skipped when the reader prefers reduced motion.
+function confetti(host) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var canvas = document.createElement("canvas");
+  canvas.className = "quiz-confetti";
+  canvas.setAttribute("aria-hidden", "true");
+  var popover = typeof canvas.showPopover === "function";
+  if (popover) {
+    canvas.setAttribute("popover", "manual");
+    document.body.appendChild(canvas);
+    canvas.showPopover();
+  } else {
+    host.appendChild(canvas);
+  }
+  var ctx = canvas.getContext("2d");
+  var ratio = window.devicePixelRatio || 1;
+  var w = window.innerWidth, h = window.innerHeight;
+  canvas.width = w * ratio; canvas.height = h * ratio;
+  ctx.scale(ratio, ratio);
+
+  // Bright party colours, the same in every theme (they show on light and dark).
+  var colors = ["#FF3B5C", "#FF9F1C", "#FFD60A", "#2EC4B6", "#3A86FF", "#8338EC", "#FF5DA2", "#06D6A0"];
+
+  var pieces = [];
+  for (var i = 0; i < 160; i++) {
+    var fromLeft = i % 2 === 0;               // two bursts, from the lower corners
+    pieces.push({
+      x: fromLeft ? w * 0.1 : w * 0.9,
+      y: h * 0.85,
+      vx: (fromLeft ? 1 : -1) * (3 + Math.random() * 7),
+      vy: -(9 + Math.random() * 9),
+      size: 6 + Math.random() * 6,
+      spin: Math.random() * Math.PI,
+      vspin: (Math.random() - 0.5) * 0.4,
+      color: colors[Math.floor(Math.random() * colors.length)],   // every colour on both sides
+    });
+  }
+  var start = performance.now(), DURATION = 2600;
+  function frame(now) {
+    var t = now - start;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = t > DURATION - 600 ? Math.max(0, (DURATION - t) / 600) : 1;   // fade at the end
+    pieces.forEach(function (p) {
+      p.vy += 0.32; p.vx *= 0.99;             // gravity and a little air
+      p.x += p.vx; p.y += p.vy; p.spin += p.vspin;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.spin);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2 * (0.4 + Math.abs(Math.sin(p.spin))));
+      ctx.restore();
+    });
+    if (t < DURATION) requestAnimationFrame(frame);
+    else { if (popover) canvas.hidePopover(); canvas.remove(); }
+  }
+  requestAnimationFrame(frame);
+}
 // Nothing is stored.
 (function () {
   "use strict";
@@ -120,6 +182,7 @@
     function showResult() {
       body.replaceChildren();
       result.replaceChildren();
+      if (total > 0 && correctCount === total) confetti(dialog);   // full marks
 
       var seal = el("div", "seal");
       seal.setAttribute("aria-hidden", "true");

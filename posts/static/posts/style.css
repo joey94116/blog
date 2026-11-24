@@ -1165,3 +1165,10 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 
 /* Fixed instruction under each quiz question. */
 .quiz-hint { margin: 0 0 20px; font-size: 13.5px; color: var(--karecha); }
+
+/* Perfect-score confetti (quiz.js): covers the screen, never blocks clicks. */
+.quiz-confetti {
+  position: fixed; inset: 0; width: 100vw; height: 100vh;
+  margin: 0; padding: 0; border: 0; background: transparent; overflow: visible;   /* undo popover defaults */
+  pointer-events: none; z-index: 10;
+}
