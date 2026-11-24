@@ -485,13 +485,15 @@ body.zine {
 .zine .quiz {
   max-width: 36em;
   margin: 72px auto 0;
-  padding: 28px 32px 32px;
-  background: var(--sheet);
-  border: 0;
-  border-top: 3px solid var(--ink);
-  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 26px 30px;
+  background: var(--mustard-tint);
+  border: 1.5px dashed var(--ink);
+  border-radius: var(--radius);
 }
+.zine .quiz-stamp { border-color: var(--ink); background: var(--sheet); color: var(--ink); }
+.zine .quiz-stamp b { font-family: var(--mark); font-weight: 400; color: var(--mustard); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; }
 .zine .quiz-heading { font-family: var(--serif); font-size: 21px; }
+.zine .quiz .quiz-start { padding: 13px 34px; font-size: 16px; white-space: nowrap; }
 .zine .quiz-lead { color: var(--ink-soft); }
 .zine .quiz-start,
 .zine .quiz-next,
@@ -581,7 +583,7 @@ body.zine {
 
   .zine .article-title { font-size: 26px; }
   .zine .audience-tags { margin-left: 0; }
-  .zine .quiz { padding: 24px 20px 28px; }
+  .zine .quiz { padding: 22px 20px; }
 
   .z-footer { grid-template-columns: 1fr; padding: 28px 16px 40px; }
   .z-footer-meta { justify-items: start; }

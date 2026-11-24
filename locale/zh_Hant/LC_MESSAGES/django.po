@@ -57,9 +57,6 @@ msgstr "查看結果"
 msgid "次の問題"
 msgstr "下一題"
 
-msgid "読了"
-msgstr "讀畢"
-
 #, python-format
 msgid "%(n)s問中%(c)s問正解"
 msgstr "%(n)s 題中答對 %(c)s 題"
@@ -524,3 +521,9 @@ msgstr "只要有尊重每個人步調的反覆學習、站在對方角度的社
 
 msgid "正しい選択肢を選びましょう！"
 msgstr "選出正確的選項吧！"
+
+msgid "問"
+msgstr "題"
+
+msgid "完了"
+msgstr "完成"

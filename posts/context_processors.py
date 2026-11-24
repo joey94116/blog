@@ -56,7 +56,7 @@ def js_strings() -> dict:
         "quiz_correct": _("正解"),
         "quiz_see_result": _("結果を見る"),
         "quiz_next": _("次の問題"),
-        "quiz_seal": _("読了"),
+        "quiz_seal": _("完了"),
         "quiz_score": _("%(n)s問中%(c)s問正解"),
         "quiz_retry": _("もう一度"),
         "quiz_pick": _("正しい選択肢を選びましょう！"),

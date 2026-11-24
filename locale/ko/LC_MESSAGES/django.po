@@ -57,9 +57,6 @@ msgstr "결과 보기"
 msgid "次の問題"
 msgstr "다음 문제"
 
-msgid "読了"
-msgstr "완독"
-
 #, python-format
 msgid "%(n)s問中%(c)s問正解"
 msgstr "%(n)s문제 중 %(c)s문제 정답"
@@ -538,3 +535,9 @@ msgstr ""
 
 msgid "正しい選択肢を選びましょう！"
 msgstr "정답을 골라 보세요!"
+
+msgid "問"
+msgstr "문제"
+
+msgid "完了"
+msgstr "완료"

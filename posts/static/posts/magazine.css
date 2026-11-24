@@ -500,7 +500,9 @@ body.mag {
 .mag .category-tabs a[aria-current="page"] { background: var(--ink); color: var(--paper); }
 .mag .card { border: var(--rule); border-radius: var(--card-radius); }
 .mag .card-cover { border-bottom: var(--rule); }
-.mag .quiz { border: var(--rule); border-radius: 28px; background: var(--paper); }
+.mag .quiz { border: 1.5px dashed var(--ink); border-radius: 28px; background: var(--paper); }
+.mag .quiz-stamp { border-color: var(--ink); color: var(--ink); background: var(--paper); }
+.mag .quiz-stamp b { font-family: var(--display); font-weight: 400; color: var(--sun); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; }
 .mag .quiz-start, .mag .quiz-next { border-radius: 999px; }
 .mag .card-grid,
 .mag .category-section { max-width: none; }

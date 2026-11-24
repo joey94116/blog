@@ -1,6 +1,11 @@
 {% load i18n %}<section class="quiz" data-quiz aria-labelledby="quiz-heading">
-  <h2 id="quiz-heading" class="quiz-heading">{% translate "理解度チェック" %}</h2>
-  <p class="quiz-lead">{% blocktranslate with n=quiz|length %}全{{ n }}問。読んだ内容を確かめてみましょう。{% endblocktranslate %}</p>
+  {% comment %}The box at the end of the post: a round stamp with the number of questions
+  (it matches the 完了 stamp at the end of the quiz), the title, and the start button.{% endcomment %}
+  <span class="quiz-stamp" aria-hidden="true"><b>{{ quiz|length }}</b>{% translate "問" %}</span>
+  <div class="quiz-intro">
+    <h2 id="quiz-heading" class="quiz-heading">{% translate "理解度チェック" %}</h2>
+    <p class="quiz-lead">{% blocktranslate with n=quiz|length %}全{{ n }}問。読んだ内容を確かめてみましょう。{% endblocktranslate %}</p>
+  </div>
   {{ quiz|json_script:"quiz-data" }}
   <button type="button" class="quiz-start" data-quiz-start hidden>{% translate "はじめる" %}</button>
   <dialog class="quiz-dialog" data-quiz-dialog aria-labelledby="quiz-dialog-title">

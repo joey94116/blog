@@ -542,11 +542,39 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 
 /* ---------- 理解度チェック ---------- */
 
+/* The quiz box at the end of a post: stamp | title + lead | start button,
+   inside a dashed "cut here" border like the quiz slip of a school handout. */
 .quiz {
   position: relative;
-  margin-top: 88px;
-  padding-top: 20px;
-  border-top: 1px solid var(--kogecha);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 72px;
+  padding: 26px 30px;
+  border: 1.5px dashed var(--kogecha);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--shu) 7%, var(--kinari));
+}
+.quiz-stamp {
+  display: grid;
+  place-content: center;
+  width: 76px;
+  height: 76px;
+  border: 2px solid var(--kogecha);
+  border-radius: 50%;
+  background: var(--kinari);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  transform: rotate(-8deg);   /* stamped on by hand, like the 完了 seal */
+}
+.quiz-stamp b { display: block; font-size: 28px; line-height: 1; font-feature-settings: "tnum"; }
+.quiz-intro { min-width: 0; }
+@media (max-width: 560px) {
+  .quiz { grid-template-columns: auto minmax(0, 1fr); padding: 22px 20px; gap: 16px; }
+  .quiz .quiz-start { grid-column: 1 / -1; width: 100%; }
 }
 
 .quiz-heading {
@@ -556,7 +584,7 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
   letter-spacing: 0.08em;
 }
 
-.quiz-lead { margin: 4px 0 24px; color: var(--karecha); font-size: 14px; }
+.quiz-lead { margin: 4px 0 0; color: var(--karecha); font-size: 14px; word-break: auto-phrase; }
 
 .quiz button {
   font: inherit;
