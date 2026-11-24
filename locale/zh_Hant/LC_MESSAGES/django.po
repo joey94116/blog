@@ -45,12 +45,6 @@ msgstr "第 %(i)s 題 / 共 %(n)s 題"
 msgid "不正解。もう一度選んでください。"
 msgstr "答錯了，請再選一次。"
 
-msgid "正解（2回目以降）"
-msgstr "答對了（第二次以後）"
-
-msgid "正解"
-msgstr "答對了"
-
 msgid "結果を見る"
 msgstr "查看結果"
 
@@ -527,3 +521,6 @@ msgstr "題"
 
 msgid "完了"
 msgstr "完成"
+
+msgid "正解！"
+msgstr "答對了！"

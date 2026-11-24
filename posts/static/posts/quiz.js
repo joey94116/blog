@@ -161,7 +161,8 @@ function confetti(host) {
       if (!missed) correctCount++;
 
       feedback.className = "quiz-feedback is-correct";
-      feedback.textContent = siteT(missed ? "quiz_correct_retry" : "quiz_correct");
+      // The same "正解！" either way; a miss still costs the point in the final score.
+      feedback.textContent = siteT("quiz_correct");
       if (q.explanation) body.appendChild(el("p", "quiz-explanation", q.explanation));
 
       var isLast = index === total - 1;

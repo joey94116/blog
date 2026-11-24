@@ -98,7 +98,7 @@ LOCALE_PATHS = [BASE_DIR / "locale"]
 # Front-end designs. A visitor can switch with ?theme=<name> (remembered in a
 # cookie); SITE_THEME is what everyone else sees.
 SITE_THEMES = ("classic", "magazine", "sunny", "twilight", "zine")  # sunny/twilight = magazine layout, other palettes; zine = 藍 editorial layout
-SITE_THEME = os.environ.get("SITE_THEME", "zine")  # roll back: "twilight"
+SITE_THEME = os.environ.get("SITE_THEME", "twilight")  # other options: "zine" (藍), "magazine", "sunny", "classic"
 # The view tests were written against the classic layout; test_theme.py
 # switches theme per test with override_settings.
 if sys.argv[1:2] == ["test"]:
