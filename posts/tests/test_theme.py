@@ -83,8 +83,10 @@ class ZineThemeTests(TestCase):
         make_post(slug="p", status="published", title_ja="一覧の記事")
         self.assertIn('class="z-row', self.client.get("/blog/").content.decode())
 
-    def test_theme_switch_is_hidden_from_visitors(self):
-        self.assertNotIn('href="?theme=', self.client.get("/").content.decode())
+    def test_theme_switch_is_offered_to_visitors(self):
+        # Without it, a phone with 藍 saved in its cookie could never switch away.
+        html = self.client.get("/").content.decode()
+        self.assertIn('href="?theme=twilight"', html)
 
     def test_twilight_still_available(self):
         html = self.client.get("/?theme=twilight").content.decode()
