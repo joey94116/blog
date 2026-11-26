@@ -97,7 +97,18 @@ class Post(models.Model):
 
 
 class Question(models.Model):
+    class Kind(models.TextChoices):
+        CHOICE = "choice", "Multiple choice — pick the one correct answer"
+        ORDER = "order", "Put in order — readers tap the choices into the right order"
+        SCENARIO = "scenario", "Classroom scenario — a student reacts to the reader's choice"
+
     post = models.ForeignKey(Post, related_name="questions", on_delete=models.CASCADE, verbose_name="post")
+    kind = models.CharField(
+        "type", max_length=10, choices=Kind.choices, default=Kind.CHOICE,
+        help_text=(
+            "Put in order: enter the choices in the correct order; readers get them shuffled "
+            "and “correct” is ignored. Scenario: write the scene as the question, mark the best "
+            "response as correct, and give each choice the student's reaction."))
     text = models.CharField("question", max_length=300)
     explanation = models.TextField("explanation", blank=True)
     order = models.PositiveIntegerField("order", default=0)
@@ -122,6 +133,8 @@ class Choice(models.Model):
     question = models.ForeignKey(Question, related_name="choices", on_delete=models.CASCADE, verbose_name="question")
     text = models.CharField("choice", max_length=200)
     is_correct = models.BooleanField("correct", default=False)
+    # Scenario questions only: what the student says after the reader picks this choice.
+    reaction = models.CharField("student's reaction", max_length=200, blank=True)
 
     class Meta:
         verbose_name = "choice"

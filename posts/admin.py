@@ -17,6 +17,7 @@ from django.utils.html import format_html
 from posts.markdown import render_markdown
 from posts.models import Audience, Category, Choice, Post, Question
 from posts.qr import share_url
+from posts.quiz import question_is_answerable
 from posts.translate import LANGS, TranslationError, detect_source, has_text, translate_object
 
 LANG_SUFFIXES = [suffix for suffix, _ in LANGS.values()]
@@ -148,7 +149,8 @@ class TranslateAdminMixin:
 
 
 class ChoiceInlineFormSet(BaseInlineFormSet):
-    """A single-choice question needs >= 2 choices and exactly one correct answer."""
+    """Every question needs >= 2 choices; multiple-choice and scenario questions
+    also need exactly one correct answer (in "put in order" the order is the answer)."""
 
     def clean(self):
         super().clean()
@@ -161,6 +163,8 @@ class ChoiceInlineFormSet(BaseInlineFormSet):
         ]
         if len(live) < 2:
             raise ValidationError("A question needs at least 2 choices.")
+        if getattr(self.instance, "kind", None) == Question.Kind.ORDER:
+            return   # every choice is a step; their order is the answer
         if sum(1 for d in live if d.get("is_correct")) != 1:
             raise ValidationError("Mark exactly one choice as correct.")
 
@@ -169,6 +173,8 @@ class ChoiceInline(AnyLanguageAdminMixin, TranslationTabularInline):
     model = Choice
     formset = ChoiceInlineFormSet
     extra = 3
+    # question_kind.js hides "correct" for put-in-order and shows "reaction" only for scenarios.
+    fields = ("text", "is_correct", "reaction")
 
 
 @admin.register(Category)
@@ -190,8 +196,13 @@ class AudienceAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin
 @admin.register(Question)
 class QuestionAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin):
     form = QuestionForm
-    list_display = ("text", "post")
-    list_filter = ("post",)
+    list_display = ("text", "kind", "post")
+    list_filter = ("post", "kind")
+    radio_fields = {"kind": admin.VERTICAL}
+
+    class Media:
+        js = ("posts/admin/question_kind.js",)
+        css = {"all": ("posts/admin/question_kind.css",)}
     # order is set automatically (new questions go last); the quiz shows a fixed
     # "pick the right answer" line, so authors no longer write an explanation.
     exclude = ("order", "explanation")
@@ -267,7 +278,10 @@ class QuestionInline(AnyLanguageAdminMixin, TranslationStackedInline):
         choices = list(question.choices.all())
         if not choices:
             return "No choices yet: open “Change” to add them (hidden from readers until then)."
-        return " / ".join(("✔ " if c.is_correct else "") + c.text for c in choices)
+        if question.kind == Question.Kind.ORDER:
+            return "Put in order: " + " → ".join(c.text for c in choices)
+        prefix = "Scenario: " if question.kind == Question.Kind.SCENARIO else ""
+        return prefix + " / ".join(("✔ " if c.is_correct else "") + c.text for c in choices)
 
 
 @admin.register(Post)
@@ -312,7 +326,7 @@ class PostAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin):
     def _warn_incomplete_questions(self, request, post):
         incomplete = [
             q.text for q in post.questions.prefetch_related("choices")
-            if len(q.choices.all()) < 2 or sum(c.is_correct for c in q.choices.all()) != 1
+            if not question_is_answerable(q)
         ]
         if incomplete:
             messages.warning(

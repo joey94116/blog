@@ -105,7 +105,7 @@ class DetailViewTests(TestCase):
         self.assertEqual(json.loads(unescape(m.group(1))), quiz_payload(p))
         self.assertEqual(
             quiz_payload(p),
-            [{"text": "問1", "explanation": "解説", "choices": [
+            [{"kind": "choice", "text": "問1", "explanation": "解説", "choices": [
                 {"text": "A", "correct": True}, {"text": "B", "correct": False}]}],
         )
 

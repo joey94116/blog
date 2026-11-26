@@ -59,6 +59,13 @@ def js_strings() -> dict:
         "quiz_score": _("%(n)s問中%(c)s問正解"),
         "quiz_retry": _("もう一度"),
         "quiz_pick": _("正しい選択肢を選びましょう！"),
+        "quiz_order": _("正しい順番になるように、カードをタップしましょう！"),
+        "quiz_order_wrong": _("順番がちがうところがあります。もう一度並べてみましょう。"),
+        "quiz_order_answer": _("あなたの順番"),
+        "quiz_order_cards": _("のこりのカード"),
+        "quiz_order_back": _("%(text)s（タップでもどす）"),
+        "quiz_scene": _("いちばん良い対応を選びましょう！"),
+        "quiz_student_says": _("生徒：「%(line)s」"),
         "cover_missing": _("画像が必要です"),
     }
 

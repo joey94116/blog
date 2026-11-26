@@ -27,4 +27,4 @@ class QuestionTR(TranslationOptions):
 
 @register(Choice)
 class ChoiceTR(TranslationOptions):
-    fields = ("text",)
+    fields = ("text", "reaction")

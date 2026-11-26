@@ -524,3 +524,26 @@ msgstr "完成"
 
 msgid "正解！"
 msgstr "答對了！"
+
+msgid "正しい順番になるように、カードをタップしましょう！"
+msgstr "照正確的順序點選卡片吧！"
+
+msgid "順番がちがうところがあります。もう一度並べてみましょう。"
+msgstr "有些順序不對喔，再排一次看看吧。"
+
+msgid "あなたの順番"
+msgstr "你排的順序"
+
+msgid "のこりのカード"
+msgstr "剩下的卡片"
+
+#, python-format
+msgid "%(text)s（タップでもどす）"
+msgstr "%(text)s（點一下放回去）"
+
+msgid "いちばん良い対応を選びましょう！"
+msgstr "選出最好的應對方式吧！"
+
+#, python-format
+msgid "生徒：「%(line)s」"
+msgstr "學生：「%(line)s」"

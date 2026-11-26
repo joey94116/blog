@@ -659,6 +659,105 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 
 .quiz-choice.is-dim { color: var(--karecha); }
 
+/* Put in order (quiz.js renderOrder): numbered slots that fill from the top,
+   and the shuffled cards under them. A placed card can be tapped back. */
+.quiz-slots { list-style: none; margin: 14px 0 16px; padding: 0; display: grid; gap: 8px; counter-reset: none; }
+.quiz-slot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 10px 6px 6px;
+  border: 2px dashed var(--suna);
+  border-radius: var(--radius);
+}
+.quiz-slot-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--suna);
+  color: var(--kogecha);
+  font-weight: 700;
+  font-feature-settings: "tnum";
+}
+.quiz-slot-card { flex: 1; min-width: 0; line-height: 1.6; text-align: start; }
+.quiz-slot.is-filled { border-style: solid; background: var(--shiracha); }
+.quiz .quiz-slot button.quiz-slot-card,
+.quiz-dialog button.quiz-slot-card {
+  padding: 6px 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.quiz-slot.is-filled .quiz-slot-num { background: var(--kogecha); color: var(--kinari); }
+.quiz-slot.is-correct { border-color: var(--midori); background: var(--midori-tint); }
+.quiz-slot.is-correct .quiz-slot-num { background: var(--midori); color: #fff; animation: pop 260ms cubic-bezier(.2, .9, .3, 1.4) both; }
+.quiz-slot.is-wrong { border-color: var(--aka); background: var(--aka-tint); animation: shake 300ms ease; }
+.quiz-slot.is-wrong .quiz-slot-num { background: var(--aka); color: #fff; }
+
+.quiz-cards { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.quiz-cards li[hidden] { display: none; }
+.quiz-card {
+  padding: 10px 14px;
+  font: inherit;
+  line-height: 1.6;
+  text-align: start;
+  color: inherit;
+  background: var(--shiracha);
+  border: 2px solid var(--suna);
+  border-radius: var(--radius);
+  box-shadow: 0 3px 0 var(--suna);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 150ms ease;
+}
+.quiz-card:hover { border-color: var(--karecha); }
+.quiz-card:active { transform: translateY(3px); box-shadow: 0 0 0 var(--suna); }
+
+/* Classroom scenario (quiz.js renderScene): the scene text, then the student
+   with a speech bubble that answers the reader's choice. */
+.quiz-scene { margin: 0 0 4px; }
+.quiz-student {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0 4px;
+}
+.quiz-student img { width: 96px; height: auto; transition: transform 300ms ease; }
+.quiz-student.is-good img { transform: translateY(-4px) rotate(-4deg); }
+.quiz-bubble {
+  position: relative;
+  margin: 0;
+  padding: 10px 14px;
+  line-height: 1.6;
+  background: var(--shiracha);
+  border: 2px solid var(--suna);
+  border-radius: 16px;
+}
+.quiz-bubble::before {                       /* the tail, pointing at the student */
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-left: inherit;
+  border-bottom: inherit;
+  transform: translateY(-50%) rotate(45deg);
+}
+.quiz-bubble.is-good { border-color: var(--midori); background: var(--midori-tint); }
+.quiz-bubble.is-bad { border-color: var(--aka); background: var(--aka-tint); }
+.quiz-bubble.is-new { animation: pop 260ms cubic-bezier(.2, .9, .3, 1.4) both; transform-origin: left center; }
+/* The reader's responses read as things a teacher says. */
+.quiz-choice.is-speech .quiz-choice-text::before { content: "「"; }
+.quiz-choice.is-speech .quiz-choice-text::after { content: "」"; }
+
 .quiz-feedback { margin: 0 0 4px; font-weight: 700; }
 .quiz-feedback.is-correct { color: var(--midori); }
 .quiz-feedback.is-wrong { color: var(--aka); }
@@ -740,7 +839,8 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 
 @media (prefers-reduced-motion: reduce) {
   .quiz-dialog[open], .quiz-dialog::backdrop,
-  .quiz-choice, .quiz-mark { animation: none !important; transition: none; }
+  .quiz-choice, .quiz-mark,
+  .quiz-slot, .quiz-slot-num, .quiz-card, .quiz-bubble, .quiz-student img { animation: none !important; transition: none; }
 }
 
 .quiz-explanation { margin: 0 0 24px; color: var(--karecha); font-size: 15px; }

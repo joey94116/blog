@@ -163,7 +163,7 @@ class AddQuestionFromPostTests(TestCase):
         self.post = make_post(slug="quiz")
 
     def data(self, **extra):
-        return {"text_ja": "どれが正しい？",
+        return {"kind": "choice", "text_ja": "どれが正しい？",
                 "choices-TOTAL_FORMS": "2", "choices-INITIAL_FORMS": "0",
                 "choices-MIN_NUM_FORMS": "0", "choices-MAX_NUM_FORMS": "1000",
                 "choices-0-text_ja": "正解", "choices-0-is_correct": "on",

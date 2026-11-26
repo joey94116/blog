@@ -1,4 +1,4 @@
-{% load i18n %}<section class="quiz" data-quiz aria-labelledby="quiz-heading">
+{% load i18n static %}<section class="quiz" data-quiz data-student-img="{% static 'posts/img/quiz-student.webp' %}" aria-labelledby="quiz-heading">
   {% comment %}The box at the end of the post: a round stamp with the number of questions
   (it matches the 完了 stamp at the end of the quiz), the title, and the start button.{% endcomment %}
   <span class="quiz-stamp" aria-hidden="true"><b>{{ quiz|length }}</b>{% translate "問" %}</span>

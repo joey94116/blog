@@ -538,3 +538,26 @@ msgstr "완료"
 
 msgid "正解！"
 msgstr "정답!"
+
+msgid "正しい順番になるように、カードをタップしましょう！"
+msgstr "올바른 순서가 되도록 카드를 탭해 보세요!"
+
+msgid "順番がちがうところがあります。もう一度並べてみましょう。"
+msgstr "순서가 틀린 곳이 있어요. 다시 한번 배열해 보세요."
+
+msgid "あなたの順番"
+msgstr "내가 정한 순서"
+
+msgid "のこりのカード"
+msgstr "남은 카드"
+
+#, python-format
+msgid "%(text)s（タップでもどす）"
+msgstr "%(text)s (탭하면 되돌리기)"
+
+msgid "いちばん良い対応を選びましょう！"
+msgstr "가장 좋은 대응을 골라 보세요!"
+
+#, python-format
+msgid "生徒：「%(line)s」"
+msgstr "학생: \"%(line)s\""

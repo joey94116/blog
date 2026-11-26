@@ -1,0 +1,9 @@
+/* Set by question_kind.js on the question form (data-question-kind). */
+form[data-question-kind="order"] .inline-group th.column-is_correct,
+form[data-question-kind="order"] .inline-group td.field-is_correct,
+form:not([data-question-kind="scenario"]) .inline-group th[class*="column-reaction"],
+/* modeltranslation puts the three languages of a field in one tabbed cell. */
+form:not([data-question-kind="scenario"]) .inline-group td:has([class*="field-reaction"]) {
+  display: none !important;
+}
+.question-kind-note { margin: 8px 10px; font-weight: 600; }

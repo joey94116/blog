@@ -1,4 +1,7 @@
-// 理解度チェック: client-side single-choice quiz shown in a modal dialog.
+// 理解度チェック: client-side quiz shown in a modal dialog. Three question kinds:
+//   choice   — pick the one correct answer;
+//   order    — tap shuffled cards into the right order (the saved order is the answer);
+//   scenario — a classroom scene: pick a response and the student's speech bubble reacts.
 
 // Confetti for a perfect score: a short burst of paper pieces on a canvas.
 // A modal <dialog> is drawn above the whole page, so the canvas is opened as a
@@ -97,8 +100,13 @@ function confetti(host) {
     var correctCount = 0;
     var missed = false;
 
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var studentImg = root.getAttribute("data-student-img");
+    var HINTS = { choice: "quiz_pick", order: "quiz_order", scenario: "quiz_scene" };
+
     function renderQuestion() {
       var q = questions[index];
+      var kind = HINTS[q.kind] ? q.kind : "choice";
       missed = false;
       body.replaceChildren();
       result.replaceChildren();
@@ -106,14 +114,18 @@ function confetti(host) {
       body.appendChild(el("p", "quiz-progress", siteT("quiz_progress", {i: index + 1, n: total})));
       var heading = el("h3", "quiz-question", q.text);
       heading.tabIndex = -1;
-      body.appendChild(heading);
-      // The same short instruction under every question (authors don't write one).
-      body.appendChild(el("p", "quiz-hint", siteT("quiz_pick")));
+      // A scenario's question is the scene: it goes next to the student, in the scene panel.
+      if (kind === "scenario") renderScene(heading);
+      else body.appendChild(heading);
+      // The same short instruction under every question of a kind (authors don't write one).
+      body.appendChild(el("p", "quiz-hint", siteT(HINTS[kind])));
+
+      if (kind === "order") { renderOrder(q); heading.focus(); return; }
 
       var list = el("ul", "quiz-choices");
       var buttons = q.choices.map(function (choice) {
         var li = el("li");
-        var btn = el("button", "quiz-choice");
+        var btn = el("button", "quiz-choice" + (kind === "scenario" ? " is-speech" : ""));
         btn.type = "button";
         btn.appendChild(el("span", "quiz-choice-text", choice.text));
         var mark = el("span", "quiz-mark");
@@ -132,11 +144,8 @@ function confetti(host) {
     // revealed — the reader keeps choosing until they find it. Only a
     // first-try correct answer counts toward the score.
     function answer(picked, choice, buttons, q) {
-      var feedback = body.querySelector(".quiz-feedback");
-      if (!feedback) {
-        feedback = el("p", "quiz-feedback");
-        body.appendChild(feedback);
-      }
+      var feedback = getFeedback();
+      var said = q.kind === "scenario" ? react(choice) : "";
 
       if (!choice.correct) {
         missed = true;
@@ -145,7 +154,7 @@ function confetti(host) {
         picked.querySelector(".quiz-mark").textContent = "✕";
         feedback.className = "quiz-feedback is-wrong";
         feedback.textContent = siteT("quiz_wrong");
-        result.replaceChildren(el("span", "visually-hidden", feedback.textContent));
+        result.replaceChildren(el("span", "visually-hidden", (said + " " + feedback.textContent).trim()));
         return;
       }
 
@@ -158,6 +167,20 @@ function confetti(host) {
           b.btn.classList.add("is-dim");
         }
       });
+      solved(feedback, q, said);
+    }
+
+    function getFeedback() {
+      var feedback = body.querySelector(".quiz-feedback");
+      if (!feedback) {
+        feedback = el("p", "quiz-feedback");
+        body.appendChild(feedback);
+      }
+      return feedback;
+    }
+
+    // The question is answered: score it, say 正解！ and offer the next button.
+    function solved(feedback, q, said) {
       if (!missed) correctCount++;
 
       feedback.className = "quiz-feedback is-correct";
@@ -177,7 +200,141 @@ function confetti(host) {
         }
       });
       body.appendChild(next);
-      result.replaceChildren(el("span", "visually-hidden", feedback.textContent));
+      result.replaceChildren(el("span", "visually-hidden", ((said || "") + " " + feedback.textContent).trim()));
+    }
+
+    // ── Scenario: the student and a speech bubble above the response buttons. ──
+    function renderScene(heading) {
+      var scene = el("div", "quiz-scene");
+      var who = el("div", "quiz-student");
+      if (studentImg) {
+        var img = el("img");
+        img.src = studentImg;
+        img.alt = "";
+        img.width = 160; img.height = 153;
+        who.appendChild(img);
+      }
+      var bubble = el("p", "quiz-bubble", "……");
+      bubble.setAttribute("aria-hidden", "true");   // its text is also announced via the result region
+      who.appendChild(bubble);
+      scene.appendChild(heading);
+      scene.appendChild(who);
+      body.appendChild(scene);
+    }
+
+    function react(choice) {
+      var bubble = body.querySelector(".quiz-bubble");
+      if (!bubble) return;
+      var line = choice.reaction || siteT(choice.correct ? "quiz_correct" : "quiz_wrong");
+      bubble.textContent = line;
+      bubble.className = "quiz-bubble " + (choice.correct ? "is-good" : "is-bad");
+      void bubble.offsetWidth;                    // restart the pop animation
+      bubble.classList.add("is-new");
+      var who = body.querySelector(".quiz-student");
+      if (who) who.className = "quiz-student " + (choice.correct ? "is-good" : "is-bad");
+      // For screen readers (the bubble itself is aria-hidden).
+      return choice.reaction ? siteT("quiz_student_says", {line: line}) : "";
+    }
+
+    // ── Put in order: numbered slots on top, shuffled cards below. ──
+    function shuffled(items) {
+      var a = items.slice();
+      for (var tries = 0; tries < 10; tries++) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        // Never start already solved.
+        if (a.some(function (item, k) { return item.pos !== k; })) break;
+      }
+      return a;
+    }
+
+    function renderOrder(q) {
+      var steps = q.choices.map(function (c, pos) { return { text: c.text, pos: pos }; });
+      var placed = steps.map(function () { return null; });   // slot -> step
+      var locked = steps.map(function () { return false; });  // slot was checked and is right
+
+      var slots = el("ol", "quiz-slots");
+      slots.setAttribute("aria-label", siteT("quiz_order_answer"));
+      var pool = el("ul", "quiz-cards");
+      pool.setAttribute("aria-label", siteT("quiz_order_cards"));
+      body.appendChild(slots);
+      body.appendChild(pool);
+
+      var cardButtons = shuffled(steps).map(function (step) {
+        var li = el("li");
+        var btn = el("button", "quiz-card", step.text);
+        btn.type = "button";
+        btn.addEventListener("click", function () { place(step); });
+        li.appendChild(btn);
+        pool.appendChild(li);
+        return { btn: btn, step: step };
+      });
+
+      function draw() {
+        slots.replaceChildren();
+        placed.forEach(function (step, i) {
+          var li = el("li", "quiz-slot" + (step ? " is-filled" : "") + (locked[i] ? " is-correct" : ""));
+          li.appendChild(el("span", "quiz-slot-num", String(i + 1)));
+          if (step && !locked[i]) {
+            // A placed card can be tapped again to put it back.
+            var back = el("button", "quiz-slot-card", step.text);
+            back.type = "button";
+            back.setAttribute("aria-label", siteT("quiz_order_back", {text: step.text}));
+            back.addEventListener("click", function () { placed[i] = null; draw(); });
+            li.appendChild(back);
+          } else {
+            li.appendChild(el("span", "quiz-slot-card", step ? step.text : ""));
+          }
+          slots.appendChild(li);
+        });
+        cardButtons.forEach(function (c) {
+          c.btn.parentNode.hidden = placed.indexOf(c.step) !== -1;
+        });
+      }
+
+      function place(step) {
+        var free = placed.indexOf(null);
+        if (free === -1) return;
+        placed[free] = step;
+        draw();
+        if (placed.indexOf(null) === -1) check();
+        else {
+          var next = pool.querySelector("li:not([hidden]) .quiz-card");
+          if (next) next.focus();
+        }
+      }
+
+      function check() {
+        var feedback = getFeedback();
+        var wrong = [];
+        placed.forEach(function (step, i) {
+          if (step.pos === i) locked[i] = true;
+          else wrong.push(i);
+        });
+        if (!wrong.length) {
+          draw();
+          pool.remove();
+          solved(feedback, q);
+          return;
+        }
+        missed = true;
+        feedback.className = "quiz-feedback is-wrong";
+        feedback.textContent = siteT("quiz_order_wrong");
+        result.replaceChildren(el("span", "visually-hidden", feedback.textContent));
+        // Show which places are wrong for a moment, then send those cards back.
+        draw();
+        wrong.forEach(function (i) { slots.children[i].classList.add("is-wrong"); });
+        setTimeout(function () {
+          wrong.forEach(function (i) { placed[i] = null; });
+          draw();
+          var first = pool.querySelector("li:not([hidden]) .quiz-card");
+          if (first) first.focus();
+        }, reduceMotion.matches ? 1200 : 900);
+      }
+
+      draw();
     }
 
     function showResult() {
@@ -214,8 +371,6 @@ function confetti(host) {
       dialog.showModal();
       body.querySelector(".quiz-question").focus();
     });
-    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
     // Play the fade-out, then actually close. The timer is a fallback in
     // case animationend never fires.
     function closeDialog() {
