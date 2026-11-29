@@ -1460,3 +1460,40 @@ nav a.nav-notice::before { display: none !important; }   /* classic: no side bar
 .notice-dialog .is-campaign .notice-body ol > li:nth-child(3n+2) { --step: #6f93c9; }
 .notice-dialog .is-campaign .notice-body ol > li:nth-child(3n+3) { --step: #5f9e86; }
 .notice-dialog .is-campaign a.notice-button { display: block; text-align: center; }
+
+/* The お知らせ popup's own colours: a slightly deeper, rose-tinted sheet with
+   berry text (lighter berry on the dark sheet in dark mode). The selectors
+   carry "dialog" so they also beat each design's .quiz-dialog / .quiz-next. */
+dialog.notice-dialog.quiz-dialog {
+  --n-ink: #9b1b52;
+  --n-soft: rgb(155 27 82 / 0.72);
+  --n-line: rgb(155 27 82 / 0.22);
+  --n-bg: color-mix(in srgb, var(--shiracha) 84%, #d64b86);
+  color: var(--n-ink);
+  background: var(--n-bg);
+  border-color: var(--n-line);
+}
+.zine dialog.notice-dialog.quiz-dialog { --n-bg: color-mix(in srgb, var(--sheet) 84%, #d64b86); }
+:root[data-theme="dark"] dialog.notice-dialog.quiz-dialog {
+  --n-ink: #ffb3d1;
+  --n-soft: rgb(255 179 209 / 0.78);
+  --n-line: rgb(255 179 209 / 0.24);
+  --n-bg: color-mix(in srgb, var(--shiracha) 78%, #000);
+}
+dialog.notice-dialog .quiz-dialog-head { border-bottom-color: var(--n-line); }
+dialog.notice-dialog .quiz-close { color: var(--n-soft) !important; }
+dialog.notice-dialog .quiz-close:hover { background: var(--n-line); color: var(--n-ink) !important; }
+dialog.notice-dialog .notice-item + .notice-item { border-top-color: var(--n-line); }
+dialog.notice-dialog .notice-body a { text-decoration-color: var(--n-ink); }
+dialog.notice-dialog .notice-item.is-campaign,
+dialog.notice-dialog .notice-banner,
+dialog.notice-dialog .is-campaign .notice-body ol > li { border-color: var(--n-line); }
+dialog.notice-dialog .notice-banner { background-color: rgb(214 75 134 / 0.16); }
+/* Buttons in berry too, so nothing in the popup is in the page's own ink. */
+dialog.notice-dialog.quiz-dialog .quiz-next,
+dialog.notice-dialog.quiz-dialog .quiz-next:hover {
+  color: var(--n-bg) !important;
+  background: var(--n-ink);
+  border: 0;
+}
+dialog.notice-dialog.quiz-dialog .quiz-next:hover { filter: brightness(1.08); }
