@@ -65,7 +65,6 @@ def js_strings() -> dict:
         "quiz_order_cards": _("のこりのカード"),
         "quiz_order_back": _("%(text)s（タップでもどす）"),
         "quiz_scene": _("いちばん良い対応を選びましょう！"),
-        "quiz_student_says": _("生徒：「%(line)s」"),
         "cover_missing": _("画像が必要です"),
     }
 

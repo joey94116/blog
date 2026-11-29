@@ -19,8 +19,8 @@ from posts.translate import build_payload, translate_object
 
 def add(post, kind, choices, text="Q"):
     q = Question.objects.create(post=post, kind=kind, text=text)
-    for t, correct, reaction in choices:
-        Choice.objects.create(question=q, text=t, is_correct=correct, reaction=reaction)
+    for t, correct in choices:
+        Choice.objects.create(question=q, text=t, is_correct=correct)
     return q
 
 
@@ -29,32 +29,32 @@ class PayloadTests(TestCase):
         self.post = make_post(slug="p", status="published")
 
     def test_order_question_keeps_saved_order_and_needs_no_correct_answer(self):
-        add(self.post, "order", [("1st", False, ""), ("2nd", False, ""), ("3rd", False, "")])
+        add(self.post, "order", [("1st", False), ("2nd", False), ("3rd", False)])
         [q] = quiz_payload(self.post)
         self.assertEqual(q["kind"], "order")
         self.assertEqual(q["choices"], [{"text": "1st"}, {"text": "2nd"}, {"text": "3rd"}])
 
     def test_order_question_needs_two_steps(self):
-        add(self.post, "order", [("only", False, "")])
+        add(self.post, "order", [("only", False)])
         self.assertEqual(quiz_payload(self.post), [])
 
-    def test_scenario_question_carries_reactions(self):
-        add(self.post, "scenario", [("Good", True, "Thanks!"), ("Bad", False, "...")])
+    def test_scenario_question_is_sent_like_a_multiple_choice_one(self):
+        add(self.post, "scenario", [("Good", True), ("Bad", False)])
         [q] = quiz_payload(self.post)
         self.assertEqual(q["kind"], "scenario")
-        self.assertEqual(q["choices"][0], {"text": "Good", "correct": True, "reaction": "Thanks!"})
+        self.assertEqual(q["choices"], [{"text": "Good", "correct": True}, {"text": "Bad", "correct": False}])
 
     def test_scenario_still_needs_one_correct_answer(self):
-        add(self.post, "scenario", [("A", False, "x"), ("B", False, "y")])
+        add(self.post, "scenario", [("A", False), ("B", False)])
         self.assertEqual(quiz_payload(self.post), [])
 
     def test_plain_questions_unchanged(self):
-        add(self.post, "choice", [("A", True, ""), ("B", False, "")])
+        add(self.post, "choice", [("A", True), ("B", False)])
         [q] = quiz_payload(self.post)
         self.assertEqual(q["choices"], [{"text": "A", "correct": True}, {"text": "B", "correct": False}])
 
     def test_post_page_loads_the_student_picture(self):
-        add(self.post, "scenario", [("Good", True, "Thanks!"), ("Bad", False, "...")])
+        add(self.post, "scenario", [("Good", True), ("Bad", False)])
         self.assertContains(self.client.get("/p/p/"), 'data-student-img="/static/posts/img/quiz-student.webp"')
 
 
@@ -80,11 +80,11 @@ class QuestionAdminTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("a", "a@example.com", "x"))
 
-    def test_question_page_offers_the_types_and_reaction_column(self):
+    def test_question_page_offers_the_types(self):
         html = self.client.get("/admin/posts/question/add/").content.decode()
         for kind in ("choice", "order", "scenario"):
             self.assertIn(f'value="{kind}"', html)
-        self.assertIn('name="choices-0-reaction_ja"', html)
+        self.assertNotIn("reaction", html)
         self.assertIn("posts/admin/question_kind.js", html)
 
     def test_add_order_question_without_a_correct_answer(self):
@@ -98,27 +98,23 @@ class QuestionAdminTests(TestCase):
 
     def test_post_page_summarises_an_order_question_as_steps(self):
         post = make_post(slug="p")
-        add(post, "order", [("一", False, ""), ("二", False, "")])
+        add(post, "order", [("一", False), ("二", False)])
         self.assertContains(self.client.get(f"/admin/posts/post/{post.pk}/change/"), "Put in order: 一 → 二")
 
 
 @override_settings(GEMINI_API_KEY="test-key")
-class ReactionTranslationTests(TestCase):
-    def test_reactions_are_sent_and_written_back(self):
-        post = make_post(slug="p")
-        q = Question.objects.create(post=post, kind="scenario", text_ja="場面")
-        good = Choice.objects.create(question=q, text_ja="良い", is_correct=True, reaction_ja="ありがとう")
-        payload = build_payload(q, "ja")
-        self.assertEqual(payload["choices"], [{"id": good.pk, "text": "良い", "reaction": "ありがとう"}])
-        reply = {code: {"text": "S", "explanation": "",
-                        "choices": [{"id": good.pk, "text": "G", "reaction": f"thanks-{code}"}]}
+class QuestionTranslationTests(TestCase):
+    def test_both_target_languages_keep_their_choice_text(self):
+        # Translating from the question page used to save one language's choices over the other's.
+        q = Question.objects.create(post=make_post(slug="p"), kind="scenario", text_ja="場面")
+        good = Choice.objects.create(question=q, text_ja="良い", is_correct=True)
+        self.assertEqual(build_payload(q, "ja")["choices"], [{"id": good.pk, "text": "良い"}])
+        reply = {code: {"text": "S", "explanation": "", "choices": [{"id": good.pk, "text": f"G-{code}"}]}
                  for code in ("ko", "zh-hant")}
         with mock.patch("posts.translate.call_gemini", return_value=reply):
             translate_object(q, "ja")
         good.refresh_from_db()
-        self.assertEqual((good.reaction_ko, good.reaction_zh_hant), ("thanks-ko", "thanks-zh-hant"))
-        # Both target languages are kept (each language used to overwrite the other's choices).
-        self.assertEqual((good.text_ko, good.text_zh_hant), ("G", "G"))
+        self.assertEqual((good.text_ko, good.text_zh_hant), ("G-ko", "G-zh-hant"))
 
 
 class AddQuizExamplesTests(TestCase):

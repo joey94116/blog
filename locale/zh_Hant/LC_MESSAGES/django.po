@@ -543,7 +543,3 @@ msgstr "%(text)s（點一下放回去）"
 
 msgid "いちばん良い対応を選びましょう！"
 msgstr "選出最好的應對方式吧！"
-
-#, python-format
-msgid "生徒：「%(line)s」"
-msgstr "學生：「%(line)s」"

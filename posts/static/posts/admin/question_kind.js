@@ -1,12 +1,12 @@
 // Question page: show only the choice columns the selected question type uses.
-// "Put in order" has no correct answer (the order is the answer); only
-// scenarios have the student's reaction. The CSS rules are in question_kind.css.
+// "Put in order" has no correct answer (the order is the answer).
+// The CSS rule is in question_kind.css.
 (function () {
   "use strict";
   var NOTES = {
     choice: "Mark the one correct answer.",
     order: "Enter the steps from first to last. Readers get them shuffled.",
-    scenario: "Mark the best response as correct, and write how the student reacts to each choice.",
+    scenario: "Write what the teacher could say, one per row, and mark the best response as correct.",
   };
 
   function init() {

@@ -18,9 +18,6 @@ def quiz_payload(post) -> list[dict]:
         if q.kind == Question.Kind.ORDER:
             # The choices in their saved order *are* the answer; quiz.js shuffles them.
             choices = [{"text": c.text} for c in q.choices.all()]
-        elif q.kind == Question.Kind.SCENARIO:
-            choices = [{"text": c.text, "correct": c.is_correct, "reaction": c.reaction}
-                       for c in q.choices.all()]
         else:
             choices = [{"text": c.text, "correct": c.is_correct} for c in q.choices.all()]
         if _is_answerable(q.kind, choices):

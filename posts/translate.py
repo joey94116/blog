@@ -34,8 +34,7 @@ FIELDS = {
 }
 DESCRIPTION = {
     Post: "a blog post (title, one-line summary, Markdown body) and its quiz questions with answer choices",
-    Question: "one quiz question with its explanation and answer choices (a choice may have "
-              "a \"reaction\": what a student says in reply)",
+    Question: "one quiz question with its explanation and answer choices",
     Category: "a short category label shown in the site's navigation menu",
     Audience: "a short label naming who posts are written for, plus a one-line tagline addressed to them",
 }
@@ -141,15 +140,8 @@ def _text(obj, field: str, code: str) -> str:
 
 
 def _choices_payload(question, source: str) -> list:
-    out = []
-    for c in question.choices.all():
-        if not _text(c, "text", source):
-            continue
-        item = {"id": c.pk, "text": _text(c, "text", source)}
-        if _text(c, "reaction", source):   # scenario questions: the student's line
-            item["reaction"] = _text(c, "reaction", source)
-        out.append(item)
-    return out
+    return [{"id": c.pk, "text": _text(c, "text", source)}
+            for c in question.choices.all() if _text(c, "text", source)]
 
 
 def build_payload(obj, source: str) -> dict:
@@ -277,7 +269,6 @@ def apply_translations(obj, result: dict, targets: list[str]) -> int:
         for cd in choice_list or []:
             if isinstance(cd, dict) and cd.get("id") in by_id:
                 fill(by_id[cd["id"]], "text", code, cd.get("text"))
-                fill(by_id[cd["id"]], "reaction", code, cd.get("reaction"))
 
     questions = {q.pk: q for q in obj.questions.prefetch_related("choices")} if isinstance(obj, Post) else {}
     for code in targets:

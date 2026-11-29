@@ -14,26 +14,26 @@ from posts.models import Choice, Post, Question
 
 ORDER, SCENARIO = Question.Kind.ORDER, Question.Kind.SCENARIO
 
-# (kind, question, [(choice, correct, student's reaction)])
+# (kind, question, [(choice, correct)])
 # For "order" the choices are listed in the correct order.
 QUESTIONS = [
     (ORDER,
      "「教科書の30ページを読んで、大切なところをまとめてください」を、"
      "生徒が取り組みやすい手順に分けました。正しい順番に並べてください。",
-     [("教科書の30ページを読む", False, ""),
-      ("大切だと思う言葉を三つ探す", False, ""),
-      ("その言葉をノートに書く", False, ""),
-      ("それぞれの意味を一文でまとめる", False, "")]),
+     [("教科書の30ページを読む", False),
+      ("大切だと思う言葉を三つ探す", False),
+      ("その言葉をノートに書く", False),
+      ("それぞれの意味を一文でまとめる", False)]),
     (SCENARIO,
      "説明のあと、ある生徒の手が止まっています。どう声をかけますか？",
-     [("さっき説明したよね？", False, "……どこからわからないのかも、わからない。"),
-      ("まず、教科書の30ページを開こうか。", True, "開けた！次は何をすればいい？"),
-      ("もっと集中しようね。", False, "集中してるつもりなんだけど……。")]),
+     [("さっき説明したよね？", False),
+      ("まず、教科書の30ページを開こうか。", True),
+      ("もっと集中しようね。", False)]),
     (SCENARIO,
      "説明が終わりました。生徒が本当に理解できたか確かめたいとき、どうしますか？",
-     [("わかった？", False, "うん……（本当はよくわからないけど）"),
-      ("じゃあ、一つ目を一緒にやってみよう。", True, "あ、ここがわからなかった！聞いてもいい？"),
-      ("わからなかったら、あとで聞きに来てね。", False, "（あとで聞きに行くの、ちょっとはずかしいな……）")]),
+     [("わかった？", False),
+      ("じゃあ、一つ目を一緒にやってみよう。", True),
+      ("わからなかったら、あとで聞きに来てね。", False)]),
 ]
 
 
@@ -56,7 +56,7 @@ class Command(BaseCommand):
                 continue
             q = Question.objects.create(post=post, kind=kind, text_ja=text)
             Choice.objects.bulk_create(
-                Choice(question=q, text_ja=t, is_correct=ok, reaction_ja=r) for t, ok, r in choices)
+                Choice(question=q, text_ja=t, is_correct=ok) for t, ok in choices)
             added += 1
         self.stdout.write(self.style.SUCCESS(
             f"Done: {added} question(s) added to '{post.slug}'. "

@@ -718,42 +718,16 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 .quiz-card:hover { border-color: var(--karecha); }
 .quiz-card:active { transform: translateY(3px); box-shadow: 0 0 0 var(--suna); }
 
-/* Classroom scenario (quiz.js renderScene): the scene text, then the student
-   with a speech bubble that answers the reader's choice. */
-.quiz-scene { margin: 0 0 4px; }
-.quiz-student {
+/* Classroom scenario (quiz.js renderScene): the scene text beside the student. */
+.quiz-scene {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 96px;
   align-items: center;
   gap: 14px;
-  margin: 10px 0 4px;
+  margin: 0 0 4px;
 }
-.quiz-student img { width: 96px; height: auto; transition: transform 300ms ease; }
-.quiz-student.is-good img { transform: translateY(-4px) rotate(-4deg); }
-.quiz-bubble {
-  position: relative;
-  margin: 0;
-  padding: 10px 14px;
-  line-height: 1.6;
-  background: var(--shiracha);
-  border: 2px solid var(--suna);
-  border-radius: 16px;
-}
-.quiz-bubble::before {                       /* the tail, pointing at the student */
-  content: "";
-  position: absolute;
-  left: -9px;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  background: inherit;
-  border-left: inherit;
-  border-bottom: inherit;
-  transform: translateY(-50%) rotate(45deg);
-}
-.quiz-bubble.is-good { border-color: var(--midori); background: var(--midori-tint); }
-.quiz-bubble.is-bad { border-color: var(--aka); background: var(--aka-tint); }
-.quiz-bubble.is-new { animation: pop 260ms cubic-bezier(.2, .9, .3, 1.4) both; transform-origin: left center; }
+.quiz-student { width: 96px; height: auto; transition: transform 300ms ease; }
+.quiz-student.is-good { transform: translateY(-4px) rotate(-4deg); }
 /* The reader's responses read as things a teacher says. */
 .quiz-choice.is-speech .quiz-choice-text::before { content: "「"; }
 .quiz-choice.is-speech .quiz-choice-text::after { content: "」"; }
@@ -840,7 +814,7 @@ time { color: var(--karecha); font-size: 13px; letter-spacing: 0.08em; }
 @media (prefers-reduced-motion: reduce) {
   .quiz-dialog[open], .quiz-dialog::backdrop,
   .quiz-choice, .quiz-mark,
-  .quiz-slot, .quiz-slot-num, .quiz-card, .quiz-bubble, .quiz-student img { animation: none !important; transition: none; }
+  .quiz-slot, .quiz-slot-num, .quiz-card, .quiz-student { animation: none !important; transition: none; }
 }
 
 .quiz-explanation { margin: 0 0 24px; color: var(--karecha); font-size: 15px; }

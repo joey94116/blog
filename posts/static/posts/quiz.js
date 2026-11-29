@@ -1,7 +1,7 @@
 // 理解度チェック: client-side quiz shown in a modal dialog. Three question kinds:
 //   choice   — pick the one correct answer;
 //   order    — tap shuffled cards into the right order (the saved order is the answer);
-//   scenario — a classroom scene: pick a response and the student's speech bubble reacts.
+//   scenario — a classroom scene next to a student: pick the best response.
 
 // Confetti for a perfect score: a short burst of paper pieces on a canvas.
 // A modal <dialog> is drawn above the whole page, so the canvas is opened as a
@@ -145,7 +145,7 @@ function confetti(host) {
     // first-try correct answer counts toward the score.
     function answer(picked, choice, buttons, q) {
       var feedback = getFeedback();
-      var said = q.kind === "scenario" ? react(choice) : "";
+      if (q.kind === "scenario") react(choice);
 
       if (!choice.correct) {
         missed = true;
@@ -154,7 +154,7 @@ function confetti(host) {
         picked.querySelector(".quiz-mark").textContent = "✕";
         feedback.className = "quiz-feedback is-wrong";
         feedback.textContent = siteT("quiz_wrong");
-        result.replaceChildren(el("span", "visually-hidden", (said + " " + feedback.textContent).trim()));
+        result.replaceChildren(el("span", "visually-hidden", feedback.textContent));
         return;
       }
 
@@ -167,7 +167,7 @@ function confetti(host) {
           b.btn.classList.add("is-dim");
         }
       });
-      solved(feedback, q, said);
+      solved(feedback, q);
     }
 
     function getFeedback() {
@@ -180,7 +180,7 @@ function confetti(host) {
     }
 
     // The question is answered: score it, say 正解！ and offer the next button.
-    function solved(feedback, q, said) {
+    function solved(feedback, q) {
       if (!missed) correctCount++;
 
       feedback.className = "quiz-feedback is-correct";
@@ -200,40 +200,27 @@ function confetti(host) {
         }
       });
       body.appendChild(next);
-      result.replaceChildren(el("span", "visually-hidden", ((said || "") + " " + feedback.textContent).trim()));
+      result.replaceChildren(el("span", "visually-hidden", feedback.textContent));
     }
 
-    // ── Scenario: the student and a speech bubble above the response buttons. ──
+    // ── Scenario: the scene text next to the student it is about. ──
     function renderScene(heading) {
       var scene = el("div", "quiz-scene");
-      var who = el("div", "quiz-student");
+      scene.appendChild(heading);
       if (studentImg) {
-        var img = el("img");
+        var img = el("img", "quiz-student");
         img.src = studentImg;
         img.alt = "";
-        img.width = 160; img.height = 153;
-        who.appendChild(img);
+        img.width = 96; img.height = 92;
+        scene.appendChild(img);
       }
-      var bubble = el("p", "quiz-bubble", "……");
-      bubble.setAttribute("aria-hidden", "true");   // its text is also announced via the result region
-      who.appendChild(bubble);
-      scene.appendChild(heading);
-      scene.appendChild(who);
       body.appendChild(scene);
     }
 
+    // The student perks up at the best response.
     function react(choice) {
-      var bubble = body.querySelector(".quiz-bubble");
-      if (!bubble) return;
-      var line = choice.reaction || siteT(choice.correct ? "quiz_correct" : "quiz_wrong");
-      bubble.textContent = line;
-      bubble.className = "quiz-bubble " + (choice.correct ? "is-good" : "is-bad");
-      void bubble.offsetWidth;                    // restart the pop animation
-      bubble.classList.add("is-new");
-      var who = body.querySelector(".quiz-student");
-      if (who) who.className = "quiz-student " + (choice.correct ? "is-good" : "is-bad");
-      // For screen readers (the bubble itself is aria-hidden).
-      return choice.reaction ? siteT("quiz_student_says", {line: line}) : "";
+      var img = body.querySelector(".quiz-student");
+      if (img) img.classList.toggle("is-good", !!choice.correct);
     }
 
     // ── Put in order: numbered slots on top, shuffled cards below. ──

@@ -173,8 +173,7 @@ class ChoiceInline(AnyLanguageAdminMixin, TranslationTabularInline):
     model = Choice
     formset = ChoiceInlineFormSet
     extra = 3
-    # question_kind.js hides "correct" for put-in-order and shows "reaction" only for scenarios.
-    fields = ("text", "is_correct", "reaction")
+    # question_kind.js hides "correct" for put-in-order questions.
 
 
 @admin.register(Category)

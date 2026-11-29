@@ -18,7 +18,8 @@
   {% include "_head_scripts.html" %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;700{% if LANGUAGE_CODE == "ko" %}&family=Noto+Sans+KR:wght@400;700{% elif LANGUAGE_CODE == "zh-hant" %}&family=Noto+Sans+TC:wght@400;700{% endif %}&display=swap">
+  {# Web fonts never hold up the page: it draws in the system font first and switches when they arrive. #}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;700{% if LANGUAGE_CODE == "ko" %}&family=Noto+Sans+KR:wght@400;700{% elif LANGUAGE_CODE == "zh-hant" %}&family=Noto+Sans+TC:wght@400;700{% endif %}&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="{% versioned 'posts/style.css' %}">
   <link rel="stylesheet" href="{% versioned 'posts/magazine.css' %}">
   {% block head %}{% endblock %}
