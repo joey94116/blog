@@ -1377,9 +1377,10 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 .is-campaign .notice-body ol > li:nth-child(3n+3) { --step: #06a77d; }
 .is-campaign .notice-body a { text-decoration-color: var(--c-pink); }
 .notice-button { display: inline-block; margin-top: 16px; text-decoration: none; }
-/* Specific enough to beat each design's own .quiz-next (e.g. .zine .quiz-next). */
-.notice-item.is-campaign a.notice-button,
-.notice-item.is-campaign a.notice-button:hover {
+/* Specific enough to beat each design's own .quiz-next (e.g. .zine .quiz-next).
+   Only on the お知らせ page: the popup keeps the design's normal button. */
+.notices-list .notice-item.is-campaign a.notice-button,
+.notices-list .notice-item.is-campaign a.notice-button:hover {
   display: block;
   padding: 10px 28px;
   text-align: center;
@@ -1389,10 +1390,73 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
   border-radius: 999px;
   box-shadow: 0 3px 0 var(--c-ink);
 }
-.notice-item.is-campaign a.notice-button:active { transform: translateY(3px); box-shadow: none; }
+.notices-list .notice-item.is-campaign a.notice-button:active { transform: translateY(3px); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .notice-gift { animation: none; } }
 
 /* The お知らせ page: the same cards as the popup, in the page column. */
 .notices-list { max-width: 640px; }
 .notices-list .notice-item:not(.is-campaign) { padding: 0 2px; }
 .notices-empty { color: var(--karecha); }
+
+/* The お知らせ menu item stands out in every design: a pink pill with a yellow
+   ring, a sparkle, and a light sweep every few seconds. (!important beats
+   each design's own nav-link colours and hover backgrounds.) */
+nav a.nav-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 3px 12px 3px 10px;
+  color: #fff !important;
+  background-color: #ff4f9a !important;
+  background-image: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.6) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  background-position: 150% 0;
+  border: 0 !important;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px #ffd60a, 0 0 14px rgb(255 79 154 / 0.55);
+  font-weight: 700;
+  text-decoration: none;
+  animation: notice-shine 4s ease-in-out infinite;
+}
+nav a.nav-notice:hover { background-color: #ff2e86 !important; }
+nav a.nav-notice[aria-current="page"] { box-shadow: 0 0 0 3px #ffd60a, 0 0 16px rgb(255 79 154 / 0.7); }
+nav a.nav-notice::before { display: none !important; }   /* classic: no side bar */
+.sidebar-nav a.nav-notice { margin: 4px 0 0 2px; }      /* classic: line up with the items above */
+.nav-notice-spark { color: #ffe45c; font-size: 0.85em; }
+@keyframes notice-shine {
+  0%, 55% { background-position: 150% 0; }
+  85%, 100% { background-position: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) { nav a.nav-notice { animation: none; } }
+
+/* In the popup the campaign card is calmer: the design's own colours (so it
+   follows dark mode), thin borders, a pale banner and softer step badges.
+   The お知らせ page keeps the bright version. */
+.notice-dialog .notice-item.is-campaign {
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--suna);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.notice-dialog .notice-banner {
+  height: 56px;
+  color: inherit;
+  background-color: color-mix(in srgb, #ff5da2 12%, transparent);
+  background-image: radial-gradient(color-mix(in srgb, #ff5da2 22%, transparent) 2px, transparent 2.5px);
+  border-bottom: 1px solid var(--suna);
+}
+.notice-dialog .notice-gift { width: 38px; height: 38px; animation: none; }
+.notice-dialog .is-campaign .notice-title { font-size: 19px; font-weight: 700; }
+.notice-dialog .is-campaign .notice-body strong { background: linear-gradient(transparent 62%, rgb(255 214 10 / 0.4) 62%); }
+.notice-dialog .is-campaign .notice-body ol > li {
+  background: transparent;
+  border: 1px solid var(--suna);
+  font-weight: 400;
+}
+.notice-dialog .is-campaign .notice-body ol > li::before { background: var(--step, #d9779f); }
+.notice-dialog .is-campaign .notice-body ol > li:nth-child(3n+2) { --step: #6f93c9; }
+.notice-dialog .is-campaign .notice-body ol > li:nth-child(3n+3) { --step: #5f9e86; }
+.notice-dialog .is-campaign a.notice-button { display: block; text-align: center; }

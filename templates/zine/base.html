@@ -34,7 +34,7 @@ two-colour risograph zine — indigo ink and mustard on warabanshi paper.{% endc
       <a href="{% url 'posts:list' %}"{% if current == "list" or current == "detail" or current == "category" %} aria-current="page"{% endif %}>{% translate "ブログ" %}</a>
       <a href="{% url 'posts:about' %}"{% if current == "about" %} aria-current="page"{% endif %}>{% translate "境界知能とは？" %}</a>
       <a href="{% url 'posts:support' %}"{% if current == "support" %} aria-current="page"{% endif %}>{% translate "各国の支援制度" %}</a>
-      {% if NOTICES %}<a href="{% url 'posts:notices' %}"{% if current == "notices" %} aria-current="page"{% endif %}>{% translate "お知らせ" %}</a>{% endif %}
+      {% if NOTICES %}<a class="nav-notice" href="{% url 'posts:notices' %}"{% if current == "notices" %} aria-current="page"{% endif %}><span class="nav-notice-spark" aria-hidden="true">✦</span>{% translate "お知らせ" %}</a>{% endif %}
       {% endwith %}
     </nav>
     <div class="z-controls topbar">

@@ -39,14 +39,18 @@ _TRAILING_BR = re.compile(r"<br\s*/?>\s*(</(?:p|li|h2|h3)>)")
 # "#EIEIクイズ" at the start of a line (or of a list item) is a hashtag, but
 # Python-Markdown would make it a heading. A heading needs "# " with a space
 # (as in CommonMark), so a # run touching text is escaped.
-_LINE_HASHTAG = re.compile(r"^( {0,3}(?:(?:[-*+]|\d{1,3}[.)])\s+)?)(#+)(?=[^\s#])")
+_LINE_HASHTAG = re.compile(r"^( {0,3}(?:(?:[-*+]|\d{1,3}[.)])\s+)*)(#+)(?=[^\s#])")
+# "- 1. 手順": a bullet in front of a number (the editor's list button on lines
+# that were already numbered). Markdown would nest a one-item numbered list in
+# each bullet, so every step restarts at 1. Keep just the number.
+_BULLET_NUMBER = re.compile(r"^( *)[-*+][ \t]+(\d{1,3}[.)][ \t])")
 
 
 def _lists_may_follow_text(text: str) -> str:
     """Line-by-line fixes for what writers expect (outside code blocks):
     bold with a space just inside its markers ("** 太字**") is tightened, a
-    hashtag at the start of a line stays a hashtag, and a list may start right
-    after a line of text.
+    hashtag at the start of a line stays a hashtag, "- 1. …" is a numbered item,
+    and a list may start right after a line of text.
 
     Standard Markdown only starts a list after a blank line, so
 
@@ -63,6 +67,7 @@ def _lists_may_follow_text(text: str) -> str:
         elif not in_fence:
             if "**" in line and "`" not in line:   # leave code spans alone
                 line = _LOOSE_BOLD.sub(r"**\1**", line)
+            line = _BULLET_NUMBER.sub(r"\1\2", line)
             line = _LINE_HASHTAG.sub(lambda m: m.group(1) + "\\#" * len(m.group(2)), line)
             if not line.strip():
                 in_list = False

@@ -86,3 +86,11 @@ class RenderMarkdownTests(SimpleTestCase):
     def test_hashtag_fix_leaves_code_alone(self):
         self.assertIn("#code", render_markdown("```\n#code\n```"))
         self.assertNotIn("\\#", render_markdown("```\n#code\n```"))
+
+    def test_bullet_in_front_of_a_number_is_a_numbered_item(self):
+        html = render_markdown("- 1. 一\n- 2. 二\n- 3. #EIEIクイズ を付けて")
+        self.assertIn("<ol>\n<li>一</li>\n<li>二</li>\n<li>#EIEIクイズ を付けて</li>\n</ol>", html)
+        self.assertNotIn("<ul>", html)
+
+    def test_plain_bullets_unchanged(self):
+        self.assertIn("<ul>\n<li>りんご</li>", render_markdown("- りんご\n- みかん"))

@@ -49,7 +49,7 @@
                 </ul>
               </div>
             </li>
-            {% if NOTICES %}<li><a href="{% url 'posts:notices' %}"{% if current == "notices" %} aria-current="page"{% endif %}>{% translate "お知らせ" %}</a></li>{% endif %}
+            {% if NOTICES %}<li><a class="nav-notice" href="{% url 'posts:notices' %}"{% if current == "notices" %} aria-current="page"{% endif %}><span class="nav-notice-spark" aria-hidden="true">✦</span>{% translate "お知らせ" %}</a></li>{% endif %}
             {% endwith %}
           </ul>
         </nav>
