@@ -141,3 +141,56 @@ class Choice(models.Model):
 
     def __str__(self) -> str:
         return self.text
+
+
+class NoticeQuerySet(models.QuerySet):
+    def current(self):
+        """Notices visitors see now: switched on and inside their (optional) dates."""
+        now = timezone.now()
+        return (self.filter(is_active=True)
+                .filter(models.Q(starts_at__isnull=True) | models.Q(starts_at__lte=now))
+                .filter(models.Q(ends_at__isnull=True) | models.Q(ends_at__gt=now))
+                .order_by("-created_at"))
+
+
+class Notice(models.Model):
+    """The notice board: a popup listing the current notices, shown to each
+    visitor until they close it (and again after a notice is added or edited)."""
+    class Style(models.TextChoices):
+        NORMAL = "normal", "Normal"
+        CAMPAIGN = "campaign", "Campaign — bright, with a gift banner; a numbered list becomes step cards"
+
+    title = models.CharField("title", max_length=100)
+    style = models.CharField("style", max_length=10, choices=Style.choices, default=Style.NORMAL)
+    body = models.TextField("body", blank=True, help_text=(
+        "Markdown, like a post body. In the campaign style, write the steps as a numbered "
+        "list (1. … 2. … 3. …) and they are drawn as step cards."))
+    button_label = models.CharField("button text", max_length=40, blank=True,
+                                    help_text="Optional, e.g. クイズに挑戦する. Needs a button link.")
+    button_url = models.CharField("button link", max_length=300, blank=True,
+                                  help_text="A page on this site (/p/<slug>/) or a full https:// address.")
+    is_active = models.BooleanField("show on the site", default=True)
+    starts_at = models.DateTimeField("show from", null=True, blank=True,
+                                     help_text="Leave empty to show it right away.")
+    ends_at = models.DateTimeField("show until", null=True, blank=True,
+                                   help_text="Leave empty to keep showing it.")
+    created_at = models.DateTimeField("created", auto_now_add=True)
+    updated_at = models.DateTimeField("updated", auto_now=True)
+
+    objects = NoticeQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "notice"
+        verbose_name_plural = "notices"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return self.title
+
+    @property
+    def is_campaign(self) -> bool:
+        return self.style == self.Style.CAMPAIGN
+
+    @cached_property
+    def body_html(self) -> str:
+        return render_markdown(self.body)

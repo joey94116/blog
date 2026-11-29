@@ -49,6 +49,7 @@
                 </ul>
               </div>
             </li>
+            {% if NOTICES %}<li><a href="{% url 'posts:notices' %}"{% if current == "notices" %} aria-current="page"{% endif %}>{% translate "お知らせ" %}</a></li>{% endif %}
             {% endwith %}
           </ul>
         </nav>
@@ -69,6 +70,7 @@
           <span>{% translate "イラスト：" %}<a href="https://www.irasutoya.com/" target="_blank" rel="noopener">{% translate "いらすとや" %}</a></span>
         </p>
         {% include "_theme_switch.html" %}
+        {% include "_notice.html" %}
         <a class="footer-top" href="#top">{% translate "ページの先頭へ" %} ↑</a>
       </footer>
     </div>

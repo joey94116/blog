@@ -17,7 +17,7 @@ import urllib.request
 
 from django.conf import settings
 
-from posts.models import Audience, Category, Post, Question
+from posts.models import Audience, Category, Notice, Post, Question
 
 # Site language code -> (field suffix, name used in the prompt)
 LANGS = {
@@ -31,12 +31,14 @@ FIELDS = {
     Question: ("text", "explanation"),
     Category: ("name",),
     Audience: ("name", "tagline"),
+    Notice: ("title", "body", "button_label"),
 }
 DESCRIPTION = {
     Post: "a blog post (title, one-line summary, Markdown body) and its quiz questions with answer choices",
     Question: "one quiz question with its explanation and answer choices",
     Category: "a short category label shown in the site's navigation menu",
     Audience: "a short label naming who posts are written for, plus a one-line tagline addressed to them",
+    Notice: "a short announcement shown to visitors in a popup (title, Markdown body, and the text of its button)",
 }
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
@@ -311,7 +313,7 @@ def has_text(obj, source: str) -> bool:
 
 
 def translate_object(obj, source: str) -> tuple[int, list[str]]:
-    """Translate `obj` (Post, Question, Category or Audience) from `source`
+    """Translate `obj` (Post, Question, Category, Audience or Notice) from `source`
     into the other languages. Returns (fields filled, target language codes)."""
     if source not in LANGS:
         raise TranslationError(f"Unknown language: {source}")
@@ -319,7 +321,7 @@ def translate_object(obj, source: str) -> tuple[int, list[str]]:
     if not any(payload[f] for f in FIELDS[type(obj)]):
         raise TranslationError(f"There is no {LANGS[source][1]} text to translate.")
     targets = [c for c in LANGS if c != source]
-    fix = isinstance(obj, Post) and bool(payload.get("body"))
+    fix = isinstance(obj, (Post, Notice)) and bool(payload.get("body"))
     result = call_gemini(payload, source, targets, DESCRIPTION[type(obj)], fix_markdown=fix)
     obj.markdown_fix = _apply_markdown_fix(obj, source, result.get("source_body")) if fix else None
     return apply_translations(obj, result, targets), targets

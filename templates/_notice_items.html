@@ -1,0 +1,23 @@
+{% comment %}The notice cards, shared by the popup (_notice.html) and the お知らせ page.
+Takes `notices`.{% endcomment %}
+  {% for n in notices %}
+  {% with campaign=n.is_campaign %}
+  <article class="notice-item{% if campaign %} is-campaign{% endif %}">
+    {% if campaign %}
+    <div class="notice-banner" aria-hidden="true">
+      <svg class="notice-gift" viewBox="0 0 48 48" width="48" height="48">
+        <rect x="7" y="20" width="34" height="22" rx="3" fill="#fff" stroke="currentColor" stroke-width="3"/>
+        <rect x="4" y="13" width="40" height="9" rx="3" fill="#FFD60A" stroke="currentColor" stroke-width="3"/>
+        <path d="M24 13v29" stroke="#FF3B5C" stroke-width="5"/>
+        <path d="M24 13c-3-7-12-8-12-2 0 3 6 3 12 2zm0 0c3-7 12-8 12-2 0 3-6 3-12 2z" fill="#FF3B5C" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    {% endif %}
+    <h3 class="notice-title">{{ n.title }}</h3>
+    {% if n.body %}<div class="notice-body">{{ n.body_html|safe }}</div>{% endif %}
+    {% if n.button_url and n.button_label %}
+    <a class="quiz-next notice-button" href="{{ n.button_url }}" data-notice-seen{% if n.button_url|slice:":1" != "/" %} target="_blank" rel="noopener"{% endif %}>{{ n.button_label }}</a>
+    {% endif %}
+  </article>
+  {% endwith %}
+  {% endfor %}

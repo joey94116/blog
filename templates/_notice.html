@@ -1,0 +1,20 @@
+{% load i18n assets %}{% comment %}
+Notice board (お知らせ): a footer link plus the popup with every current notice
+(set in the admin under Notices). The same notices have their own page, linked
+from the main menu while there are any. notice.js opens it once per visitor; the key
+changes when a notice is added or edited, so everyone sees the new one.
+{% endcomment %}{% with notices=NOTICES %}{% if notices %}
+<button type="button" class="notice-open" data-notice-open>{% translate "お知らせ" %}</button>
+<dialog class="quiz-dialog notice-dialog" data-notice
+        {% if request.resolver_match.url_name == "notices" %}data-notice-here{% endif %}
+        data-notice-key="{% for n in notices %}{{ n.pk }}.{{ n.updated_at|date:'U' }}{% if not forloop.last %}-{% endif %}{% endfor %}"
+        aria-labelledby="notice-heading">
+  <div class="quiz-dialog-head">
+    <h2 id="notice-heading" class="quiz-dialog-title" tabindex="-1" autofocus>{% translate "お知らせ" %}</h2>
+    <button type="button" class="quiz-close" data-notice-close aria-label="{% translate "閉じる" %}">×</button>
+  </div>
+  {% include "_notice_items.html" %}
+  <button type="button" class="quiz-next notice-ok" data-notice-close>{% translate "閉じる" %}</button>
+</dialog>
+<script src="{% versioned 'posts/notice.js' %}" defer></script>
+{% endif %}{% endwith %}

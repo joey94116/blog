@@ -2,7 +2,7 @@
 
 from modeltranslation.translator import TranslationOptions, register
 
-from posts.models import Audience, Category, Choice, Post, Question
+from posts.models import Audience, Category, Choice, Notice, Post, Question
 
 
 @register(Category)
@@ -28,3 +28,8 @@ class QuestionTR(TranslationOptions):
 @register(Choice)
 class ChoiceTR(TranslationOptions):
     fields = ("text",)
+
+
+@register(Notice)
+class NoticeTR(TranslationOptions):
+    fields = ("title", "body", "button_label")

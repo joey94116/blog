@@ -1,0 +1,17 @@
+{% extends BASE_TEMPLATE %}
+{% load i18n %}
+{% block title %}{% translate "お知らせ" %}｜{{ SITE_NAME }}{% endblock %}
+{% block content %}
+<article class="article notices-page">
+  <header class="article-header">
+    <h1 class="article-title">{% translate "お知らせ" %}</h1>
+  </header>
+  {% with notices=NOTICES %}
+  {% if notices %}
+  <div class="notices-list">{% include "_notice_items.html" %}</div>
+  {% else %}
+  <p class="notices-empty">{% translate "いまはお知らせがありません。" %}</p>
+  {% endif %}
+  {% endwith %}
+</article>
+{% endblock %}

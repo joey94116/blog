@@ -36,12 +36,17 @@ _FENCE = re.compile(r"^ {0,3}(```|~~~)")
 # on the inside, and writers (and Gemini) often leave one there.
 _LOOSE_BOLD = re.compile(r"\*\*[ \t\u3000]*([^*\n]+?)[ \t\u3000]*\*\*")
 _TRAILING_BR = re.compile(r"<br\s*/?>\s*(</(?:p|li|h2|h3)>)")
+# "#EIEIクイズ" at the start of a line (or of a list item) is a hashtag, but
+# Python-Markdown would make it a heading. A heading needs "# " with a space
+# (as in CommonMark), so a # run touching text is escaped.
+_LINE_HASHTAG = re.compile(r"^( {0,3}(?:(?:[-*+]|\d{1,3}[.)])\s+)?)(#+)(?=[^\s#])")
 
 
 def _lists_may_follow_text(text: str) -> str:
     """Line-by-line fixes for what writers expect (outside code blocks):
-    bold with a space just inside its markers ("** 太字**") is tightened, and
-    a list may start right after a line of text.
+    bold with a space just inside its markers ("** 太字**") is tightened, a
+    hashtag at the start of a line stays a hashtag, and a list may start right
+    after a line of text.
 
     Standard Markdown only starts a list after a blank line, so
 
@@ -58,6 +63,7 @@ def _lists_may_follow_text(text: str) -> str:
         elif not in_fence:
             if "**" in line and "`" not in line:   # leave code spans alone
                 line = _LOOSE_BOLD.sub(r"**\1**", line)
+            line = _LINE_HASHTAG.sub(lambda m: m.group(1) + "\\#" * len(m.group(2)), line)
             if not line.strip():
                 in_list = False
             elif _LIST_ITEM.match(line):

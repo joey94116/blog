@@ -1,0 +1,7 @@
+{% extends "admin/change_form.html" %}
+{% block extrahead %}{{ block.super }}{% include "admin/posts/_lang_bar_head.html" %}{% include "admin/posts/_md_editor_head.html" %}{% endblock %}
+{% block after_field_sets %}
+{{ block.super }}
+<p class="help">Visitors see every notice that is switched on (and inside its dates) in a popup, once. Adding or editing a notice shows the popup to everyone again.</p>
+{% include "admin/posts/_translate_block.html" %}
+{% endblock %}

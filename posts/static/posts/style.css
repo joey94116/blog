@@ -1274,3 +1274,125 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
   margin: 0; padding: 0; border: 0; background: transparent; overflow: visible;   /* undo popover defaults */
   pointer-events: none; z-index: 10;
 }
+
+/* ---------- お知らせ: notice board popup (templates/_notice.html) ---------- */
+/* The box itself is a .quiz-dialog, so every design styles it like the quiz. */
+/* The popup opens with focus on its heading (autofocus), not with a ring on ×. */
+.notice-dialog .quiz-dialog-title:focus { outline: none; }
+.notice-dialog button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
+.notice-item + .notice-item { margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--suna); }
+.notice-title { margin: 0 0 6px; font-size: 17px; line-height: 1.6; }
+.notice-body { line-height: 1.85; overflow-wrap: anywhere; }
+.notice-body > :first-child { margin-top: 0; }
+.notice-body > :last-child { margin-bottom: 0; }
+.notice-body p { margin: 0 0 10px; }
+.notice-body a { color: inherit; text-decoration: underline; text-decoration-color: var(--midori); text-underline-offset: 3px; }
+.notice-ok { display: block; margin: 24px 0 0 auto; }
+/* Footer link that reopens the popup. */
+.notice-open {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Campaign style (Notice.style = "campaign"): a bright "ticket" card that looks
+   the same in every design and in dark mode. Dotted banner with a gift; a
+   numbered list in the body becomes STEP cards; **bold** gets a marker line. */
+.notice-item.is-campaign {
+  --c-ink: #2b2118;
+  --c-paper: #fff8e1;
+  --c-pink: #ff5da2;
+  --c-yellow: #ffd60a;
+  overflow: hidden;
+  padding: 0 18px 20px;
+  color: var(--c-ink);
+  background: var(--c-paper);
+  border: 2px solid var(--c-ink);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--c-ink);
+}
+.notice-item.is-campaign + .notice-item,
+.notice-item + .notice-item.is-campaign { border-top-style: solid; }
+.notice-banner {
+  display: grid;
+  place-items: center;
+  height: 76px;
+  margin: 0 -18px 14px;
+  color: var(--c-ink);
+  background-color: var(--c-pink);
+  background-image: radial-gradient(rgb(255 255 255 / 0.45) 2.5px, transparent 3px);
+  background-size: 16px 16px;
+  border-bottom: 2px solid var(--c-ink);
+}
+.notice-gift { animation: gift-wiggle 900ms ease-in-out 300ms 2; transform-origin: 50% 80%; }
+@keyframes gift-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-10deg) scale(1.08); }
+  75% { transform: rotate(10deg) scale(1.08); }
+}
+.is-campaign .notice-title { margin-bottom: 10px; font-size: 21px; font-weight: 800; line-height: 1.45; text-align: center; }
+.is-campaign .notice-body { line-height: 1.8; }
+.is-campaign .notice-body strong {
+  background: linear-gradient(transparent 58%, var(--c-yellow) 58%);
+  padding: 0 2px;
+}
+.is-campaign .notice-body h2,
+.is-campaign .notice-body h3 { margin: 16px 0 8px; font-size: 15px; }
+.is-campaign .notice-body ol {
+  counter-reset: step;
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.is-campaign .notice-body ol > li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 2px solid var(--c-ink);
+  border-radius: 10px;
+  font-weight: 700;
+}
+.is-campaign .notice-body ol > li::before {
+  content: "STEP " counter(step);
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--step, var(--c-pink));
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.is-campaign .notice-body ol > li:nth-child(3n+2) { --step: #3a86ff; }
+.is-campaign .notice-body ol > li:nth-child(3n+3) { --step: #06a77d; }
+.is-campaign .notice-body a { text-decoration-color: var(--c-pink); }
+.notice-button { display: inline-block; margin-top: 16px; text-decoration: none; }
+/* Specific enough to beat each design's own .quiz-next (e.g. .zine .quiz-next). */
+.notice-item.is-campaign a.notice-button,
+.notice-item.is-campaign a.notice-button:hover {
+  display: block;
+  padding: 10px 28px;
+  text-align: center;
+  color: #fff !important;
+  background: var(--c-pink);
+  border: 2px solid var(--c-ink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--c-ink);
+}
+.notice-item.is-campaign a.notice-button:active { transform: translateY(3px); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .notice-gift { animation: none; } }
+
+/* The お知らせ page: the same cards as the popup, in the page column. */
+.notices-list { max-width: 640px; }
+.notices-list .notice-item:not(.is-campaign) { padding: 0 2px; }
+.notices-empty { color: var(--karecha); }

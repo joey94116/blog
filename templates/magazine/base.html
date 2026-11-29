@@ -41,6 +41,7 @@
       <a href="{% url 'posts:list' %}"{% if current == "list" or current == "detail" or current == "category" %} aria-current="page"{% endif %}>{% translate "ブログ" %}</a>
       <a href="{% url 'posts:about' %}"{% if current == "about" %} aria-current="page"{% endif %}>{% translate "境界知能とは？" %}</a>
       <a href="{% url 'posts:support' %}"{% if current == "support" %} aria-current="page"{% endif %}>{% translate "各国の支援制度" %}</a>
+      {% if NOTICES %}<a href="{% url 'posts:notices' %}"{% if current == "notices" %} aria-current="page"{% endif %}>{% translate "お知らせ" %}</a>{% endif %}
       {% endwith %}
     </nav>
     <div class="mag-controls topbar">
@@ -61,6 +62,7 @@
     <div class="mag-footer-meta">
       <p>© {% now "Y" %} {{ SITE_NAME }}　{% translate "イラスト：" %}<a href="https://www.irasutoya.com/" target="_blank" rel="noopener">{% translate "いらすとや" %}</a></p>
       {% include "_theme_switch.html" %}
+      {% include "_notice.html" %}
       <a class="mag-pill is-small" href="#top">{% translate "ページの先頭へ" %} ↑</a>
     </div>
   </footer>

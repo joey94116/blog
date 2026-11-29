@@ -543,3 +543,9 @@ msgstr "%(text)s（點一下放回去）"
 
 msgid "いちばん良い対応を選びましょう！"
 msgstr "選出最好的應對方式吧！"
+
+msgid "お知らせ"
+msgstr "公告"
+
+msgid "いまはお知らせがありません。"
+msgstr "目前沒有公告。"

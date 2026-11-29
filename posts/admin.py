@@ -15,7 +15,7 @@ from django.urls import path, reverse
 from django.utils.html import format_html
 
 from posts.markdown import render_markdown
-from posts.models import Audience, Category, Choice, Post, Question
+from posts.models import Audience, Category, Choice, Notice, Post, Question
 from posts.qr import share_url
 from posts.quiz import question_is_answerable
 from posts.translate import LANGS, TranslationError, detect_source, has_text, translate_object
@@ -63,6 +63,25 @@ class AudienceForm(AnyLanguageForm):
 
 class QuestionForm(AnyLanguageForm):
     any_language_fields = ("text",)
+
+
+class NoticeForm(AnyLanguageForm):
+    any_language_fields = ("title",)
+
+    def clean(self):
+        data = super().clean()
+        start, end = data.get("starts_at"), data.get("ends_at")
+        if start and end and end <= start:
+            self.add_error("ends_at", "“Show until” must be after “show from”.")
+        url = (data.get("button_url") or "").strip()
+        if url and not (url.startswith("/") and not url.startswith("//")) and not url.startswith(("https://", "http://")):
+            self.add_error("button_url", "Use a page on this site (starting with /) or a full https:// address.")
+        labels = [data.get(f"button_label_{s}") for s in LANG_SUFFIXES]
+        if url and not any(labels):
+            self.add_error("button_url", "Also write the button text.")
+        if any(labels) and not url:
+            self.add_error("button_url", "Add the link the button opens (or clear the button text).")
+        return data
 
 
 class AnyLanguageAdminMixin:
@@ -334,3 +353,17 @@ class PostAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin):
                 + ", ".join(incomplete)
                 + ". Open each question's \"Change\" link to add choices.",
             )
+
+
+@admin.register(Notice)
+class NoticeAdmin(TranslateAdminMixin, AnyLanguageAdminMixin, TranslationAdmin):
+    """The notice board popup. Every current notice is listed in it, newest first."""
+    form = NoticeForm
+    list_display = ("title", "style", "is_active", "starts_at", "ends_at", "shown_now", "updated_at")
+    list_editable = ("is_active",)
+    fields = ("title", "style", "body", "button_label", "button_url", "is_active", "starts_at", "ends_at")
+    radio_fields = {"style": admin.VERTICAL}
+
+    @admin.display(boolean=True, description="Shown now")
+    def shown_now(self, notice):
+        return Notice.objects.current().filter(pk=notice.pk).exists()

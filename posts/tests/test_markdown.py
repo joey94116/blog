@@ -74,3 +74,15 @@ class RenderMarkdownTests(SimpleTestCase):
     def test_bold_fix_leaves_code_alone(self):
         self.assertIn("<code>** x **</code>", render_markdown("`** x **`"))
         self.assertIn("** y **", render_markdown("```\n** y **\n```"))
+
+    def test_hashtag_at_line_start_is_not_a_heading(self):
+        self.assertEqual(render_markdown("#EIEIクイズ を付けて"), "<p>#EIEIクイズ を付けて</p>")
+        self.assertIn("<li>#EIEIクイズ を付けて</li>", render_markdown("1. #EIEIクイズ を付けて"))
+
+    def test_heading_still_needs_only_hash_and_space(self):
+        self.assertIn("<h2>見出し</h2>", render_markdown("# 見出し"))
+        self.assertIn("<h3>小見出し</h3>", render_markdown("### 小見出し"))
+
+    def test_hashtag_fix_leaves_code_alone(self):
+        self.assertIn("#code", render_markdown("```\n#code\n```"))
+        self.assertNotIn("\\#", render_markdown("```\n#code\n```"))

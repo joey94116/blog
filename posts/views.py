@@ -62,6 +62,11 @@ def support(request):
     return render(request, "posts/support.html")
 
 
+def notices(request):
+    """The お知らせ page: the same notices as the popup (NOTICES, from the context processor)."""
+    return render(request, "posts/notices.html")
+
+
 def _page(posts, page: int):
     """Path-based pagination (/page/N/) so every page is a static file.
     An empty first page is allowed; any other out-of-range page is a 404."""

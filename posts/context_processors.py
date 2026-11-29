@@ -3,7 +3,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from posts.models import Category, Post
+from posts.models import Category, Notice, Post
 
 # Themes drawn with the magazine layout (they differ only in palette).
 MAGAZINE_THEMES = ("magazine", "sunny", "twilight")
@@ -33,6 +33,8 @@ def site(request):
         # Headline ticker at the top of the magazine design (lazy: queried only when drawn).
         "TICKER_POSTS": Post.objects.published().only("slug", "title", "title_ja", "title_ko", "title_zh_hant")[:8]
         if magazine else None,
+        # The お知らせ popup (templates/_notice.html). Lazy: queried only when a page draws it.
+        "NOTICES": Notice.objects.current(),
         "CATEGORIES": Category.objects.order_by("order", "id").annotate(published_count=Count(
             "posts",
             filter=Q(posts__status=Post.Status.PUBLISHED, posts__published_at__lte=timezone.now()),
