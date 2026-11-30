@@ -1,5 +1,5 @@
 {% extends BASE_TEMPLATE %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{% translate "境界知能とは？" %}｜{{ SITE_NAME }}{% endblock %}
 {% block content %}
 <article class="article about">
@@ -41,6 +41,11 @@
         </tbody>
       </table>
     </div>
+    <figure class="about-figure">
+      <img src="{% static 'posts/img/iq-distribution.png' %}" width="412" height="231" loading="lazy"
+           alt="{% translate "知能指数（IQ）の正規分布のグラフ。IQ85〜115に全体の約68％、境界知能（IQ70〜85）に約13.6％、IQ70未満に約2.2％が含まれる。" %}">
+      <figcaption>{% translate "出典：" %}<a href="https://www.meiji.ac.jp/mhc/qfki0t00000bg5nr.html" target="_blank" rel="noopener">明治大学</a></figcaption>
+    </figure>
 
     <h2 id="features">{% translate "境界知能の主な特徴" %}</h2>
     <p>{% translate "外見や日常的な会話だけでは周囲と変わらないように見えることが多いですが、細かな認知・社会的領域において次のような特徴が見られます。" %}</p>

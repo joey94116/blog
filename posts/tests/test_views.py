@@ -460,6 +460,15 @@ class AboutPageTests(TestCase):
         for heading in ("境界知能の主な特徴", "このサイトについて", "運営者"):
             self.assertContains(r, heading)
 
+    def test_iq_chart_and_source_follow_the_distribution_table(self):
+        html = self.client.get("/about/").content.decode()
+        table = html.index('class="support-table"')
+        chart = html.index("posts/img/iq-distribution.png")
+        source = html.index("https://www.meiji.ac.jp/mhc/qfki0t00000bg5nr.html")
+        self.assertLess(table, chart)
+        self.assertLess(chart, source)
+        self.assertLess(source, html.index('id="features"'))
+
     def test_support_page(self):
         r = self.client.get("/support/")
         self.assertEqual(r.status_code, 200)

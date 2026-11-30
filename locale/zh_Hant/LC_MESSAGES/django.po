@@ -549,3 +549,13 @@ msgstr "公告"
 
 msgid "いまはお知らせがありません。"
 msgstr "目前沒有公告。"
+
+#: posts/templates/posts/about.html
+msgid ""
+"知能指数（IQ）の正規分布のグラフ。IQ85〜115に全体の約68％、境界知能（IQ70〜85）に約13.6％、IQ70未満に約2.2％が含まれる。"
+msgstr ""
+"智力商數（IQ）的常態分布圖。IQ 85～115 約占全體的 68%，邊緣智能（IQ 70～85）約占 13.6%，IQ 70 以下約占 2.2%。"
+
+#: posts/templates/posts/about.html
+msgid "出典："
+msgstr "出處："

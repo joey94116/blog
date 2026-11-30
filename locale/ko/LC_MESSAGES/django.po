@@ -563,3 +563,14 @@ msgstr "공지사항"
 
 msgid "いまはお知らせがありません。"
 msgstr "지금은 공지사항이 없습니다."
+
+#: posts/templates/posts/about.html
+msgid ""
+"知能指数（IQ）の正規分布のグラフ。IQ85〜115に全体の約68％、境界知能（IQ70〜85）に約13.6％、IQ70未満に約2.2％が含まれる。"
+msgstr ""
+"지능지수(IQ)의 정규분포 그래프. IQ 85~115에 전체의 약 68%, 경계선 지능(IQ 70~85)에 약 13.6%, IQ 70 "
+"미만에 약 2.2%가 속한다."
+
+#: posts/templates/posts/about.html
+msgid "出典："
+msgstr "출처: "

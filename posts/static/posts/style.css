@@ -1206,6 +1206,18 @@ a.audience-tag:hover { color: var(--kogecha); border-color: var(--kogecha); }
 .article.support { max-width: 1160px; }
 .support .article-body { max-width: none; }
 .support-table-wrap { margin: 0 0 12px; }
+
+/* 境界知能とは？: IQ distribution chart under the table, with its source */
+.about-figure { margin: 20px 0 28px; }
+.about-figure img {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  border-radius: 12px;
+  background: #fff;              /* the chart is drawn on white; keep it so in dark mode */
+}
+.about-figure figcaption { margin-top: 6px; font-size: 13px; opacity: .75; overflow-wrap: anywhere; }
 .support-table {
   width: 100%;
   border-collapse: collapse;
