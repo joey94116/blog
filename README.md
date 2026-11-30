@@ -1,67 +1,67 @@
 # 暮らしの処方箋
 
-生活中遇到的困難與解決方法的日文部落格。每篇文章最下方有理解度測驗（單選題，只在前端作答，不儲存結果）。
+A Japanese blog about everyday difficulties and how to deal with them. Each post ends with a comprehension quiz (single choice, answered in the browser only; results are not saved).
 
 - Django 5.2 + SQLite
-- 文章用 Markdown 撰寫，可上傳封面圖
-- 後台可複製文章網址、下載 QR code
+- Posts are written in Markdown, with an optional cover image
+- The admin can copy a post's URL and download its QR code
 
-## 本機啟動（Docker）
+## Run locally (Docker)
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-打開 http://localhost:8000 。資料庫和上傳的圖片存在 Docker volume `data`（容器內的 `/data`），重建容器不會消失。
+Open http://localhost:8000. The database and uploaded images live in the Docker volume `data` (`/data` inside the container), so they survive rebuilding the container.
 
 ```bash
-# 建立後台帳號 → http://localhost:8000/admin/
+# Create an admin account → http://localhost:8000/admin/
 docker compose exec web python manage.py createsuperuser
 
-# 建立一篇日文範例文章（含 3 題測驗）→ /p/sample/
+# Create a sample Japanese post (with a 3-question quiz) → /p/sample/
 docker compose exec web python manage.py seed_sample
 
-# 執行測試
+# Run the tests
 docker compose exec web python manage.py test
 ```
 
-## 公開到 PythonAnywhere（有後台、存檔即上線）
+## Publish on PythonAnywhere (with the admin; changes go live on save)
 
-步驟見 [docs/deploy-pythonanywhere.md](docs/deploy-pythonanywhere.md)。
+See [docs/deploy-pythonanywhere.md](docs/deploy-pythonanywhere.md) for the steps.
 
-## 公開到 Cloudflare Pages（靜態網站）
+## Publish on Cloudflare Pages (static site)
 
-公開的網站是**靜態檔案**：文章照樣在本機後台寫，再用一個指令把整個網站輸出到 `dist/`，push 後 Cloudflare Pages 會自動部署。公開網站上沒有後台；搜尋改在瀏覽器裡執行。
+The public site is **static files**: you still write posts in the local admin, then one command exports the whole site to `dist/`, and Cloudflare Pages deploys it automatically after a push. The public site has no admin, and search runs in the browser instead.
 
-### 第一次設定
-1. 登入 https://dash.cloudflare.com → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
-2. 授權 Cloudflare 讀取 GitHub，選擇 `joey94116/blog`
-3. Build settings：
-   - Production branch：`master`
-   - Framework preset：**None**
-   - Build command：**留空**
-   - Build output directory：`dist`
-4. **Save and Deploy**。完成後會得到網址，例如 `https://blog-xxx.pages.dev`
-5. 把這個網址寫進 `.env`：`PUBLIC_SITE_URL=https://blog-xxx.pages.dev`，然後執行一次下面的「更新網站」，讓分享連結、QR code 和 IG 預覽都指向正確的網址
+### First-time setup
+1. Log in to https://dash.cloudflare.com → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
+2. Allow Cloudflare to read GitHub and pick `joey94116/blog`
+3. Build settings:
+   - Production branch: `master`
+   - Framework preset: **None**
+   - Build command: **leave empty**
+   - Build output directory: `dist`
+4. **Save and Deploy**. When it finishes you get a URL such as `https://blog-xxx.pages.dev`
+5. Put that URL in `.env` as `PUBLIC_SITE_URL=https://blog-xxx.pages.dev`, then run "Update the site" below once, so share links, QR codes and Instagram previews point to the right address
 
-### 更新網站（每次寫完文章後）
+### Update the site (after writing posts)
 ```bash
-scripts/publish.sh            # 讀取 .env 的 PUBLIC_SITE_URL
-# 或：scripts/publish.sh https://blog-xxx.pages.dev
+scripts/publish.sh            # reads PUBLIC_SITE_URL from .env
+# or: scripts/publish.sh https://blog-xxx.pages.dev
 ```
-它會在 Docker 裡執行 `export_site`、commit `dist/` 並 push；Cloudflare 約一分鐘內就會更新。草稿不會被輸出。
+It runs `export_site` in Docker, commits `dist/` and pushes; Cloudflare updates within about a minute. Drafts are not exported.
 
-## 用 GitHub Codespaces 展示
+## Demo with GitHub Codespaces
 
-1. 在 GitHub 的 repo 頁面按 **Code → Codespaces → Create codespace on master**
-2. 等它建好（第一次約 2–3 分鐘，會自動安裝套件、建立資料庫和範例文章），瀏覽器會自動打開網站
-3. 要讓別人也能看：VS Code 下方的 **PORTS** 分頁 → 8000 按右鍵 → **Port Visibility → Public**，再把網址傳給對方
-4. 要用後台：在 Codespace 的終端機執行 `python manage.py createsuperuser`
+1. On the repo page on GitHub, click **Code → Codespaces → Create codespace on master**
+2. Wait for it to build (about 2–3 minutes the first time; it installs packages and creates the database and the sample post), and the site opens in the browser automatically
+3. To let others see it: in the **PORTS** tab at the bottom of VS Code, right-click 8000 → **Port Visibility → Public**, then send them the URL
+4. To use the admin, run `python manage.py createsuperuser` in the Codespace terminal
 
-注意：Codespace 閒置約 30 分鐘會自動停止，網址也會跟著失效；資料只存在這個 Codespace 裡。Codespaces 有每月免費額度，用完記得在 https://github.com/codespaces 停止或刪除。
+Note: a Codespace stops after about 30 minutes idle, and its URL stops working with it; the data lives only in that Codespace. Codespaces have a free monthly quota, so stop or delete it at https://github.com/codespaces when you're done.
 
-## 不用 Docker
+## Without Docker
 
 ```bash
 python3 -m venv .venv
@@ -70,34 +70,34 @@ python3 -m venv .venv
 .venv/bin/python manage.py runserver
 ```
 
-## 寫文章
+## Writing posts
 
-1. 後台 → 記事 → 追加。輸入タイトル後スラッグ會自動填入（可以是日文），並選擇カテゴリ（必填）和「対象」（本人／保護者／友だち・同級生／先生，可複選）。分類和對象都能在後台新增或修改
-2. 狀態選「公開」並儲存後，文章就會出現在首頁。公開日時留空時，會自動填入儲存當下的時間；填未來的時間則等到那時才會公開
-3. 在文章編輯頁下方新增「問題」，再點各題的「変更」連結編輯選項（至少 2 個，正解剛好 1 個）
-4. 編輯頁最下方的「共有」區塊有網址和 QR code
-5. 多語言：每個文字欄位都有「[ja] / [ko] / [zh-hant]」三格，至少填一種語言即可。空著的語言會依 日文 → 中文 → 韓文 的順序顯示第一個有內容的版本
-6. 自動翻譯：用一種語言寫完後按「Translate」，會先存檔，再用 Gemini 翻譯（Translate saves first, then **replaces** the other two languages with a translation of the language selected in the admin language bar, quiz included）。翻完用「Preview」的連結（`/p/<slug>/?lang=ko`）分別預覽，確認後再改成「Published」。需要在 `.env` 設定 `GEMINI_API_KEY`（Docker 改完要 `docker compose up -d --force-recreate`）
+1. Admin → 記事 (Posts) → 追加 (Add). The スラッグ (slug) fills in automatically from the タイトル (title) and may be Japanese. Pick a カテゴリ (category, required) and one or more 対象 (audiences: 本人 / 保護者 / 友だち・同級生 / 先生). Categories and audiences can both be added or edited in the admin
+2. Set the status to 公開 (Published) and save, and the post appears on the home page. An empty publish date is filled with the time of saving; a future date keeps the post hidden until then
+3. Add 問題 (questions) at the bottom of the post's edit page, then click each question's 変更 (Change) link to edit its choices (at least 2, exactly 1 correct)
+4. The 共有 (Share) section at the very bottom of the edit page has the URL and QR code
+5. Languages: every text field has three boxes, [ja] / [ko] / [zh-hant]; filling one is enough. An empty language falls back to the first filled version in the order Japanese → Chinese → Korean
+6. Auto-translation: after writing in one language, click "Translate". It saves first, then uses Gemini to **replace** the other two languages with a translation of the language selected in the admin language bar, quiz included. Preview each language with the "Preview" link (`/p/<slug>/?lang=ko`), then switch the post to "Published". Requires `GEMINI_API_KEY` in `.env` (with Docker, run `docker compose up -d --force-recreate` after changing it)
 
-## 多語言（介面文字）
+## Languages (interface text)
 
-右上角的語言選單會把選擇存在 cookie（`django_language`），網址不變。介面上的固定文字寫在 `locale/<語言>/LC_MESSAGES/django.po`，改完要編譯成 `.mo`（`.mo` 有進 git，伺服器上不需要再編譯）：
+The language menu in the top right saves the choice in a cookie (`django_language`); the URL stays the same. Fixed interface text lives in `locale/<language>/LC_MESSAGES/django.po` and must be compiled to `.mo` after editing (the `.mo` files are in git, so the server doesn't need to compile them):
 
 ```bash
-python manage.py makemessages -l ko -l zh_Hant --ignore=.venv   # 新增 {% translate %} 後更新 .po
-python manage.py compilemessages --ignore=.venv                  # 需要 gettext（apt install gettext）
+python manage.py makemessages -l ko -l zh_Hant --ignore=.venv   # update .po after adding {% translate %}
+python manage.py compilemessages --ignore=.venv                  # needs gettext (apt install gettext)
 ```
 
-## 設定（環境變數）
+## Settings (environment variables)
 
-| 變數 | 說明 | 預設 |
+| Variable | Description | Default |
 |---|---|---|
 | `SECRET_KEY` | Django secret key | `dev-insecure` |
 | `DEBUG` | `1` / `0` | `1` |
-| `ALLOWED_HOSTS` | 逗號分隔 | `localhost,127.0.0.1` |
-| `SITE_URL` | 分享連結、QR code 和 OG 用的網址，不要加結尾 `/` | `http://localhost:8000` |
-| `PUBLIC_SITE_URL` | 只給 `scripts/publish.sh` 用：Cloudflare Pages 的網址 | 空 |
-| `CSRF_TRUSTED_ORIGINS` | 逗號分隔，例如 `https://*.app.github.dev`（透過 HTTPS 網域使用後台時需要） | 空 |
-| `DATA_DIR` | SQLite 與上傳檔的目錄 | 專案根目錄（Docker 內是 `/data`） |
+| `ALLOWED_HOSTS` | Comma-separated | `localhost,127.0.0.1` |
+| `SITE_URL` | URL used for share links, QR codes and OG tags, without a trailing `/` | `http://localhost:8000` |
+| `PUBLIC_SITE_URL` | Used only by `scripts/publish.sh`: the Cloudflare Pages URL | empty |
+| `CSRF_TRUSTED_ORIGINS` | Comma-separated, e.g. `https://*.app.github.dev` (needed when using the admin over an HTTPS domain) | empty |
+| `DATA_DIR` | Directory for SQLite and uploaded files | project root (`/data` in Docker) |
 
-設計與實作計畫在 `docs/superpowers/`。
+Design and implementation plans are in `docs/superpowers/`.
