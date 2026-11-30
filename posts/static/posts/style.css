@@ -1497,7 +1497,3 @@ dialog.notice-dialog.quiz-dialog .quiz-next:hover {
   border: 0;
 }
 dialog.notice-dialog.quiz-dialog .quiz-next:hover { filter: brightness(1.08); }
-
-/* Footer link to the source code on GitHub (templates/_github.html) */
-a.footer-github { display: inline-flex; align-items: center; gap: 0.3em; white-space: nowrap; }
-a.footer-github svg { flex: none; }
