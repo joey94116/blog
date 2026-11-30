@@ -68,6 +68,7 @@
         <p class="footer-meta">
           <span>© {% now "Y" %} {{ SITE_NAME }}</span>
           <span>{% translate "イラスト：" %}<a href="https://www.irasutoya.com/" target="_blank" rel="noopener">{% translate "いらすとや" %}</a></span>
+          {% if GITHUB_URL %}<span>{% include "_github.html" %}</span>{% endif %}
         </p>
         {% include "_theme_switch.html" %}
         {% include "_notice.html" %}

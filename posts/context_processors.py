@@ -25,6 +25,7 @@ def site(request):
         "SITE_URL": settings.SITE_URL,
         "INSTAGRAM_URL": settings.INSTAGRAM_URL,
         "X_URL": settings.X_URL,
+        "GITHUB_URL": settings.GITHUB_URL,
         "JS_I18N": js_strings(),
         "LANG_NEXT_URL": _without_lang_param(request),
         "SITE_THEME": theme,

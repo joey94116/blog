@@ -23,6 +23,8 @@ GROUP_NAME = "EIEI"
 # Social links in the sidebar; an empty value hides that icon.
 INSTAGRAM_URL = os.environ.get("INSTAGRAM_URL", "https://www.instagram.com/eiei_jkt/")
 X_URL = os.environ.get("X_URL", "")
+# Source code link in the footer; an empty value hides it.
+GITHUB_URL = os.environ.get("GITHUB_URL", "https://github.com/joey94116/blog")
 DATA_DIR = Path(os.environ.get("DATA_DIR", str(BASE_DIR)))
 DATABASE_PATH = DATA_DIR / "db.sqlite3"
 

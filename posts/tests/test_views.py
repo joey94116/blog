@@ -212,6 +212,18 @@ class SocialLinkTests(TestCase):
     def test_empty_url_hides_icon(self):
         self.assertNotContains(self.client.get("/"), 'aria-label="Instagram"')
 
+    @override_settings(GITHUB_URL="https://github.example/me/blog")
+    def test_footer_links_to_github_in_every_layout(self):
+        for theme in ("classic", "magazine", "zine"):
+            with self.subTest(theme=theme):
+                html = self.client.get(f"/?theme={theme}").content.decode()
+                footer = html[html.index("<footer"):html.index("</footer>")]
+                self.assertRegex(footer, r'<a[^>]*class="footer-github"[^>]*href="https://github\.example/me/blog"')
+
+    @override_settings(GITHUB_URL="")
+    def test_empty_github_url_hides_link(self):
+        self.assertNotContains(self.client.get("/"), 'class="footer-github"')
+
 
 class HomeTests(TestCase):
     def test_home_shows_big_title(self):
