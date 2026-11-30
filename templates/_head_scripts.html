@@ -1,4 +1,5 @@
-{% load assets %}  <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+{% load assets %}  {# Dark by default: only a saved "light" choice (set by the toggle in theme.js) turns it off. #}
+  <script>(function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="light")document.documentElement.dataset.theme="dark"})()</script>
   {# Arrived from the language menu (lang.js sets the flag): text starts invisible, then fades in. #}
   <script>try{if(sessionStorage.getItem("langFade")){sessionStorage.removeItem("langFade");var r=document.documentElement;r.classList.add("lang-text-hidden","lang-text-in");document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(function(){requestAnimationFrame(function(){r.classList.remove("lang-text-hidden");setTimeout(function(){r.classList.remove("lang-text-in")},300)})})})}}catch(e){}</script>
   {{ JS_I18N|json_script:"js-i18n" }}

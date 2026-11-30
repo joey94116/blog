@@ -1,5 +1,6 @@
 // Night-mode toggle. The saved choice is applied by an inline script in
-// <head> before the stylesheet, so this only wires up the button.
+// <head> before the stylesheet (dark unless "light" was saved), so this only
+// wires up the button.
 (function () {
   "use strict";
   var root = document.documentElement;
