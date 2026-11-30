@@ -574,3 +574,11 @@ msgstr ""
 #: posts/templates/posts/about.html
 msgid "出典："
 msgstr "출처: "
+
+#: posts/templates/posts/about.html
+msgid "知能指数の正規分布"
+msgstr "지능지수의 정규분포"
+
+#: posts/templates/posts/about.html
+msgid "明治大学"
+msgstr "메이지대학"
